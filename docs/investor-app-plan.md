@@ -12,16 +12,16 @@
 
 ## Progress
 
-Last updated 29 Nov 2026. **Steps 1 to 3 of 8 are built** (see the build
-order, section 12). Nothing is committed yet.
+Last updated 1 Dec 2026. **Steps 1 to 4 of 8 are built** (see the build
+order, section 12). Step 4 is not committed yet.
 
 | Step | Status | What the investor can do | Backend file |
 | --- | --- | --- | --- |
 | 1. App shell | ✅ Done | Sign in, land on `/app`, move between the five tabs (phone) or the side nav (desktop), see their balance and unread count, sign out | [02-app-shell.md](backend-docs/02-app-shell.md) |
 | 2. Identity check | ✅ Done | Start, save each of the four steps, take ID and selfie photos, check answers, send; see pending, slow, rejected (with the step to redo) and approved | [03-identity-check.md](backend-docs/03-identity-check.md) |
 | 3. Browse | ✅ Done | Home by journey state, Explore with search, chips, filter sheet and Load more, product page with candlestick chart and tabs, company profile with track record, watchlist | [04-browse.md](backend-docs/04-browse.md) |
-| 4. Wallet | **Next** | Crypto deposit and withdraw (USDT, USDC), withdrawal addresses, history | [05-wallet.md](backend-docs/05-wallet.md) |
-| 5. Invest | Not started | The Invest button opens a placeholder page for now | [06-invest.md](backend-docs/06-invest.md) |
+| 4. Wallet | ✅ Done | Deposit USDT or USDC (coin, network, own address with Copy, live "on its way" and "received"), withdraw (address, amount, review with every fee, SMS code), save and remove withdrawal addresses (SMS code, 24-hour cooling-off), history with filters and a page per transaction | [05-wallet.md](backend-docs/05-wallet.md) |
+| 5. Invest | **Next** | The Invest button opens a placeholder page for now | [06-invest.md](backend-docs/06-invest.md) |
 | 6. Portfolio | Not started | The Portfolio tab shows a placeholder | [07-portfolio.md](backend-docs/07-portfolio.md) |
 | 7. Notifications and account | Not started | The bell and Notifications page show a placeholder | [08-notifications-account.md](backend-docs/08-notifications-account.md) |
 | 8. Speed and accessibility pass | Not started | | |
@@ -37,7 +37,11 @@ order, section 12). Nothing is committed yet.
 | Company | `/app/companies/[slug]` | ✅ Built |
 | Watchlist | `/app/watchlist` | ✅ Built (first page only, no Load more yet) |
 | Identity check | `/app/account/identity` and `/personal`, `/address`, `/document`, `/selfie`, `/review` | ✅ Built |
-| Wallet | `/app/wallet` | Partly built: balance in four parts. Deposit, withdraw and history in Step 4 |
+| Wallet | `/app/wallet` | ✅ Built: total, Deposit and Withdraw, the four balance parts (each opens a sheet), recent activity |
+| Deposit | `/app/wallet/deposit` (`?need=&product=` from Invest) | ✅ Built. Needs an approved identity check |
+| Withdraw | `/app/wallet/withdraw` | ✅ Built |
+| History | `/app/wallet/history` (`?type=`) and `/app/wallet/history/[id]` | ✅ Built. The `[id]` page is where wallet notifications will lead (Step 7) |
+| Withdrawal addresses | `/app/wallet/addresses` and `/new` | ✅ Built |
 | Account | `/app/account` | Partly built: details, identity status, sign out. Settings in Step 7 |
 | Portfolio | `/app/portfolio` | Placeholder (Step 6) |
 | Notifications | `/app/notifications` | Placeholder (Step 7) |
@@ -49,9 +53,10 @@ order, section 12). Nothing is committed yet.
 - **Every response is checked** against the backend docs before use
   (`src/lib/api/schemas`). A mismatch shows the screen's error state and logs
   the field. One bad item in a list is dropped and logged; the rest still show.
-- **Checked on phone (375 px) and desktop (1280 px)** for each step against a
-  temporary mock API, which was removed afterwards. Tests, typecheck and lint
-  pass (431 tests, 99.5% line coverage on `actions/`, `hooks/` and `lib/`).
+- **Checked on phone (375 px) and desktop (1280 px)** for Steps 1 to 3 against a
+  temporary mock API, which was removed afterwards. Step 4 is not yet checked
+  on screen. Tests, typecheck and lint pass (639 tests, 99.0% line coverage on
+  `actions/`, `hooks/` and `lib/`).
 
 ### Changed from this plan while building
 
@@ -63,10 +68,18 @@ order, section 12). Nothing is committed yet.
 | Product cards show no picture area when there is no picture | A grey box took half a phone screen per card |
 | Chart library: TradingView Lightweight Charts 5.3.0 | As planned. It loads only on the product page; other charts are small SVG |
 | Server action upload limit raised to 10 MB (`next.config.ts`) | ID photos go through a server action; the browser shrinks them to about 1 MB first |
+| Deposit, Withdraw and Add address are pages, not sheets, and hide the bottom tabs | Each is several steps with its own button bar; a page keeps Back and direct links working |
+| No QR code on the deposit address yet | It needs a QR library, not added yet. On a phone, Copy is the main way; the QR helps when paying from a second device |
+| History filters are All, Deposits, Withdrawals, Investments, Payouts | `?type=` takes one type; fees show under All and inside each transaction |
 
 ### Known gaps
 
 - Watchlist shows the first 20 saved products only.
+- Deposit asks for an approved identity check (flow F6). The live API has no identity check yet, so every
+  investor reads as "not started" and sees "Verify your identity to add money" until it does.
+- The live API (onrender) may not have the wallet endpoints yet; the wallet screens follow
+  [05-wallet.md](backend-docs/05-wallet.md) and show their error state until it does.
+- The public fees page still says withdrawing is free; the app charges 2.5% on the profit part (section 11).
 - Home's "Returning soon" and the product page's Invest button depend on Steps 5 and 6.
 - The DESIGN.md changes in section 11 are used in the code (candlestick for
   unit value, gain and loss colours) but DESIGN.md itself isn't updated yet.
@@ -790,8 +803,8 @@ empty and error states, and its hooks and `lib/` helpers have tests.
 | 1 | ✅ Done | Route groups, `AppShell`, tabs and side nav, `proxy.ts`, KYC banner, new `ui` pieces | F1, F12 | `/app` loads for signed-in users, others go to `/login?redirect=`, public pages unchanged |
 | 2 | ✅ Done | KYC | F2 | KYC can be finished with a phone camera. (Returning to where they started moved to Step 7: approval comes later, by notification) |
 | 3 | ✅ Done | Home, Explore, product, company, watchlist. No sample data: real API only | F3 | Every product and company can be browsed and saved on a phone |
-| 4 | Next | Wallet, crypto deposit and withdraw, withdrawal addresses, history | F6, F9, F10 | Deposits and withdrawals show in all four balance parts, with fees |
-| 5 | Not started | Invest sheet, review, success, cancel | F4, F5, F7 | An investment starts from the sheet, the countdown runs, cancel works for 15 minutes |
+| 4 | ✅ Done | Wallet, crypto deposit and withdraw, withdrawal addresses, history | F6, F9, F10 | Deposits and withdrawals show in all four balance parts, with fees |
+| 5 | Next | Invest sheet, review, success, cancel | F4, F5, F7 | An investment starts from the sheet, the countdown runs, cancel works for 15 minutes |
 | 6 | Not started | Portfolio, investment page, payouts, auto-renew | F8 | Payouts and renewals show correctly, including loss and Calculating |
 | 7 | Not started | Notifications, account settings, statements, KYC return path | F11 | Every notification opens its own screen |
 | 8 | Not started | Speed, accessibility and copy pass | all | Speed budget holds on a mid-range phone; keyboard, screen reader and wording checks pass |

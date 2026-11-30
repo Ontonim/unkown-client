@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useUploadKycDocument } from "@/hooks/kyc/useKyc";
-import { checkPhoto, nextAfter, pathFor } from "@/lib/kyc/steps";
+import { useDocumentForm } from "@/hooks/kyc/useKycForms";
+import { nextAfter, pathFor } from "@/lib/kyc/steps";
 import type { KycDocumentType, KycState } from "@/types/kyc";
 import { ButtonLink, FormError, StickyActionBar, SubmitButton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { PhotoPicker } from "./PhotoPicker";
-import { useGoToNextStep } from "./useGoToNextStep";
 
 const types: Array<{ id: KycDocumentType; label: string; inSentence: string; note: string }> = [
   { id: "passport", label: "Passport", inSentence: "passport", note: "Photo page only" },
@@ -16,39 +14,8 @@ const types: Array<{ id: KycDocumentType; label: string; inSentence: string; not
 ];
 
 export function DocumentForm({ state }: { state: KycState }) {
-  const { upload, pending } = useUploadKycDocument();
-  const next = useGoToNextStep("document");
-  const saved = state.document;
-  const [type, setType] = useState<KycDocumentType>(saved?.type ?? "passport");
-  const [front, setFront] = useState<File | null>(null);
-  const [back, setBack] = useState<File | null>(null);
-  const [fields, setFields] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const needsBack = type !== "passport";
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    const problems: Record<string, string> = {};
-    const frontProblem = checkPhoto(front, "the front of your ID");
-    if (frontProblem) problems.front = frontProblem;
-    if (needsBack) {
-      const backProblem = checkPhoto(back, "the back of your ID");
-      if (backProblem) problems.back = backProblem;
-    }
-    setFields(problems);
-    setFormError(null);
-    if (Object.keys(problems).length) return;
-
-    const form = new FormData();
-    form.append("type", type);
-    form.append("front", front as File);
-    if (needsBack) form.append("back", back as File);
-
-    const res = await upload(form);
-    if (res.ok) return next(res.data);
-    setFields(res.error.fields ?? {});
-    setFormError(res.error.fields ? null : res.error.message);
-  }
+  const { saved, type, setType, front, setFront, back, setBack, needsBack, fields, formError, pending, onSubmit } =
+    useDocumentForm(state);
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">

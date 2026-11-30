@@ -1,41 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { useAskQuestion, useQuestions, useUpdates } from "@/hooks/browse/useBrowse";
+import { useQuestionForm, useUpdatesList } from "@/hooks/browse/useBrowseScreens";
 import { formatShortDate } from "@/lib/utils/format";
-import type { Page, ProductUpdate, Question } from "@/types/browse";
-import type { ActionResult } from "@/types/shared";
 import { ErrorState, FormError, Skeleton, errorProps, inputClass } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
-
-/**
- * Lists that load when their tab opens, with "Show more" for the next page.
- * The first page is the same call as "Show more", with no cursor.
- */
-function usePagedList<T>(load: (slug: string, cursor: string | null) => Promise<ActionResult<Page<T>>>, slug: string) {
-  const [items, setItems] = useState<T[] | null>(null);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function fetchPage(from: string | null) {
-    setBusy(true);
-    const res = await load(slug, from);
-    setBusy(false);
-    if (!res.ok) return setError(res.error.message);
-    setError(null);
-    setItems((prev) => (from ? [...(prev ?? []), ...res.data.data] : res.data.data));
-    setCursor(res.data.nextCursor);
-  }
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void fetchPage(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
-
-  return { items, setItems, cursor, error, busy, more: () => fetchPage(cursor), retry: () => fetchPage(null) };
-}
 
 function ListState({ error, retry }: { error: string; retry: () => void }) {
   return (
@@ -62,8 +30,7 @@ function MoreButton({ busy, onClick }: { busy: boolean; onClick: () => void }) {
 
 /** The Updates tab: the company's posts, newest first (endpoint 29, docs/backend-docs/04-browse.md). */
 export function UpdatesPanel({ slug }: { slug: string }) {
-  const { load } = useUpdates();
-  const list = usePagedList<ProductUpdate>(load, slug);
+  const list = useUpdatesList(slug);
 
   if (list.error && !list.items) return <ListState error={list.error} retry={list.retry} />;
   if (!list.items) return <Skeleton className="h-32 w-full" />;
@@ -87,29 +54,7 @@ export function UpdatesPanel({ slug }: { slug: string }) {
 
 /** The Q and A tab: questions investors asked and the company's answers, plus a box to ask (endpoints 30, 30a). */
 export function QuestionsPanel({ slug, canAsk }: { slug: string; canAsk: boolean }) {
-  const { load } = useQuestions();
-  const { ask, pending } = useAskQuestion();
-  const list = usePagedList<Question>(load, slug);
-  const [body, setBody] = useState("");
-  const [fieldError, setFieldError] = useState<string | undefined>();
-  const [formError, setFormError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setFieldError(undefined);
-    setFormError(null);
-    setSent(false);
-    if (body.trim().length < 10) return setFieldError("Write at least 10 characters.");
-    const res = await ask(slug, body);
-    if (!res.ok) {
-      setFieldError(res.error.fields?.body);
-      return setFormError(res.error.fields ? null : res.error.message);
-    }
-    setBody("");
-    setSent(true);
-    list.setItems((prev) => [res.data, ...(prev ?? [])]);
-  }
+  const { list, body, setBody, fieldError, formError, sent, pending, onSubmit } = useQuestionForm(slug);
 
   return (
     <div className="space-y-6">

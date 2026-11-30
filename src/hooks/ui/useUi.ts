@@ -1,0 +1,136 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from "react";
+import { useRouter } from "next/navigation";
+
+/**
+ * State for the design-system pieces in src/components/ui and for small
+ * screen-level choices (which tab, which sheet is open). Components keep no
+ * state of their own (docs/structure.md).
+ */
+
+/** Something that opens and closes: a sheet, a menu. */
+export function useDisclosure(initial = false) {
+  const [open, setOpen] = useState(initial);
+  return { open, show: () => setOpen(true), hide: () => setOpen(false), toggle: () => setOpen((o) => !o) };
+}
+
+/** One choice out of several: a filter chip, a view. */
+export function useChoice<T>(initial: T) {
+  const [value, setValue] = useState<T>(initial);
+  return { value, choose: setValue };
+}
+
+/** The item a sheet is showing, or null while it is closed. */
+export function useSelected<T>() {
+  const [selected, setSelected] = useState<T | null>(null);
+  return { selected, select: (item: T) => setSelected(item), clear: () => setSelected(null) };
+}
+
+/** Keeps a native <dialog> open while `open` is true; showModal gives focus trapping and Esc. */
+export function useDialog(open: boolean) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+  return ref;
+}
+
+/** Copies a value and says "Copied" for two seconds; `failed` when the browser blocks the clipboard. */
+export function useCopy(value: string, resetMs = 2000) {
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), resetMs);
+    return () => clearTimeout(t);
+  }, [copied, resetMs]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setFailed(false);
+      setCopied(true);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return { copied, failed, copy };
+}
+
+/** Asks the server for the screen again, without a full page reload. */
+export function useRefresh() {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  return { pending, refresh: () => startTransition(() => router.refresh()) };
+}
+
+const COUNT_UP_MS = 1800;
+const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
+/**
+ * A number that rolls up from zero the first time its element scrolls into
+ * view. Starts at the final value, so the server and screen readers get it
+ * right, and stays there for people who prefer reduced motion.
+ */
+export function useCountUp<E extends Element>(value: number, durationMs = COUNT_UP_MS) {
+  const ref = useRef<E>(null);
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min((now - start) / durationMs, 1);
+          setDisplay(value * easeOutExpo(t));
+          if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [value, durationMs]);
+
+  return { ref, display };
+}
+
+/**
+ * Accessible tabs (WAI-ARIA pattern): the active tab, and Left and Right
+ * arrows that move between tabs and focus the new one.
+ */
+export function useTabs(keys: string[], initial?: string) {
+  const [active, setActive] = useState(initial ?? keys[0]);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const step: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
+    if (!(e.key in step)) return;
+    e.preventDefault();
+    const next = (index + step[e.key] + keys.length) % keys.length;
+    setActive(keys[next]);
+    tabRefs.current[next]?.focus();
+  };
+
+  const tabRef = (index: number) => (el: HTMLButtonElement | null) => {
+    tabRefs.current[index] = el;
+  };
+
+  return { active, select: setActive, onKeyDown, tabRef };
+}

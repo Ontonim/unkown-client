@@ -35,6 +35,12 @@ export interface ApiOptions {
   forwardClientIp?: boolean;
   /** How long to wait before giving up, in milliseconds. */
   timeoutMs?: number;
+  /**
+   * Money-moving POSTs send an `Idempotency-Key` (a UUID made once per attempt),
+   * so a retry after a timeout never moves money twice (rule 11 in
+   * docs/backend-docs/00-rules.md).
+   */
+  idempotencyKey?: string;
 }
 
 export type ApiResult<T = unknown> =
@@ -57,6 +63,7 @@ export async function universalApi<T = unknown>({
   requireAuth = true,
   forwardClientIp = true,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  idempotencyKey,
 }: ApiOptions): Promise<ApiResult<T>> {
   // performance.now, not Date.now: this is only a timing, and Cache Components
   // refuses Date.now while prerendering a signed-in page.
@@ -77,6 +84,7 @@ export async function universalApi<T = unknown>({
   // FormData sets its own multipart Content-Type, boundary included.
   const isForm = data instanceof FormData;
   if (data !== undefined && !isForm) headers["Content-Type"] = "application/json";
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
 
   if (requireAuth) {
     const token = (await cookies()).get(ACCESS_COOKIE)?.value;

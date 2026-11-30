@@ -22,7 +22,12 @@ export function renderHook<T>(useHook: () => T) {
   const root = createRoot(document.createElement("div"));
   act(() => root.render(createElement(Probe)));
 
-  return { result, unmount: () => act(() => root.unmount()) };
+  return {
+    result,
+    /** Renders again, e.g. after changing a value the hook callback reads. */
+    rerender: () => act(() => root.render(createElement(Probe))),
+    unmount: () => act(() => root.unmount()),
+  };
 }
 
 export { act };

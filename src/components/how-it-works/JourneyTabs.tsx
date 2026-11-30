@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId } from "react";
+import { useTabs } from "@/hooks/ui/useUi";
 import { Icon, type IconName } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -9,19 +10,12 @@ export type Journey = { key: string; label: string; icon: IconName; steps: Journ
 
 /** Journey steps as cards. With more than one journey, accessible tabs (WAI-ARIA pattern) switch between them. */
 export function JourneyTabs({ journeys, initial }: { journeys: Journey[]; initial?: string }) {
-  const [active, setActive] = useState(initial ?? journeys[0].key);
+  const { active, select, onKeyDown, tabRef } = useTabs(
+    journeys.map((j) => j.key),
+    initial,
+  );
   const baseId = useId();
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = journeys.find((j) => j.key === active) ?? journeys[0];
-
-  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const keys: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
-    if (!(e.key in keys)) return;
-    e.preventDefault();
-    const next = (index + keys[e.key] + journeys.length) % journeys.length;
-    setActive(journeys[next].key);
-    tabRefs.current[next]?.focus();
-  };
 
   const tabbed = journeys.length > 1;
 
@@ -38,16 +32,14 @@ export function JourneyTabs({ journeys, initial }: { journeys: Journey[]; initia
           return (
             <button
               key={j.key}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
+              ref={tabRef(i)}
               role="tab"
               type="button"
               id={`${baseId}-tab-${j.key}`}
               aria-selected={selected}
               aria-controls={`${baseId}-panel`}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(j.key)}
+              onClick={() => select(j.key)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
                 "inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-all duration-300 ease-luxe sm:px-5",

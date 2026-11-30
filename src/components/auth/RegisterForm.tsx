@@ -1,72 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
-import { useRegisterInvestor } from "@/hooks/auth/useRegisterInvestor";
+import { useRegisterForm } from "@/hooks/auth/useRegisterForm";
 import { Icon, Field, FormError, SubmitButton, TextInput } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
-import { isUsername, passwordRules, toBdMobile } from "@/lib/utils/validation";
 
 /** Investor accounts only. Companies apply separately at /companies/apply. */
 export function RegisterForm() {
-  const router = useRouter();
-  const { register, pending } = useRegisterInvestor();
-  const [navigating, startNavigation] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState({
-    username: "",
-    mobile: "",
-    password: "",
-    confirmPassword: "",
-    eligible: false,
-    terms: false,
-  });
-
-  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
-    setForm((f) => ({ ...f, [key]: value }));
-    setFieldErrors((e) => {
-      if (!(key in e)) return e;
-      const next = { ...e };
-      delete next[key];
-      return next;
-    });
-  };
-  const checks = passwordRules(form.password);
-  const strength = checks.filter((c) => c.ok).length;
-
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError(null);
-    setFieldErrors({});
-
-    if (!form.username || !form.mobile || !form.password || !form.confirmPassword) {
-      return setError("Please complete every field.");
-    }
-    if (!isUsername(form.username)) return setError("Your username can use 3 to 30 letters, numbers, dots or underscores.");
-    if (!toBdMobile(form.mobile)) return setError("Enter a Bangladesh mobile number, e.g. 01712 345678.");
-    if (strength < checks.length) return setError("Choose a password that meets all three rules.");
-    if (form.password !== form.confirmPassword) return setError("The two passwords don't match.");
-    if (!form.eligible || !form.terms) return setError("Please confirm both statements to continue.");
-
-    const res = await register({
-      username: form.username,
-      mobile: form.mobile,
-      password: form.password,
-      confirmPassword: form.confirmPassword,
-      acceptedRiskWarning: form.eligible,
-      acceptedTerms: form.terms,
-    });
-    if (!res.ok) {
-      setFieldErrors(res.error.fields ?? {});
-      return setError(res.error.message);
-    }
-
-    // The hook saved the pending registration; the verify page reads it back.
-    startNavigation(() => router.push("/register/verify"));
-  }
+  const { form, set, error, fieldErrors, showPassword, toggleShowPassword, checks, strength, busy, handleSubmit } = useRegisterForm();
 
   return (
     <div>
@@ -129,7 +70,7 @@ export function RegisterForm() {
             />
             <button
               type="button"
-              onClick={() => setShowPassword((v) => !v)}
+              onClick={toggleShowPassword}
               aria-label={showPassword ? "Hide passwords" : "Show passwords"}
               className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-ink-400 hover:text-ink-900"
             >
@@ -215,7 +156,7 @@ export function RegisterForm() {
 
         {error && <FormError>{error}</FormError>}
 
-        <SubmitButton busy={pending || navigating} busyLabel="Sending your code…">
+        <SubmitButton busy={busy} busyLabel="Sending your code…">
           Continue
           <Icon name="arrowRight" className="size-4 transition-transform group-hover:translate-x-0.5" />
         </SubmitButton>

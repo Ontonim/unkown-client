@@ -59,10 +59,14 @@ export type DepositAddress = {
   confirmationsRequired: number | null;
 };
 
-/** On-chain details of a deposit, withdrawal or network fee. */
+/**
+ * On-chain details of a deposit, withdrawal or network fee. A coin or network
+ * the app doesn't know yet is kept as the code the API sent, so the history
+ * row still shows it (docs/backend-docs/05-wallet.md, enums).
+ */
 export type CryptoTransfer = {
-  asset: CryptoAsset;
-  network: CryptoNetwork;
+  asset: CryptoAsset | (string & {});
+  network: CryptoNetwork | (string & {});
   /** Deposit: our address. Withdrawal: the investor's address. */
   address: string;
   /** Null until a withdrawal is broadcast. */
@@ -81,8 +85,14 @@ export type TransactionType =
   | "payout"
   | "transaction_fee"
   | "withdrawal_fee"
-  | "network_fee";
+  | "network_fee"
+  /** A type the app doesn't know yet: shown as "Other" with its reference. */
+  | "other";
 
+/** The history filter: everything, or one kind of movement. */
+export type TransactionFilter = "all" | "deposit" | "withdrawal" | "invest" | "payout";
+
+/** An unknown status reads as "pending": the app never claims money arrived when it can't tell. */
 export type TransactionStatus = "pending" | "completed" | "failed" | "reversed";
 
 /** GET /wallet/transactions and /wallet/transactions/{id}. */
@@ -133,3 +143,17 @@ export type WithdrawalAddress = {
   readyAt: string;
   createdAt: string;
 };
+
+/** New withdrawal address, as typed (POST /withdrawal-addresses). */
+export type NewWithdrawalAddress = {
+  label: string;
+  asset: CryptoAsset;
+  network: CryptoNetwork;
+  address: string;
+};
+
+/** What POST /wallet/withdrawals and POST /withdrawal-addresses answer: the id to confirm with the SMS code. */
+export type PendingConfirmation = { id: string };
+
+/** The wallet while the Deposit screen watches for coins: the balance and the latest movements. */
+export type WalletActivity = { summary: WalletSummary; latest: WalletTransaction[] };

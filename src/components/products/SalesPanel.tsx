@@ -1,11 +1,10 @@
 "use client";
 
 import { currency as site } from "@/data/site";
-import { useEffect, useState } from "react";
-import { useSales } from "@/hooks/browse/useBrowse";
+import { useSalesPanel } from "@/hooks/browse/useBrowseScreens";
 import { SALES_RANGES } from "@/lib/browse/query";
 import { formatCents } from "@/lib/utils/format";
-import type { SalesPoint, SalesRange, SalesSeries } from "@/types/browse";
+import type { SalesPoint, SalesSeries } from "@/types/browse";
 import { ErrorState, SegmentedControl, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -66,28 +65,7 @@ function Row({ point, currency }: { point: SalesPoint; currency: string }) {
 
 /** The Sales tab (endpoint 27, docs/backend-docs/04-browse.md): a chart and the history behind it. Loads when first opened. */
 export function SalesPanel({ slug }: { slug: string }) {
-  const { load, pending } = useSales();
-  const [range, setRange] = useState<SalesRange>("30D");
-  const [series, setSeries] = useState<SalesSeries | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [picked, setPicked] = useState(-1);
-
-  async function fetchRange(next: SalesRange) {
-    setRange(next);
-    const res = await load(slug, next);
-    if (res.ok) {
-      setSeries(res.data);
-      setPicked(res.data.points.length - 1);
-      setError(null);
-    } else setError(res.error.message);
-  }
-
-  useEffect(() => {
-    // Load the first range when the tab opens.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void fetchRange("30D");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { pending, range, series, error, picked, setPicked, fetchRange } = useSalesPanel(slug);
 
   const point = series?.points[picked];
 

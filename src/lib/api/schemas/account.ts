@@ -37,6 +37,7 @@ export const userFields: Decoder<User> = map(
     role: oneOf(["USER", "COMPANY", "MODERATOR", "ADMIN"], "USER"),
     status: oneOf(["PENDING_OTP", "ACTIVE", "SUSPENDED"], "SUSPENDED"),
     createdAt: withDefault(string, ""),
+    kycStatus: withDefault(oneOf(["not_started", "pending", "approved", "rejected"], "pending"), "not_started"),
   }),
   (u): User => ({
     id: u.id,
@@ -45,8 +46,7 @@ export const userFields: Decoder<User> = map(
     phone: u.mobile,
     role: u.role,
     status: u.status,
-    // The API has no identity check yet; see the note on User.kycStatus.
-    kycStatus: "not_started",
+    kycStatus: u.kycStatus,
     createdAt: u.createdAt,
   }),
 );

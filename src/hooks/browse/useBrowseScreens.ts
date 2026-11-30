@@ -1,0 +1,289 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import type { IChartApi, ISeriesApi, UTCTimestamp } from "lightweight-charts";
+import {
+  useAskQuestion,
+  useLoadMoreProducts,
+  useOpenDocument,
+  useQuestions,
+  useSales,
+  useUnitValue,
+  useUpdates,
+  useWatch,
+} from "@/hooks/browse/useBrowse";
+import { toSearch } from "@/lib/browse/query";
+import type {
+  Candle,
+  Page,
+  ProductList,
+  ProductQuery,
+  ProductSummary,
+  ProductUpdate,
+  Question,
+  SalesRange,
+  SalesSeries,
+  UnitValueRange,
+  UnitValueSeries,
+} from "@/types/browse";
+import type { ActionResult } from "@/types/shared";
+
+/** State for the browse screens (flow F3): Explore, the product page and its tabs. */
+
+/** Explore: the list with Load more, the search box, and the filter sheet's draft. Filters live in the URL. */
+export function useExplore(initial: ProductList, query: ProductQuery) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [navigating, startNavigation] = useTransition();
+  const { loadMore, pending } = useLoadMoreProducts();
+
+  const [products, setProducts] = useState<ProductSummary[]>(initial.data);
+  const [cursor, setCursor] = useState(initial.nextCursor);
+  const [moreError, setMoreError] = useState<string | null>(null);
+  const [search, setSearch] = useState(query.q ?? "");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [draft, setDraft] = useState<ProductQuery>(query);
+
+  const go = (next: ProductQuery) => startNavigation(() => router.replace(`${pathname}${toSearch(next)}`, { scroll: false }));
+
+  function onSearch(e: FormEvent) {
+    e.preventDefault();
+    go({ ...query, q: search.trim() || undefined });
+  }
+
+  async function onMore() {
+    if (!cursor) return;
+    setMoreError(null);
+    const res = await loadMore(query, cursor);
+    if (!res.ok) return setMoreError(res.error.message);
+    setProducts((prev) => [...prev, ...res.data.data]);
+    setCursor(res.data.nextCursor);
+  }
+
+  return { navigating, pending, products, cursor, moreError, search, setSearch, sheetOpen, setSheetOpen, draft, setDraft, go, onSearch, onMore };
+}
+
+/** The Documents tab: opens a document's short-lived link, one at a time. */
+export function useDocuments(slug: string) {
+  const { open } = useOpenDocument();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function openDoc(id: string) {
+    setBusy(id);
+    setError(null);
+    const res = await open(slug, id);
+    setBusy(null);
+    if (res.ok) window.location.assign(res.data.url);
+    else setError(res.error.message);
+  }
+
+  return { busy, error, openDoc };
+}
+
+/** The Sales tab: a range of monthly or daily sales, loaded when the tab opens, and the bar picked. */
+export function useSalesPanel(slug: string) {
+  const { load, pending } = useSales();
+  const [range, setRange] = useState<SalesRange>("30D");
+  const [series, setSeries] = useState<SalesSeries | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [picked, setPicked] = useState(-1);
+
+  async function fetchRange(next: SalesRange) {
+    setRange(next);
+    const res = await load(slug, next);
+    if (res.ok) {
+      setSeries(res.data);
+      setPicked(res.data.points.length - 1);
+      setError(null);
+    } else setError(res.error.message);
+  }
+
+  useEffect(() => {
+    // Load the first range when the tab opens.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchRange("30D");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { pending, range, series, error, picked, setPicked, fetchRange };
+}
+
+/** Save to watchlist: changes at once, and goes back if the API says no. */
+export function useWatchToggle(slug: string, watched: boolean) {
+  const { setWatched } = useWatch();
+  const [on, setOn] = useState(watched);
+  const [failed, setFailed] = useState(false);
+
+  async function toggle() {
+    const next = !on;
+    setOn(next);
+    setFailed(false);
+    const res = await setWatched(slug, next);
+    if (!res.ok) {
+      setOn(!next);
+      setFailed(true);
+    }
+  }
+
+  return { on, failed, toggle };
+}
+
+/**
+ * Lists that load when their tab opens, with "Show more" for the next page.
+ * The first page is the same call as "Show more", with no cursor.
+ */
+function usePagedList<T>(load: (slug: string, cursor: string | null) => Promise<ActionResult<Page<T>>>, slug: string) {
+  const [items, setItems] = useState<T[] | null>(null);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function fetchPage(from: string | null) {
+    setBusy(true);
+    const res = await load(slug, from);
+    setBusy(false);
+    if (!res.ok) return setError(res.error.message);
+    setError(null);
+    setItems((prev) => (from ? [...(prev ?? []), ...res.data.data] : res.data.data));
+    setCursor(res.data.nextCursor);
+  }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchPage(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
+
+  return { items, setItems, cursor, error, busy, more: () => fetchPage(cursor), retry: () => fetchPage(null) };
+}
+
+/** The Updates tab. */
+export function useUpdatesList(slug: string) {
+  const { load } = useUpdates();
+  return usePagedList<ProductUpdate>(load, slug);
+}
+
+/** The Q and A tab: the questions, and the box to ask one. A sent question goes to the top of the list. */
+export function useQuestionForm(slug: string) {
+  const { load } = useQuestions();
+  const { ask, pending } = useAskQuestion();
+  const list = usePagedList<Question>(load, slug);
+  const [body, setBody] = useState("");
+  const [fieldError, setFieldError] = useState<string | undefined>();
+  const [formError, setFormError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setFieldError(undefined);
+    setFormError(null);
+    setSent(false);
+    if (body.trim().length < 10) return setFieldError("Write at least 10 characters.");
+    const res = await ask(slug, body);
+    if (!res.ok) {
+      setFieldError(res.error.fields?.body);
+      return setFormError(res.error.fields ? null : res.error.message);
+    }
+    setBody("");
+    setSent(true);
+    list.setItems((prev) => [res.data, ...(prev ?? [])]);
+  }
+
+  return { list, body, setBody, fieldError, formError, sent, pending, onSubmit };
+}
+
+/** Pine for a rise, the danger red for a fall: the two colours DESIGN.md allows for gains and losses. */
+const UP = "#2d7258";
+const DOWN = "#a52a1c";
+
+/**
+ * The unit value chart: loads the chart library after the page, draws the
+ * candles, reports the candle under the finger or pointer, and changes range.
+ */
+export function useUnitValueChart(slug: string, initial: UnitValueSeries | null) {
+  const { load, pending } = useUnitValue();
+  const [range, setRange] = useState<UnitValueRange>(initial?.range ?? "1M");
+  const [series, setSeries] = useState<UnitValueSeries | null>(initial);
+  const [error, setError] = useState<string | null>(initial ? null : "The chart didn't load.");
+  const [picked, setPicked] = useState<Candle | null>(null);
+  const [ready, setReady] = useState(false);
+
+  const box = useRef<HTMLDivElement>(null);
+  const chart = useRef<IChartApi | null>(null);
+  const candleSeries = useRef<ISeriesApi<"Candlestick"> | null>(null);
+
+  // Build the chart once.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const lib = await import("lightweight-charts");
+      if (cancelled || !box.current) return;
+      const c = lib.createChart(box.current, {
+        autoSize: true,
+        layout: {
+          background: { type: lib.ColorType.Solid, color: "#ffffff" },
+          textColor: "#59665f",
+          fontFamily: "inherit",
+          attributionLogo: false,
+        },
+        grid: { vertLines: { visible: false }, horzLines: { color: "#edf0ee" } },
+        rightPriceScale: { borderVisible: false },
+        timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
+        handleScale: false,
+        handleScroll: false,
+      });
+      const s = c.addSeries(lib.CandlestickSeries, {
+        upColor: UP,
+        downColor: DOWN,
+        borderVisible: false,
+        wickUpColor: UP,
+        wickDownColor: DOWN,
+        priceFormat: { type: "price", precision: 2, minMove: 0.01 },
+      });
+      c.subscribeCrosshairMove((param) => {
+        const bar = param.seriesData.get(s) as { open: number; high: number; low: number; close: number; time: UTCTimestamp } | undefined;
+        setPicked(bar ? { t: new Date(bar.time * 1000).toISOString(), o: bar.open, h: bar.high, l: bar.low, c: bar.close } : null);
+      });
+      chart.current = c;
+      candleSeries.current = s;
+      setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+      chart.current?.remove();
+      chart.current = null;
+      candleSeries.current = null;
+    };
+  }, []);
+
+  // Draw the candles whenever they change (or once the chart is ready).
+  useEffect(() => {
+    if (!candleSeries.current || !series) return;
+    candleSeries.current.setData(
+      series.candles.map((k) => ({
+        time: Math.floor(Date.parse(k.t) / 1000) as UTCTimestamp,
+        open: k.o,
+        high: k.h,
+        low: k.l,
+        close: k.c,
+      })),
+    );
+    chart.current?.timeScale().fitContent();
+  }, [series, ready]);
+
+  async function pick(next: UnitValueRange) {
+    setRange(next);
+    setPicked(null);
+    const res = await load(slug, next);
+    if (res.ok) {
+      setSeries(res.data);
+      setError(null);
+    } else {
+      setError(res.error.message);
+    }
+  }
+
+  return { box, pending, range, series, error, picked, pick };
+}

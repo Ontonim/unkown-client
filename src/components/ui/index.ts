@@ -36,6 +36,7 @@ export { StickyActionBar } from "./StickyActionBar";
 export { SegmentedControl } from "./SegmentedControl";
 export { Tabs } from "./Tabs";
 export { Sheet } from "./Sheet";
+export { CopyButton } from "./CopyButton";
 
 // Forms
 export { Field, FormError, SubmitButton, TextInput, errorProps, inputClass } from "./FormFields";

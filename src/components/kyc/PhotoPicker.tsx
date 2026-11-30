@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { usePhotoPicker } from "@/hooks/kyc/useKycForms";
+import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Icon } from "@/components/ui";
-import { preparePhoto } from "./photo";
 
 /**
  * One photo: take it with the camera or pick it from the gallery, see it,
@@ -27,29 +27,7 @@ export function PhotoPicker({
   error?: string;
 }) {
   const id = useId();
-  const cameraInput = useRef<HTMLInputElement>(null);
-  const galleryInput = useRef<HTMLInputElement>(null);
-  const [working, setWorking] = useState(false);
-  const [warning, setWarning] = useState<string | null>(null);
-
-  // A local URL for the preview, released when the photo changes or the picker goes away.
-  const preview = useMemo(() => (value ? URL.createObjectURL(value) : null), [value]);
-  useEffect(() => {
-    if (!preview) return;
-    return () => URL.revokeObjectURL(preview);
-  }, [preview]);
-
-  async function pick(file: File | undefined) {
-    if (!file) return;
-    setWorking(true);
-    try {
-      const { file: prepared, tooSmall } = await preparePhoto(file);
-      setWarning(tooSmall ? "This photo is small, so the writing may be hard to read. Take it closer if you can." : null);
-      onChange(prepared);
-    } finally {
-      setWorking(false);
-    }
-  }
+  const { cameraInput, galleryInput, working, warning, preview, pick } = usePhotoPicker(value, onChange);
 
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
 

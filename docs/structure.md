@@ -26,6 +26,7 @@ src/
     companies/          useCompanyApplication.
     landing/            useLiveFeed (homepage live panel).
     shared/             useServerAction (the base for every API hook), useNow.
+    ui/                 State for design-system pieces: sheets, copy buttons, counters.
   lib/
     api/                Backend helpers: config, errors, cookies,
                         client-ip, mappers, cached public-data reads.
@@ -42,6 +43,15 @@ src/
 - **API calls live in hooks.** A component never imports from `@/actions`.
   It calls a hook from `src/hooks/<feature>`, and the hook calls the server
   action. ESLint enforces this for everything in `src/components`.
+- **State lives in hooks.** A component never calls `useState`,
+  `useReducer`, `useEffect`, `useLayoutEffect`, `useSyncExternalStore`,
+  `useTransition`, `useOptimistic` or `useActionState` itself. Each piece of
+  state, effect, timer, subscription and the handlers that change them goes in
+  a hook in `src/hooks/<feature>` (design-system pieces use `src/hooks/ui`),
+  and the component only renders what the hook returns and calls its
+  functions. `useRef` for a DOM element, `useId` and `useContext` are fine in a
+  component. ESLint enforces this for everything in `src/components` and
+  `src/app`.
 - **One hooks folder per feature.** A new feature gets `src/hooks/<feature>/`.
   Build API hooks on `useServerAction`, which gives the call function and a
   `pending` flag. Name the hook after what it does (`useSignIn`), and return
@@ -92,6 +102,8 @@ the helpers in `lib/`. Components and pages are not tested. A test sits in a
   `sessionStorage` adds `/** @jest-environment jsdom */` as its first line.
 - **Hooks**: mock the server action the hook calls with `jest.mock`, then
   use `renderHook` and `act` from `@/test/render-hook` (jsdom environment).
+  `rerender()` renders again after changing a value the hook callback reads.
+  Hooks that use the router mock `next/navigation`.
 - **Test data**: the builders in `@/test/factories` (`makeUser`,
   `makeOpportunitySummary`…) give a valid default you override per test.
 - **Coverage** is measured on `actions/`, `hooks/` and `lib/` only. The floors in

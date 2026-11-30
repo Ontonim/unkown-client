@@ -1,16 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { IChartApi, ISeriesApi, UTCTimestamp } from "lightweight-charts";
-import { useUnitValue } from "@/hooks/browse/useBrowse";
+import { useUnitValueChart } from "@/hooks/browse/useBrowseScreens";
 import { UNIT_VALUE_RANGES } from "@/lib/browse/query";
-import type { Candle, UnitValueRange, UnitValueSeries } from "@/types/browse";
+import type { Candle, UnitValueSeries } from "@/types/browse";
 import { ErrorState, SegmentedControl, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
-
-/** Pine for a rise, the danger red for a fall: the two colours DESIGN.md allows for gains and losses. */
-const UP = "#2d7258";
-const DOWN = "#a52a1c";
 
 const value = (n: number) => n.toFixed(2);
 
@@ -27,87 +21,7 @@ function change(candles: Candle[]) {
  * Tapping or hovering a candle shows its open, high, low and close.
  */
 export function UnitValueChart({ slug, initial, live }: { slug: string; initial: UnitValueSeries | null; live: boolean }) {
-  const { load, pending } = useUnitValue();
-  const [range, setRange] = useState<UnitValueRange>(initial?.range ?? "1M");
-  const [series, setSeries] = useState<UnitValueSeries | null>(initial);
-  const [error, setError] = useState<string | null>(initial ? null : "The chart didn't load.");
-  const [picked, setPicked] = useState<Candle | null>(null);
-  const [ready, setReady] = useState(false);
-
-  const box = useRef<HTMLDivElement>(null);
-  const chart = useRef<IChartApi | null>(null);
-  const candleSeries = useRef<ISeriesApi<"Candlestick"> | null>(null);
-
-  // Build the chart once.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const lib = await import("lightweight-charts");
-      if (cancelled || !box.current) return;
-      const c = lib.createChart(box.current, {
-        autoSize: true,
-        layout: {
-          background: { type: lib.ColorType.Solid, color: "#ffffff" },
-          textColor: "#59665f",
-          fontFamily: "inherit",
-          attributionLogo: false,
-        },
-        grid: { vertLines: { visible: false }, horzLines: { color: "#edf0ee" } },
-        rightPriceScale: { borderVisible: false },
-        timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
-        handleScale: false,
-        handleScroll: false,
-      });
-      const s = c.addSeries(lib.CandlestickSeries, {
-        upColor: UP,
-        downColor: DOWN,
-        borderVisible: false,
-        wickUpColor: UP,
-        wickDownColor: DOWN,
-        priceFormat: { type: "price", precision: 2, minMove: 0.01 },
-      });
-      c.subscribeCrosshairMove((param) => {
-        const bar = param.seriesData.get(s) as { open: number; high: number; low: number; close: number; time: UTCTimestamp } | undefined;
-        setPicked(bar ? { t: new Date(bar.time * 1000).toISOString(), o: bar.open, h: bar.high, l: bar.low, c: bar.close } : null);
-      });
-      chart.current = c;
-      candleSeries.current = s;
-      setReady(true);
-    })();
-    return () => {
-      cancelled = true;
-      chart.current?.remove();
-      chart.current = null;
-      candleSeries.current = null;
-    };
-  }, []);
-
-  // Draw the candles whenever they change (or once the chart is ready).
-  useEffect(() => {
-    if (!candleSeries.current || !series) return;
-    candleSeries.current.setData(
-      series.candles.map((k) => ({
-        time: Math.floor(Date.parse(k.t) / 1000) as UTCTimestamp,
-        open: k.o,
-        high: k.h,
-        low: k.l,
-        close: k.c,
-      })),
-    );
-    chart.current?.timeScale().fitContent();
-  }, [series, ready]);
-
-  async function pick(next: UnitValueRange) {
-    setRange(next);
-    setPicked(null);
-    const res = await load(slug, next);
-    if (res.ok) {
-      setSeries(res.data);
-      setError(null);
-    } else {
-      setError(res.error.message);
-    }
-  }
+  const { box, pending, range, series, error, picked, pick } = useUnitValueChart(slug, initial);
 
   const shown = picked ?? series?.candles.at(-1) ?? null;
   const pctChange = series ? change(series.candles) : null;

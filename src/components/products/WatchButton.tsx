@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useWatch } from "@/hooks/browse/useBrowse";
+import { useWatchToggle } from "@/hooks/browse/useBrowseScreens";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -17,20 +16,7 @@ export function WatchButton({
   watched: boolean;
   className?: string;
 }) {
-  const { setWatched } = useWatch();
-  const [on, setOn] = useState(watched);
-  const [failed, setFailed] = useState(false);
-
-  async function toggle() {
-    const next = !on;
-    setOn(next);
-    setFailed(false);
-    const res = await setWatched(slug, next);
-    if (!res.ok) {
-      setOn(!next);
-      setFailed(true);
-    }
-  }
+  const { on, failed, toggle } = useWatchToggle(slug, watched);
 
   return (
     <button

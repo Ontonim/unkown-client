@@ -14,6 +14,12 @@ describe("meResponse", () => {
     });
   });
 
+  it("reads the identity check status when the API sends one, and an unknown one as pending", () => {
+    expect(meResponse(makeApiUser({ kycStatus: "approved" }))).toMatchObject({ ok: true, value: { kycStatus: "approved" } });
+    expect(meResponse(makeApiUser({ kycStatus: "in_review" }))).toMatchObject({ ok: true, value: { kycStatus: "pending" } });
+    expect(meResponse(makeApiUser({ kycStatus: null }))).toMatchObject({ ok: true, value: { kycStatus: "not_started" } });
+  });
+
   it("reads an unknown role or status as the most limited one", () => {
     expect(meResponse(makeApiUser({ role: "SUPERUSER", status: "LOCKED" }))).toMatchObject({
       ok: true,
