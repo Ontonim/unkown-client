@@ -1,0 +1,206 @@
+import type { User } from "@/types/auth";
+import type { WalletSummary } from "@/types/wallet";
+import type { KycState } from "@/types/kyc";
+import type { OpportunitySummary, OpportunityDetail } from "@/types/opportunity";
+import type { LiveResponse } from "@/types/live";
+import type { CompanyDetail, ProductDetail, ProductSummary } from "@/types/browse";
+import type { Investment } from "@/types/investment";
+
+/** Test data builders: a valid default, with any field overridable. */
+
+export const makeUser = (over: Partial<User> = {}): User => ({
+  id: "3f1c2b9e-6d41-4f0a-9d0b-5a3f0f6c1a11",
+  publicId: "4829175036",
+  username: "amina_rahman",
+  phone: "+8801712345678",
+  role: "USER",
+  status: "ACTIVE",
+  kycStatus: "not_started",
+  createdAt: "2026-01-01T00:00:00.000Z",
+  ...over,
+});
+
+/** The same user as the API sends it (login, OTP verify, refresh, GET /me). Decodes to makeUser(). */
+export const makeApiUser = (over: Record<string, unknown> = {}) => ({
+  id: "3f1c2b9e-6d41-4f0a-9d0b-5a3f0f6c1a11",
+  publicId: "4829175036",
+  username: "amina_rahman",
+  mobile: "+8801712345678",
+  role: "USER",
+  status: "ACTIVE",
+  createdAt: "2026-01-01T00:00:00.000Z",
+  ...over,
+});
+
+/** A token response from POST /auth/login, /auth/otp/verify or /auth/refresh. */
+export const makeTokenBody = (over: Record<string, unknown> = {}) => ({
+  tokenType: "Bearer",
+  accessToken: "access.jwt.token",
+  expiresIn: 900,
+  refreshToken: "refresh-token-0123456789abcdef",
+  user: makeApiUser(),
+  ...over,
+});
+
+export const makeWalletSummary = (over: Partial<WalletSummary> = {}): WalletSummary => ({
+  currency: "USD",
+  totalCents: 648_240,
+  availableCents: 65_000,
+  lockedLowRiskCents: 400_000,
+  inHighRiskCents: 163_240,
+  pendingCents: 20_000,
+  unwithdrawnProfitCents: 1_990,
+  nextUnlockAt: "2026-12-14T15:17:00.000Z",
+  nextPayoutAt: "2026-11-30T15:17:00.000Z",
+  ...over,
+});
+
+/** A KYC check with every step saved and not yet sent. Override parts to model other states. */
+export const makeKycState = (over: Partial<KycState> = {}): KycState => ({
+  status: "not_started",
+  rejection: null,
+  personal: { fullName: "Amina Rahman", dateOfBirth: "1990-04-21", nationality: "BD" },
+  address: { line1: "12 Lake Road", line2: null, city: "Dhaka", postcode: "1212", country: "BD" },
+  document: { type: "passport", uploadedAt: "2026-11-28T10:00:00.000Z" },
+  selfie: { uploadedAt: "2026-11-28T10:02:00.000Z" },
+  submittedAt: null,
+  reviewedAt: null,
+  ...over,
+});
+
+export const makeProductSummary = (over: Partial<ProductSummary> = {}): ProductSummary => ({
+  slug: "dhaka-tea-co-premium-blend",
+  name: "Premium tea blend",
+  imageUrl: null,
+  category: "food_and_drink",
+  company: { slug: "dhaka-tea-co", name: "Dhaka Tea Co", logoUrl: null, countries: ["BD", "GB"] },
+  plans: ["high_risk", "low_risk"],
+  estimate: { minPercent: 4.2, maxPercent: 7.5, basis: "history_90d" },
+  unitsSold30d: 8420,
+  campaign: {
+    status: "live",
+    currency: "USD",
+    targetCapCents: 5_000_000,
+    poolCents: 3_200_000,
+    investorCount: 214,
+    startsAt: "2026-11-20T09:00:00.000Z",
+    endsAt: "2026-12-05T13:00:00.000Z",
+  },
+  watched: false,
+  ...over,
+});
+
+export const makeProductDetail = (over: Partial<ProductDetail> = {}): ProductDetail => ({
+  ...makeProductSummary(),
+  description: "A black tea blend grown in Sylhet.",
+  metrics: {
+    currency: "USD",
+    unitsSold30d: 8420,
+    revenue30dCents: 4_210_000,
+    stockInMarket: 3150,
+    marginPercent: 18,
+    priceCents: 500,
+  },
+  investorSharePercent: 40,
+  limits: { minInvestmentCents: 5_000, maxInvestmentCents: 500_000, spaceLeftCents: 1_800_000 },
+  risks: ["Tea prices rose 12% last year."],
+  documents: [{ id: "doc_1", title: "2025 accounts", type: "pdf", sizeBytes: 482_113 }],
+  dataUpdatedAt: "2026-11-29T15:00:00.000Z",
+  live: true,
+  ...over,
+});
+
+export const makeCompanyDetail = (over: Partial<CompanyDetail> = {}): CompanyDetail => ({
+  slug: "dhaka-tea-co",
+  name: "Dhaka Tea Co",
+  logoUrl: null,
+  verified: true,
+  category: "food_and_drink",
+  countries: ["BD", "GB"],
+  foundedYear: 2018,
+  employees: 85,
+  about: "We grow, pack and sell black tea.",
+  salesChannels: ["Retail shops", "Online"],
+  currency: "USD",
+  valuationCents: 420_000_000,
+  dailyRevenueCents: 148_000,
+  paidToInvestorsCents: 18_600_000,
+  investorCount: 1940,
+  revenue12m: [{ month: "2025-12", revenueCents: 3_900_000 }],
+  liveCampaigns: [makeProductSummary()],
+  trackRecord: [
+    { productName: "Premium tea blend", round: 2, raisedCents: 6_000_000, estimatedPercent: 6, actualPercent: 6.8, closedAt: "2026-08-01T00:00:00.000Z" },
+  ],
+  documents: [],
+  following: false,
+  ...over,
+});
+
+export const makeInvestment = (over: Partial<Investment> = {}): Investment => ({
+  id: "inv_8f2c",
+  product: { slug: "dhaka-tea-co-premium-blend", name: "Premium tea blend", imageUrl: null, companyName: "Dhaka Tea Co" },
+  plan: "high_risk",
+  lockDays: 1,
+  currency: "USD",
+  amountCents: 100_000,
+  status: "active",
+  autoRenew: true,
+  createdAt: "2026-11-29T15:17:00.000Z",
+  maturesAt: "2026-11-30T15:17:00.000Z",
+  cancellableUntil: "2026-11-29T15:32:00.000Z",
+  startUnitValue: 120,
+  currentUnitValue: 121.38,
+  currentValueCents: 101_150,
+  result: null,
+  renewedFromId: null,
+  renewedToId: null,
+  ...over,
+});
+
+export const makeOpportunitySummary = (over: Partial<OpportunitySummary> = {}): OpportunitySummary => ({
+  slug: "northwind-agritech",
+  name: "Northwind Agritech",
+  initials: "NA",
+  logoUrl: null,
+  sector: "agriculture",
+  city: "Nairobi",
+  country: "KE",
+  summary: "Cold-chain storage for smallholder farmers.",
+  instrument: "revenue_share_note",
+  projectedReturn: { minPercent: 12, maxPercent: 16 },
+  termMonths: 36,
+  minInvestmentCents: 50_000,
+  targetRaiseCents: 100_000_000,
+  raisedCents: 25_000_000,
+  investorCount: 120,
+  risk: "moderate",
+  status: "open",
+  opensAt: "2026-01-01T00:00:00.000Z",
+  closesAt: "2026-01-11T00:00:00.000Z",
+  ...over,
+});
+
+export const makeOpportunityDetail = (over: Partial<OpportunityDetail> = {}): OpportunityDetail => ({
+  ...makeOpportunitySummary(),
+  founded: 2018,
+  employees: 85,
+  overview: "Longer description.",
+  highlights: ["Profitable since 2022"],
+  risks: ["Currency risk"],
+  useOfFunds: [{ label: "Equipment", percent: 100 }],
+  financials: [{ label: "Revenue", value: "$4.2M" }],
+  quarterlyRevenue: [],
+  diligence: [],
+  documents: [],
+  ...over,
+});
+
+export const makeLiveResponse = (over: Partial<LiveResponse> = {}): LiveResponse => ({
+  updatedAt: "2026-01-01T12:00:00.000Z",
+  committedTodayCents: 1_234_500,
+  investorsToday: 9,
+  flow: { intervalSeconds: 5, pointsCents: [10_000, 25_000] },
+  nextClosing: null,
+  events: [],
+  ...over,
+});

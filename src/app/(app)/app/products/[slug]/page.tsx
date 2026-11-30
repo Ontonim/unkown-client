@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { getProduct, getUnitValue } from "@/lib/api/browse-data";
+import { isSlug } from "@/lib/browse/query";
+import { AppPage } from "@/components/app-shell/AppShell";
+import { SignedIn } from "@/components/app-shell/SignedIn";
+import { ProductView } from "@/components/products/ProductView";
+import { ErrorState, Skeleton } from "@/components/ui";
+
+export const metadata: Metadata = { title: "Product" };
+
+export default function ProductPage({ params }: PageProps<"/app/products/[slug]">) {
+  return (
+    <AppPage>
+      <Suspense fallback={<ProductSkeleton />}>
+        <ProductLoader params={params} />
+      </Suspense>
+    </AppPage>
+  );
+}
+
+async function ProductLoader({ params }: { params: PageProps<"/app/products/[slug]">["params"] }) {
+  const { slug } = await params;
+  if (!isSlug(slug)) notFound();
+  return (
+    <SignedIn path={`/app/products/${slug}`}>
+      {(user) => <ProductData slug={slug} kycStatus={user.kycStatus} />}
+    </SignedIn>
+  );
+}
+
+async function ProductData({ slug, kycStatus }: { slug: string; kycStatus: "not_started" | "pending" | "approved" | "rejected" }) {
+  const [product, unitValue] = await Promise.all([getProduct(slug), getUnitValue(slug, "1M")]);
+  if (!product.ok) {
+    if (product.status === 404) notFound();
+    return <ErrorState title="This product didn't load" message={product.error.message} />;
+  }
+  return <ProductView product={product.data} unitValue={unitValue.ok ? unitValue.data : null} kycStatus={kycStatus} />;
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="space-y-5">
+      <Skeleton className="h-11 w-20" />
+      <div className="flex gap-4">
+        <Skeleton className="size-20 rounded-2xl" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-7 w-48" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-16" />
+        ))}
+      </div>
+      <Skeleton className="h-72 w-full rounded-2xl" />
+    </div>
+  );
+}

@@ -1,0 +1,41 @@
+/**
+ * The design system's public surface. Import from "@/components/ui" —
+ * never reach into a file directly, so a component can be moved or split
+ * without touching call sites. Files inside this folder import each other
+ * by relative path, never through this barrel.
+ */
+
+// Layout
+export { Container } from "./Container";
+export { Section } from "./Section";
+export { Card } from "./Card";
+
+// Typography
+export { Eyebrow } from "./Eyebrow";
+export { SectionHeading } from "./SectionHeading";
+export { Index } from "./IndexNumber";
+export { RiseWords, wordCount } from "./RiseWords";
+
+// Actions
+export { ButtonLink } from "./ButtonLink";
+export { TextLink } from "./TextLink";
+
+// Data display
+export { Icon, Monogram, type IconName } from "./Icon";
+export { IconTile } from "./IconTile";
+export { CheckItem } from "./CheckItem";
+export { CountUp } from "./CountUp";
+
+// States
+export { Skeleton } from "./Skeleton";
+export { EmptyState } from "./EmptyState";
+export { ErrorState } from "./ErrorState";
+export { RetryButton } from "./RetryButton";
+export { Stepper } from "./Stepper";
+export { StickyActionBar } from "./StickyActionBar";
+export { SegmentedControl } from "./SegmentedControl";
+export { Tabs } from "./Tabs";
+export { Sheet } from "./Sheet";
+
+// Forms
+export { Field, FormError, SubmitButton, TextInput, errorProps, inputClass } from "./FormFields";

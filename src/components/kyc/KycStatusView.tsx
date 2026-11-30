@@ -1,0 +1,115 @@
+import type { ReactNode } from "react";
+import { canEdit, firstOpenStep, isStepDone, isTakingLong, kycSteps, pathFor } from "@/lib/kyc/steps";
+import { formatShortDate } from "@/lib/utils/format";
+import type { KycState } from "@/types/kyc";
+import { ButtonLink, Icon, StickyActionBar, type IconName } from "@/components/ui";
+import { cn } from "@/lib/utils/cn";
+import { KycStepList } from "./KycStepList";
+
+function Header({ icon, tone, title, children }: { icon: IconName; tone: "neutral" | "good" | "bad"; title: string; children: ReactNode }) {
+  return (
+    <div>
+      <span
+        className={cn(
+          "flex size-12 items-center justify-center rounded-xl",
+          tone === "good" && "bg-success-50 text-success-700",
+          tone === "bad" && "bg-danger-50 text-danger-700",
+          tone === "neutral" && "border border-sand-200 text-ink-900",
+        )}
+      >
+        <Icon name={icon} className="size-6" />
+      </span>
+      <h1 className="mt-4 text-2xl font-semibold tracking-[-0.02em] text-ink-900">{title}</h1>
+      <div className="mt-2 space-y-2 text-[15px] text-ink-500">{children}</div>
+    </div>
+  );
+}
+
+/** /app/account/identity: what the investor needs to do next with their identity check. */
+export function KycStatusView({ state }: { state: KycState }) {
+  if (state.status === "approved") {
+    return (
+      <div className="mx-auto max-w-xl">
+        <Header icon="check" tone="good" title="You're verified">
+          <p>You can now add money and invest.</p>
+        </Header>
+        <StickyActionBar>
+          <ButtonLink href="/app/explore" size="lg">
+            Explore products
+          </ButtonLink>
+        </StickyActionBar>
+      </div>
+    );
+  }
+
+  if (state.status === "pending") {
+    const slow = isTakingLong(state);
+    return (
+      <div className="mx-auto max-w-xl space-y-6">
+        <Header icon="clock" tone="neutral" title={slow ? "Taking longer than usual" : "We're checking your identity"}>
+          <p>
+            {state.submittedAt ? `Sent on ${formatShortDate(state.submittedAt)}. ` : ""}
+            {slow
+              ? "Some checks need a person to look at them. We'll email you and tell you here as soon as it's done."
+              : "This usually takes less than a day. We'll tell you here and by email."}
+          </p>
+          <p>You can look around in the meantime.</p>
+        </Header>
+        <KycStepList state={state} editable={false} />
+        <StickyActionBar>
+          <ButtonLink href="/app" variant="secondary" size="lg">
+            Back to home
+          </ButtonLink>
+        </StickyActionBar>
+      </div>
+    );
+  }
+
+  const next = pathFor(firstOpenStep(state));
+
+  if (state.status === "rejected") {
+    return (
+      <div className="mx-auto max-w-xl space-y-6">
+        <Header icon="alert" tone="bad" title="We couldn't verify your identity">
+          <p className="rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-700">
+            {state.rejection?.reason ?? "Something in your check didn't match."}
+          </p>
+          <p>Fix this step and send your check again. Your other answers are kept.</p>
+        </Header>
+        <KycStepList state={state} editable={canEdit(state)} />
+        <StickyActionBar>
+          <ButtonLink href={next} size="lg">
+            Fix and send again
+          </ButtonLink>
+        </StickyActionBar>
+      </div>
+    );
+  }
+
+  const started = kycSteps.some((s) => isStepDone(state, s.step));
+  return (
+    <div className="mx-auto max-w-xl space-y-6">
+      <Header icon="fingerprint" tone="neutral" title="Verify your identity">
+        <p>We check every investor before they can add money or invest. It keeps your account and your money safe.</p>
+      </Header>
+      <ul className="space-y-3 text-sm text-ink-700">
+        {[
+          ["clock", "It takes about 3 minutes"],
+          ["document", "Have your passport, national ID card or driving licence ready"],
+          ["camera", "You'll take a photo of your ID and of your face"],
+        ].map(([icon, text]) => (
+          <li key={text} className="flex items-start gap-3">
+            <Icon name={icon as IconName} className="mt-0.5 size-5 shrink-0 text-ink-900" />
+            {text}
+          </li>
+        ))}
+      </ul>
+      <KycStepList state={state} editable />
+      <StickyActionBar>
+        <ButtonLink href={next} size="lg">
+          {started ? "Continue" : "Start"}
+        </ButtonLink>
+      </StickyActionBar>
+    </div>
+  );
+}

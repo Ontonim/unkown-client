@@ -1,0 +1,120 @@
+import { brand, platformFeePercent } from "@/data/site";
+
+export type FaqCategory = "Investing" | "Fees" | "Safety" | "Companies" | "Account";
+
+export type Faq = { q: string; a: string; category: FaqCategory };
+
+export const faqCategories: FaqCategory[] = ["Investing", "Fees", "Safety", "Companies", "Account"];
+
+export const faqs: Faq[] = [
+  {
+    category: "Investing",
+    q: "What exactly does Vestora do with my money?",
+    a: `We act as your broker. You choose a business; we invest your money in it, together with other investors' money, under one agreement. When the business pays profit, we keep ${platformFeePercent}% of that profit and pay the rest to you.`,
+  },
+  {
+    category: "Investing",
+    q: "Why are the businesses in other countries?",
+    a: "We look for established, profitable businesses in growing markets abroad that you could not easily invest in yourself. Every one passes the same five-stage review before we invest a single dollar.",
+  },
+  {
+    category: "Investing",
+    q: "Am I exposed to exchange rates?",
+    a: "Yes. The businesses earn in their own currencies. We invest in US dollars and pay out in USDT or USDC, worth $1 each, so currency movements and any transfer restrictions in the business's country can reduce what reaches you.",
+  },
+  {
+    category: "Fees",
+    q: "How exactly does the platform make money?",
+    a: `We keep ${platformFeePercent}% of the profit you realise on an investment, deducted when the money is paid out to you. There is no fee to sign up, browse or invest, and if an investment makes a loss you pay us nothing.`,
+  },
+  {
+    category: "Fees",
+    q: "Are there any hidden charges?",
+    a: "No. There are no account, deposit, management or withdrawal fees for investors. Your crypto wallet or exchange may charge a network fee to send coins to us; we do not.",
+  },
+  {
+    category: "Fees",
+    q: "When is the fee deducted?",
+    a: "Only at payout. When a company pays a return or an exit completes, we calculate your profit over what you invested, deduct our share of that profit and send you the rest.",
+  },
+  {
+    category: "Investing",
+    q: "How do you decide which companies get listed?",
+    a: "Every company goes through five stages: document verification, KYB screening, financial review, legal review and an independent investment committee vote. Around 6% of applicants make it through.",
+  },
+  {
+    category: "Investing",
+    q: "Can I lose money?",
+    a: "Yes. Investing in private companies is high risk. Businesses can fail, returns are not guaranteed and you may lose some or all of your capital. Only invest money you can afford to leave untouched for several years.",
+  },
+  {
+    category: "Investing",
+    q: "Can I sell my investment before the term ends?",
+    a: "Private investments are illiquid. You should expect to hold until the agreed term or an exit event. Where a secondary window is offered it will be stated on the listing.",
+  },
+  {
+    category: "Investing",
+    q: "What is the minimum I can invest?",
+    a: "Each listing sets its own minimum, starting from $250. You can spread money across several companies to diversify.",
+  },
+  {
+    category: "Safety",
+    q: "Where is my money held before a round closes?",
+    a: "In segregated escrow held by [Custodian], separate from our own operating accounts. If a round does not reach its target, your money is returned in full.",
+  },
+  {
+    category: "Safety",
+    q: "What happens if the platform stops trading?",
+    a: "Your investments are held in your name through a nominee structure, not on our balance sheet. A nominated administrator would continue collecting from companies and paying investors.",
+  },
+  {
+    category: "Safety",
+    q: "Is the platform regulated?",
+    a: `${brand.legalName} operates under ${brand.regulator}, ${brand.licence}. Our client-money arrangements are audited every year.`,
+  },
+  {
+    category: "Companies",
+    q: "Who are the investors, and will we deal with each of them?",
+    a: "Verified individuals and family offices who invest through Vestora. You deal only with us: we invest as one shareholder or lender, collect your payments and pay investors ourselves.",
+  },
+  {
+    category: "Companies",
+    q: "How are investors paid back?",
+    a: "As agreed in your term sheet before the round opens: a share of profit, a share of revenue, note repayments or dividends. You pay Vestora on the agreed dates; we handle every investor payout.",
+  },
+  {
+    category: "Companies",
+    q: "Can companies outside our listed countries apply?",
+    a: "Yes, if you are registered and trading in your home country, have audited accounts and can receive and pay in US dollars. Our analysts confirm what applies in your jurisdiction.",
+  },
+  {
+    category: "Companies",
+    q: "What does a company need to apply?",
+    a: "Incorporation documents, business licence and tax registration in your home country, two years of audited financial statements, recent bank statements, a cap table and a business plan with a clear use of funds. Documents not in English need a certified translation.",
+  },
+  {
+    category: "Companies",
+    q: "How long does company review take?",
+    a: "Usually three to six weeks, depending on how complete your documents are and how quickly you answer our analysts' questions.",
+  },
+  {
+    category: "Companies",
+    q: "What happens if our application is declined?",
+    a: "We tell you which stage you did not pass and why. Many companies reapply successfully once the issue is fixed.",
+  },
+  {
+    category: "Account",
+    q: "How do I add and withdraw money?",
+    a: "In USDT or USDC only, on Tron (TRC-20), Ethereum (ERC-20) or BNB Smart Chain (BEP-20). Each coin counts as $1, and your balance is always shown in US dollars. To add money, send coins to the deposit address in your wallet. To withdraw, save one of your own wallet addresses and confirm it with a code by SMS. We don't take cards or bank transfers.",
+  },
+  {
+    category: "Account",
+    q: "Who can open an investor account?",
+    a: "Adults who pass identity verification and our suitability questions. Some listings may be limited to investors who meet higher eligibility criteria.",
+  },
+  {
+    category: "Account",
+    q: "How long does verification take?",
+    a: "Most investors are verified within ten minutes. If we need extra documents, our team will contact you within one business day.",
+  },
+];

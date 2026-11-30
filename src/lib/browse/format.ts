@@ -1,0 +1,93 @@
+import { countryName } from "@/lib/api/mappers";
+import type { ProductDetail, ProductSummary } from "@/types/browse";
+
+/** How a product or company is described on screen. Pure, so it can be tested. */
+
+/** "food_and_drink" → "Food and drink". */
+export function categoryLabel(id: string): string {
+  const words = id.replace(/[_-]+/g, " ").trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1).toLowerCase() : "Other";
+}
+
+/** "Bangladesh, United Kingdom", or "Bangladesh and 2 more" when there are more than `max`. */
+export function countriesText(codes: string[], max = 2): string {
+  const names = codes.map(countryName);
+  if (names.length <= max) return names.join(", ");
+  return `${names.slice(0, Math.max(1, max)).join(", ")} and ${names.length - Math.max(1, max)} more`;
+}
+
+/** Share of the target cap already raised, 0 to 100, whole number. */
+export function fundedPercent(campaign: ProductSummary["campaign"]): number {
+  if (campaign.targetCapCents <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.floor((campaign.poolCents / campaign.targetCapCents) * 100)));
+}
+
+const pct = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)}%`;
+
+/** "4.2% to 7.5%", or "About 6%" when both ends match. Null when there is no estimate. */
+export function estimateText(estimate: ProductSummary["estimate"]): string | null {
+  if (!estimate) return null;
+  if (estimate.minPercent === estimate.maxPercent) return `About ${pct(estimate.minPercent)}`;
+  return `${pct(estimate.minPercent)} to ${pct(estimate.maxPercent)}`;
+}
+
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+
+/** "6 days left", "5h 12m left", "12m left", "Closed"; `urgent` under 24 hours. */
+export function timeLeft(endsAt: string, now: number): { text: string; urgent: boolean; closed: boolean } {
+  const ms = Date.parse(endsAt) - now;
+  if (ms <= 0) return { text: "Closed", urgent: false, closed: true };
+  if (ms >= 2 * DAY) return { text: `${Math.floor(ms / DAY)} days left`, urgent: false, closed: false };
+  if (ms >= DAY) return { text: "1 day left", urgent: false, closed: false };
+  const h = Math.floor(ms / HOUR);
+  const m = Math.floor((ms % HOUR) / MIN);
+  return { text: h > 0 ? `${h}h ${m}m left` : `${Math.max(1, m)}m left`, urgent: true, closed: false };
+}
+
+/** "Returns in 14h 20m", "Returns in 3 days", "Returning now" for an investment's payout time. */
+export function returnsIn(maturesAt: string, now: number): string {
+  const ms = Date.parse(maturesAt) - now;
+  if (ms <= 0) return "Returning now";
+  if (ms >= 2 * DAY) return `Returns in ${Math.floor(ms / DAY)} days`;
+  const h = Math.floor(ms / HOUR);
+  const m = Math.floor((ms % HOUR) / MIN);
+  return h > 0 ? `Returns in ${h}h ${m}m` : `Returns in ${Math.max(1, m)}m`;
+}
+
+/** Whether the Invest button is offered: a live campaign with space left. */
+export function isOpenToInvest(product: Pick<ProductDetail, "campaign" | "limits">): boolean {
+  return product.campaign.status === "live" && product.limits.spaceLeftCents > 0;
+}
+
+/** Why a product can't take money right now, in plain words; null when it can. */
+export function closedReason(product: Pick<ProductDetail, "campaign" | "limits">): string | null {
+  switch (product.campaign.status) {
+    case "scheduled":
+      return "Opens for investment soon.";
+    case "fully_funded":
+      return "Fully funded. Space opens again when investments pay out.";
+    case "closed":
+    case "completed":
+      return "Closed to new investments.";
+    default:
+      return product.limits.spaceLeftCents > 0 ? null : "Fully funded. Space opens again when investments pay out.";
+  }
+}
+
+/** "482 KB", "1.2 MB". */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** First letters of the first two words, for a company without a logo. */
+export const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("") || "?";

@@ -1,0 +1,110 @@
+import {
+  categoryLabel,
+  closedReason,
+  countriesText,
+  estimateText,
+  formatBytes,
+  fundedPercent,
+  initialsOf,
+  isOpenToInvest,
+  returnsIn,
+  timeLeft,
+} from "@/lib/browse/format";
+import { makeProductDetail } from "@/test/factories";
+
+const now = Date.parse("2026-11-29T12:00:00Z");
+const at = (ms: number) => new Date(now + ms).toISOString();
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+
+describe("labels", () => {
+  it.each([
+    ["food_and_drink", "Food and drink"],
+    ["energy", "Energy"],
+    ["", "Other"],
+  ])("names %p as %p", (id, label) => {
+    expect(categoryLabel(id)).toBe(label);
+  });
+
+  it("lists countries, shortening a long list", () => {
+    expect(countriesText(["BD", "GB"])).toBe("Bangladesh, United Kingdom");
+    expect(countriesText(["BD", "GB", "AE"])).toBe("Bangladesh, United Kingdom and 1 more");
+    expect(countriesText(["BD", "GB"], 1)).toBe("Bangladesh and 1 more");
+  });
+
+  it("makes initials", () => {
+    expect(initialsOf("Dhaka Tea Co")).toBe("DT");
+    expect(initialsOf("  ")).toBe("?");
+  });
+
+  it("formats file sizes", () => {
+    expect([formatBytes(900), formatBytes(482_113), formatBytes(2_500_000)]).toEqual(["900 B", "471 KB", "2.4 MB"]);
+  });
+});
+
+describe("estimateText", () => {
+  it("shows a range, a single figure, or nothing", () => {
+    expect(estimateText({ minPercent: 4.2, maxPercent: 7.5, basis: "history_90d" })).toBe("4.2% to 7.5%");
+    expect(estimateText({ minPercent: 6, maxPercent: 6, basis: "company_forecast" })).toBe("About 6%");
+    expect(estimateText(null)).toBeNull();
+  });
+});
+
+describe("fundedPercent", () => {
+  const campaign = makeProductDetail().campaign;
+  it("rounds down and stays within 0 to 100", () => {
+    expect(fundedPercent(campaign)).toBe(64);
+    expect(fundedPercent({ ...campaign, poolCents: 9_000_000 })).toBe(100);
+    expect(fundedPercent({ ...campaign, targetCapCents: 0 })).toBe(0);
+  });
+});
+
+describe("timeLeft", () => {
+  it.each([
+    [6 * DAY, "6 days left", false],
+    [DAY + HOUR, "1 day left", false],
+    [5 * HOUR + 12 * MIN, "5h 12m left", true],
+    [30 * 1000, "1m left", true],
+    [-1, "Closed", false],
+  ])("%p ms reads %p", (ms, text, urgent) => {
+    expect(timeLeft(at(ms), now)).toMatchObject({ text, urgent });
+  });
+});
+
+describe("returnsIn", () => {
+  it.each([
+    [3 * DAY, "Returns in 3 days"],
+    [14 * HOUR + 20 * MIN, "Returns in 14h 20m"],
+    [10 * MIN, "Returns in 10m"],
+    [-5, "Returning now"],
+  ])("%p ms reads %p", (ms, text) => {
+    expect(returnsIn(at(ms), now)).toBe(text);
+  });
+});
+
+describe("can the investor put money in", () => {
+  const open = makeProductDetail();
+  const withStatus = (status: typeof open.campaign.status) => ({ ...open, campaign: { ...open.campaign, status } });
+
+  it("is open while live with space left", () => {
+    expect(isOpenToInvest(open)).toBe(true);
+    expect(closedReason(open)).toBeNull();
+  });
+
+  it.each([
+    ["scheduled", "Opens for investment soon."],
+    ["fully_funded", "Fully funded. Space opens again when investments pay out."],
+    ["closed", "Closed to new investments."],
+    ["completed", "Closed to new investments."],
+  ] as const)("explains a %s campaign", (status, reason) => {
+    expect(isOpenToInvest(withStatus(status))).toBe(false);
+    expect(closedReason(withStatus(status))).toBe(reason);
+  });
+
+  it("treats a live campaign with no space as full", () => {
+    const full = { ...open, limits: { ...open.limits, spaceLeftCents: 0 } };
+    expect(isOpenToInvest(full)).toBe(false);
+    expect(closedReason(full)).toMatch(/Fully funded/);
+  });
+});

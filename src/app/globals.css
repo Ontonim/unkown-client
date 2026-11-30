@@ -1,0 +1,299 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+ * Vestora design tokens
+ * Two colours only: deep pine green for trust and money, electric lime for
+ * action. White canvas, cool neutral greys. No pure black anywhere.
+ * ------------------------------------------------------------------------ */
+@theme {
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+
+  --color-sand-50: #f5f7f6;
+  --color-sand-100: #edf0ee;
+  --color-sand-200: #dfe3e1;
+  --color-sand-300: #c7cdca;
+
+  /* Pine: the brand colour. 900/950 are the "dark", deep green, never black. */
+  --color-pine-50: #ecf3ef;
+  --color-pine-100: #d6e6dd;
+  --color-pine-200: #aecbbb;
+  --color-pine-300: #7fa794;
+  --color-pine-500: #2d7258;
+  --color-pine-600: #1f5c46;
+  --color-pine-700: #174b39;
+  --color-pine-800: #113d2e;
+  --color-pine-900: #0f3326;
+  --color-pine-950: #0a271d;
+
+  /* Text greys, all AA on white and sand-100: 900 is 16:1, 700 is 11.8:1, 500 is 8:1, 400 is 6:1. */
+  --color-ink-900: #11241c;
+  --color-ink-700: #2b3b34;
+  --color-ink-500: #46544e;
+  --color-ink-400: #59665f;
+
+  /* Lime: the action colour. Bright on dark; use 700 for text on light. */
+  --color-lime-100: #f1fad8;
+  --color-lime-200: #e3f6b3;
+  --color-lime-300: #d6f38d;
+  --color-lime-400: #c8f169;
+  --color-lime-500: #a6d63f;
+  /* Text-safe lime on canvas: 5.5:1. */
+  --color-lime-700: #4b6b0f;
+
+  /* Success reuses pine so the page stays two-colour. */
+  --color-success-50: #ecf3ef;
+  --color-success-500: #2d7258;
+  --color-success-700: #174b39;
+  --color-caution-50: #f8ecd6;
+  --color-caution-700: #8c5200;
+  --color-danger-50: #f8e5e1;
+  --color-danger-700: #a52a1c;
+
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.25rem;
+
+  --shadow-card: 0 1px 0 rgb(17 36 28 / 0.03);
+  --shadow-lift: 0 1px 2px rgb(17 36 28 / 0.05), 0 16px 40px -20px rgb(17 36 28 / 0.25);
+  --shadow-float: 0 2px 4px rgb(10 39 29 / 0.08), 0 50px 100px -40px rgb(10 39 29 / 0.55);
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-noto), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-noto-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink-700);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink-900);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: var(--color-lime-400);
+    color: var(--color-pine-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lime-500);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Utilities
+ * ------------------------------------------------------------------------ */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Display type: large, light, tightly tracked. */
+@utility display {
+  font-weight: 640;
+  font-stretch: 88%;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+/* Small monospace label, the site's "voice" for metadata. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@utility bg-lime-sheen {
+  background-color: var(--color-lime-400);
+}
+
+@utility bg-pine-band {
+  background-color: var(--color-pine-900);
+}
+
+/* Fine ruled lines for dark panels. */
+@utility bg-rules-light {
+  background-image: linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion
+ * Only opacity and transform are animated, so everything runs on the GPU and
+ * stays smooth on phones. Nothing loops. Reduced-motion users see no movement.
+ * ------------------------------------------------------------------------ */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(108%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@utility animate-fade-in {
+  animation: fade-in 0.9s var(--ease-luxe) both;
+}
+
+/* Headline words slide up out of a clipping mask, one after another. */
+.rise-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Room for descenders inside the mask. */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.rise {
+  display: inline-block;
+}
+
+.grow-x,
+.grow-x-in {
+  transform-origin: left center;
+}
+
+.grow-y-in {
+  transform-origin: bottom center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.95s var(--ease-luxe) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 60ms);
+  }
+
+  /* Bars inside the hero preview: play once on load. */
+  .grow-x-in {
+    animation: grow-x 1.3s var(--ease-luxe) both;
+    animation-delay: var(--d, 700ms);
+  }
+
+  .grow-y-in {
+    animation: grow-y 1s var(--ease-luxe) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 650ms);
+  }
+
+  /* Scroll reveal. `html.motion` is set by an inline script before first
+     paint, so without JavaScript nothing is ever hidden. */
+  html.motion .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.9s var(--ease-luxe),
+      transform 0.9s var(--ease-luxe);
+    transition-delay: var(--stagger, 0ms);
+  }
+
+  html.motion .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Progress bars inside a revealed block fill from the left. */
+  html.motion .reveal .grow-x {
+    transform: scaleX(0);
+    transition: transform 1.3s var(--ease-luxe);
+    transition-delay: calc(var(--stagger, 0ms) + 250ms + var(--i, 0) * 90ms);
+  }
+
+  html.motion .reveal.is-in .grow-x {
+    transform: none;
+  }
+}
+
+/* Native range input styled to match the theme. */
+@utility range-navy {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-pine-700) 0%,
+    var(--color-pine-700) var(--fill, 50%),
+    var(--color-sand-200) var(--fill, 50%)
+  );
+  cursor: pointer;
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #fff;
+    border: 5px solid var(--color-pine-700);
+    box-shadow: 0 2px 6px rgb(19 40 63 / 0.25);
+  }
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #fff;
+    border: 5px solid var(--color-pine-700);
+    box-shadow: 0 2px 6px rgb(19 40 63 / 0.25);
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 6px rgb(42 90 140 / 0.25);
+  }
+}

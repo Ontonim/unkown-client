@@ -1,0 +1,135 @@
+/**
+ * Wallet shapes, as written in docs/backend-docs/02-app-shell.md and 05-wallet.md.
+ * Money is integer minor units (cents), dates are ISO 8601 strings in UTC.
+ */
+
+/** GET /wallet/summary: the four parts of the balance, plus what happens next. */
+export type WalletSummary = {
+  /** ISO 4217: "USD" on this platform. Every amount in this response is in this currency. */
+  currency: string;
+  totalCents: number;
+  /** Can be withdrawn or invested now. */
+  availableCents: number;
+  /** In Low risk investments until they unlock. */
+  lockedLowRiskCents: number;
+  /** In High risk investments until their 24-hour payout. */
+  inHighRiskCents: number;
+  /** Deposits not yet confirmed and withdrawals not yet sent. */
+  pendingCents: number;
+  /** Net profit not yet withdrawn; the 2.5% withdrawal fee applies to this part. */
+  unwithdrawnProfitCents: number;
+  nextUnlockAt: string | null;
+  nextPayoutAt: string | null;
+};
+
+/*
+ * Crypto money movement, as written in docs/backend-docs/05-wallet.md.
+ * Money comes in and goes out as USDT or USDC only, credited at 1 coin = $1.00.
+ * Balances stay in USD cents. The backend settles deposits and withdrawals from
+ * its payment provider's webhooks; the app only reads the results below.
+ */
+
+/** Stablecoins the platform takes. An unknown value from the API is hidden as an option. */
+export type CryptoAsset = "USDT" | "USDC";
+
+/** Blockchain networks. An unknown value from the API is hidden as an option. */
+export type CryptoNetwork = "TRC20" | "ERC20" | "BEP20";
+
+/** GET /wallet/deposit-options: one coin on one network. */
+export type DepositOption = {
+  asset: CryptoAsset;
+  network: CryptoNetwork;
+  depositsOpen: boolean;
+  withdrawalsOpen: boolean;
+  minDepositCents: number;
+  minWithdrawalCents: number;
+  /** Null when the provider decides when a deposit is confirmed. */
+  confirmationsRequired: number | null;
+  typicalMinutes: number;
+};
+
+/** GET /wallet/deposit-address: the investor's own address for one coin and network. */
+export type DepositAddress = {
+  asset: CryptoAsset;
+  network: CryptoNetwork;
+  address: string;
+  /** Only for networks that need a tag. Always null on today's three networks. */
+  memo: string | null;
+  minDepositCents: number;
+  confirmationsRequired: number | null;
+};
+
+/** On-chain details of a deposit, withdrawal or network fee. */
+export type CryptoTransfer = {
+  asset: CryptoAsset;
+  network: CryptoNetwork;
+  /** Deposit: our address. Withdrawal: the investor's address. */
+  address: string;
+  /** Null until a withdrawal is broadcast. */
+  txHash: string | null;
+  explorerUrl: string | null;
+  /** Both null when the provider doesn't report confirmations. */
+  confirmations: number | null;
+  confirmationsRequired: number | null;
+};
+
+export type TransactionType =
+  | "deposit"
+  | "withdrawal"
+  | "invest"
+  | "invest_cancel"
+  | "payout"
+  | "transaction_fee"
+  | "withdrawal_fee"
+  | "network_fee";
+
+export type TransactionStatus = "pending" | "completed" | "failed" | "reversed";
+
+/** GET /wallet/transactions and /wallet/transactions/{id}. */
+export type WalletTransaction = {
+  id: string;
+  type: TransactionType;
+  status: TransactionStatus;
+  currency: string;
+  /** Positive for money in, negative for money out. */
+  amountCents: number;
+  feeCents: number;
+  reference: string;
+  investmentId: string | null;
+  createdAt: string;
+  completedAt: string | null;
+  /** Set for deposits, withdrawals and network fees; null for the rest. */
+  crypto: CryptoTransfer | null;
+};
+
+/** GET /wallet/withdrawals/quote. receiveCents = amountCents − feeCents − networkFeeCents. */
+export type WithdrawalQuote = {
+  quoteId: string;
+  currency: string;
+  amountCents: number;
+  profitPartCents: number;
+  /** 2.5% of profitPartCents, rounded half up. */
+  feeCents: number;
+  /** Blockchain fee; 0 when the platform pays it. */
+  networkFeeCents: number;
+  receiveCents: number;
+  asset: CryptoAsset;
+  network: CryptoNetwork;
+  arrivesBy: string;
+  expiresAt: string;
+};
+
+/** New addresses cool off for 24 hours before they can receive a withdrawal. */
+export type WithdrawalAddressStatus = "cooling_off" | "ready";
+
+/** GET /withdrawal-addresses: a wallet the investor saved to withdraw to. */
+export type WithdrawalAddress = {
+  id: string;
+  label: string;
+  asset: CryptoAsset;
+  network: CryptoNetwork;
+  address: string;
+  status: WithdrawalAddressStatus;
+  readyAt: string;
+  createdAt: string;
+};
