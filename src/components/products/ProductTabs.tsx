@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { useOpenDocument } from "@/hooks/browse/useBrowse";
+import type { ReactNode } from "react";
+import { useDocuments } from "@/hooks/browse/useBrowseScreens";
+import { useChoice } from "@/hooks/ui/useUi";
 import { categoryLabel, countriesText, formatBytes } from "@/lib/browse/format";
 import { formatCents } from "@/lib/utils/format";
 import type { ProductDetail } from "@/types/browse";
@@ -102,9 +103,7 @@ function Risks({ risks }: { risks: string[] }) {
 }
 
 function Documents({ product }: { product: ProductDetail }) {
-  const { open } = useOpenDocument();
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, openDoc } = useDocuments(product.slug);
 
   if (product.documents.length === 0) return <p className="text-sm text-ink-500">No documents shared yet.</p>;
   return (
@@ -116,14 +115,7 @@ function Documents({ product }: { product: ProductDetail }) {
             <button
               type="button"
               disabled={busy !== null}
-              onClick={async () => {
-                setBusy(d.id);
-                setError(null);
-                const res = await open(product.slug, d.id);
-                setBusy(null);
-                if (res.ok) window.location.assign(res.data.url);
-                else setError(res.error.message);
-              }}
+              onClick={() => void openDoc(d.id)}
               className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left hover:bg-sand-50 disabled:opacity-70"
             >
               <Icon name="document" className="size-5 shrink-0 text-ink-900" />
@@ -144,7 +136,7 @@ function Documents({ product }: { product: ProductDetail }) {
 
 /** The product page's tabs. Sales, Updates and Q and A load when first opened, to keep the page light on phones. */
 export function ProductTabs({ product, canAsk }: { product: ProductDetail; canAsk: boolean }) {
-  const [tab, setTab] = useState<TabId>("overview");
+  const { value: tab, choose: setTab } = useChoice<TabId>("overview");
   return (
     <Tabs label="About this product" tabs={tabs} value={tab} onChange={setTab}>
       {tab === "overview" && <Overview product={product} />}

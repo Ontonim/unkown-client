@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { Icon, Field, FormError, SubmitButton, TextInput } from "@/components/ui";
-import { useSignIn } from "@/hooks/auth/useSignIn";
+import { useLoginForm } from "@/hooks/auth/useLoginForm";
 
 export function LoginFormWithParams() {
   const searchParams = useSearchParams();
@@ -14,32 +13,20 @@ export function LoginFormWithParams() {
 
 /** One-step sign-in: username and password. The phone is confirmed once, at registration. */
 export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
-  const router = useRouter();
-  const { signIn, pending } = useSignIn();
-  const [signedIn, setSignedIn] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
-
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError(null);
-
-    if (!username.trim() || !password) return setError("Enter your username and password.");
-
-    const res = await signIn({ username, password, remember });
-    if (!res.ok) return setError(res.error.message);
-
-    setSignedIn(true);
-    // Only follow same-site paths, never a full URL from the query string.
-    const target = redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/app";
-    setTimeout(() => {
-      router.push(target);
-      router.refresh();
-    }, 900);
-  }
+  const {
+    pending,
+    signedIn,
+    error,
+    showPassword,
+    setShowPassword,
+    username,
+    setUsername,
+    password,
+    setPassword,
+    remember,
+    setRemember,
+    handleSubmit,
+  } = useLoginForm(redirect);
 
   if (signedIn) {
     return (

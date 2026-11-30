@@ -78,6 +78,12 @@ describe("universalApi: request", () => {
     expect(headers["Content-Type"]).toBeUndefined();
   });
 
+  it("sends an Idempotency-Key for a money-moving POST", async () => {
+    fetchMock.mockResolvedValue(json({}));
+    await universalApi({ endpoint: "/wallet/withdrawals", method: "POST", data: {}, idempotencyKey: "k-1" });
+    expect(sent().headers["Idempotency-Key"]).toBe("k-1");
+  });
+
   it("sends the access token as a Bearer header when the visitor has one", async () => {
     store.reset({ [ACCESS_COOKIE]: "tok" });
     fetchMock.mockResolvedValue(json({}));

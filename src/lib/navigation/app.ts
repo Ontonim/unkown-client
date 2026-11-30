@@ -35,6 +35,10 @@ const titles: Array<[prefix: string, title: string]> = [
   ["/app/products", "Product"],
   ["/app/companies", "Company"],
   ["/app/portfolio", "Portfolio"],
+  ["/app/wallet/deposit", "Deposit"],
+  ["/app/wallet/withdraw", "Withdraw"],
+  ["/app/wallet/history", "History"],
+  ["/app/wallet/addresses", "Withdrawal addresses"],
   ["/app/wallet", "Wallet"],
   ["/app/watchlist", "Watchlist"],
   ["/app/notifications", "Notifications"],
@@ -46,7 +50,14 @@ const titles: Array<[prefix: string, title: string]> = [
  * Screens that hide the bottom tabs on phones: one-task flows whose own action
  * bar takes the bottom of the screen (detail and step screens).
  */
-const fullScreenSections = ["/app/account/identity", "/app/products", "/app/companies"];
+const fullScreenSections = [
+  "/app/account/identity",
+  "/app/products",
+  "/app/companies",
+  "/app/wallet/deposit",
+  "/app/wallet/withdraw",
+  "/app/wallet/addresses/new",
+];
 
 const inSection = (pathname: string, section: string) => pathname === section || pathname.startsWith(`${section}/`);
 

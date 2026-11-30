@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
+import { useFeeCalculator } from "@/hooks/fees/useFeeCalculator";
 import { platformFeePercent } from "@/data/site";
-import { calculatePayout } from "@/lib/fees/payout";
 import { formatMoney } from "@/lib/utils/format";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
@@ -19,17 +19,8 @@ const fill = (value: number, { min, max }: { min: number; max: number }) => `${(
  */
 export function FeeCalculator() {
   const id = useId();
-  const [amount, setAmount] = useState(10_000);
-  const [annualReturn, setAnnualReturn] = useState(14);
-  const [years, setYears] = useState(3);
-
-  const result = calculatePayout(amount, annualReturn, years);
-  const isLoss = result.gain < 0;
-
-  const total = Math.max(amount, result.payout + result.fee);
-  const principalShare = (Math.min(amount, result.payout) / total) * 100;
-  const gainShare = (Math.max(result.gain - result.fee, 0) / total) * 100;
-  const feeShare = (result.fee / total) * 100;
+  const { amount, setAmount, annualReturn, setAnnualReturn, years, setYears, result, isLoss, shares } = useFeeCalculator();
+  const { principal: principalShare, gain: gainShare, fee: feeShare } = shares;
 
   return (
     <div className="grid overflow-hidden rounded-3xl border border-sand-200 bg-surface shadow-lift lg:grid-cols-2">

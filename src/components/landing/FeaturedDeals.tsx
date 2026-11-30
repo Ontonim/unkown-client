@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useChoice } from "@/hooks/ui/useUi";
 import { fundedPercent } from "@/lib/opportunities/funding";
 import type { Deal } from "@/types/opportunity";
 import { cn } from "@/lib/utils/cn";
@@ -16,7 +16,7 @@ const views = {
 type ViewKey = keyof typeof views;
 
 export function FeaturedDeals({ deals, count = 3 }: { deals: Deal[]; count?: number }) {
-  const [view, setView] = useState<ViewKey>("closing");
+  const { value: view, choose: setView } = useChoice<ViewKey>("closing");
   const shown = [...deals].sort(views[view].fn).slice(0, count);
 
   return (

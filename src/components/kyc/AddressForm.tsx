@@ -1,42 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useSaveKycAddress } from "@/hooks/kyc/useKyc";
-import { checkAddress } from "@/lib/kyc/steps";
+import { useAddressForm } from "@/hooks/kyc/useKycForms";
 import type { KycAddress } from "@/types/kyc";
 import { Field, FormError, StickyActionBar, SubmitButton, TextInput, errorProps } from "@/components/ui";
 import { CountrySelect } from "./CountrySelect";
-import { useGoToNextStep } from "./useGoToNextStep";
 
-type Form = { line1: string; line2: string; city: string; postcode: string; country: string };
 
 export function AddressForm({ initial }: { initial: KycAddress | null }) {
-  const { save, pending } = useSaveKycAddress();
-  const next = useGoToNextStep("address");
-  const [form, setForm] = useState<Form>({
-    line1: initial?.line1 ?? "",
-    line2: initial?.line2 ?? "",
-    city: initial?.city ?? "",
-    postcode: initial?.postcode ?? "",
-    country: initial?.country ?? "",
-  });
-  const [fields, setFields] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const set = (key: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    const input: KycAddress = { ...form, line2: form.line2.trim() || null };
-    const problems = checkAddress(input);
-    setFields(problems);
-    setFormError(null);
-    if (Object.keys(problems).length) return;
-
-    const res = await save(input);
-    if (res.ok) return next(res.data);
-    setFields(res.error.fields ?? {});
-    setFormError(res.error.fields ? null : res.error.message);
-  }
+  const { form, set, fields, formError, pending, onSubmit } = useAddressForm(initial);
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">

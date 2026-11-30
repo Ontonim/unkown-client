@@ -24,8 +24,9 @@ export type User = {
   role: Role;
   status: AccountStatus;
   /**
-   * The API has no identity check yet, so this is always "not_started" for
-   * now. It is kept so the KYC screens keep working once the API adds one.
+   * From the API's `kycStatus`. The live API doesn't send one yet, so it reads
+   * as "not_started" until it does; an unknown value reads as "pending", so
+   * nothing (deposits, questions) unlocks by mistake.
    */
   kycStatus: KycStatus;
   createdAt: string;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useState } from "react";
+import { useFaqFilter } from "@/hooks/faq/useFaqFilter";
 import type { Faq, FaqCategory } from "@/data/faqs";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
@@ -27,15 +27,7 @@ export function FaqAccordion({ items }: { items: Faq[] }) {
 }
 
 export function FaqExplorer({ items, categories }: { items: Faq[]; categories: FaqCategory[] }) {
-  const [category, setCategory] = useState<FaqCategory | "All">("All");
-  const [query, setQuery] = useState("");
-  const q = useDeferredValue(query.trim().toLowerCase());
-
-  const visible = items.filter(
-    (f) =>
-      (category === "All" || f.category === category) &&
-      (!q || f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)),
-  );
+  const { category, setCategory, query, setQuery, visible } = useFaqFilter(items);
 
   return (
     <div>

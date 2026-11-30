@@ -1,45 +1,17 @@
 "use client";
 
-import { useDeferredValue, useState } from "react";
-import { fundedPercent } from "@/lib/opportunities/funding";
-import type { Deal, Risk } from "@/types/opportunity";
+import { DEAL_RISKS, DEAL_SORTS, useDealFilters, type DealSortKey } from "@/hooks/opportunities/useDealFilters";
+import type { Deal } from "@/types/opportunity";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { DealCard } from "@/components/opportunities/DealCard";
 
-const sorts = {
-  closing: { label: "Closing soonest", fn: (a: Deal, b: Deal) => a.daysLeft - b.daysLeft },
-  funded: { label: "Most funded", fn: (a: Deal, b: Deal) => fundedPercent(b) - fundedPercent(a) },
-  minimum: { label: "Lowest minimum", fn: (a: Deal, b: Deal) => a.minInvestment - b.minInvestment },
-  open: { label: "Most time left", fn: (a: Deal, b: Deal) => b.daysLeft - a.daysLeft },
-} as const;
-
-type SortKey = keyof typeof sorts;
-const risks: ("All" | Risk)[] = ["All", "Moderate", "Elevated", "High"];
+const sorts = DEAL_SORTS;
+type SortKey = DealSortKey;
+const risks = DEAL_RISKS;
 
 export function OpportunitiesExplorer({ deals }: { deals: Deal[] }) {
-  const sectors = ["All", ...Array.from(new Set(deals.map((d) => d.sector))).sort()];
-  const [sector, setSector] = useState("All");
-  const [risk, setRisk] = useState<(typeof risks)[number]>("All");
-  const [sort, setSort] = useState<SortKey>("closing");
-  const [query, setQuery] = useState("");
-  const deferredQuery = useDeferredValue(query.trim().toLowerCase());
-
-  const visible = deals
-    .filter((d) => sector === "All" || d.sector === sector)
-    .filter((d) => risk === "All" || d.risk === risk)
-    .filter(
-      (d) =>
-        !deferredQuery ||
-        [d.name, d.sector, d.location, d.summary].some((field) => field.toLowerCase().includes(deferredQuery)),
-    )
-    .sort(sorts[sort].fn);
-
-  const reset = () => {
-    setSector("All");
-    setRisk("All");
-    setQuery("");
-  };
+  const { sectors, sector, setSector, risk, setRisk, sort, setSort, query, setQuery, visible, reset } = useDealFilters(deals);
 
   return (
     <div>

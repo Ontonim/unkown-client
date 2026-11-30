@@ -1,11 +1,10 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { useLoadMoreProducts } from "@/hooks/browse/useBrowse";
+import type { ReactNode } from "react";
+import { useExplore } from "@/hooks/browse/useBrowseScreens";
 import { countryName } from "@/lib/api/mappers";
-import { activeFilterCount, DEFAULT_SORT, PLANS, SORTS, toSearch } from "@/lib/browse/query";
-import type { ProductList, ProductQuery, ProductSummary } from "@/types/browse";
+import { activeFilterCount, DEFAULT_SORT, PLANS, SORTS } from "@/lib/browse/query";
+import type { ProductList, ProductQuery } from "@/types/browse";
 import { ProductGrid } from "@/components/products/ProductCard";
 import { EmptyState, Icon, Sheet, inputClass } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
@@ -42,33 +41,8 @@ function Choice({ name, checked, onChange, label, count }: { name: string; check
  * returns to the same filtered list.
  */
 export function ExploreView({ initial, query }: { initial: ProductList; query: ProductQuery }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [navigating, startNavigation] = useTransition();
-  const { loadMore, pending } = useLoadMoreProducts();
-
-  const [products, setProducts] = useState<ProductSummary[]>(initial.data);
-  const [cursor, setCursor] = useState(initial.nextCursor);
-  const [moreError, setMoreError] = useState<string | null>(null);
-  const [search, setSearch] = useState(query.q ?? "");
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [draft, setDraft] = useState<ProductQuery>(query);
-
-  const go = (next: ProductQuery) => startNavigation(() => router.replace(`${pathname}${toSearch(next)}`, { scroll: false }));
-
-  function onSearch(e: FormEvent) {
-    e.preventDefault();
-    go({ ...query, q: search.trim() || undefined });
-  }
-
-  async function onMore() {
-    if (!cursor) return;
-    setMoreError(null);
-    const res = await loadMore(query, cursor);
-    if (!res.ok) return setMoreError(res.error.message);
-    setProducts((prev) => [...prev, ...res.data.data]);
-    setCursor(res.data.nextCursor);
-  }
+  const { navigating, pending, products, cursor, moreError, search, setSearch, sheetOpen, setSheetOpen, draft, setDraft, go, onSearch, onMore } =
+    useExplore(initial, query);
 
   const filters = activeFilterCount(query);
   const { categories, countries } = initial.facets;

@@ -1,34 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useUploadKycSelfie } from "@/hooks/kyc/useKyc";
-import { checkPhoto, nextAfter, pathFor } from "@/lib/kyc/steps";
+import { useSelfieForm } from "@/hooks/kyc/useKycForms";
+import { nextAfter, pathFor } from "@/lib/kyc/steps";
 import type { KycState } from "@/types/kyc";
 import { ButtonLink, FormError, StickyActionBar, SubmitButton } from "@/components/ui";
 import { PhotoPicker } from "./PhotoPicker";
-import { useGoToNextStep } from "./useGoToNextStep";
 
 export function SelfieForm({ state }: { state: KycState }) {
-  const { upload, pending } = useUploadKycSelfie();
-  const next = useGoToNextStep("selfie");
-  const [selfie, setSelfie] = useState<File | null>(null);
-  const [error, setError] = useState<string | undefined>();
-  const [formError, setFormError] = useState<string | null>(null);
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    const problem = checkPhoto(selfie, "your face");
-    setError(problem ?? undefined);
-    setFormError(null);
-    if (problem) return;
-
-    const form = new FormData();
-    form.append("selfie", selfie as File);
-    const res = await upload(form);
-    if (res.ok) return next(res.data);
-    setError(res.error.fields?.selfie);
-    setFormError(res.error.fields ? null : res.error.message);
-  }
+  const { selfie, setSelfie, error, formError, pending, onSubmit } = useSelfieForm();
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">

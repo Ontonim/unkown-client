@@ -27,7 +27,11 @@ describe("appTitleFor", () => {
     ["/app", "Home"],
     ["/app/explore", "Explore"],
     ["/app/products/tea-co", "Product"],
-    ["/app/wallet/withdraw", "Wallet"],
+    ["/app/wallet", "Wallet"],
+    ["/app/wallet/withdraw", "Withdraw"],
+    ["/app/wallet/deposit", "Deposit"],
+    ["/app/wallet/history/txn_1", "History"],
+    ["/app/wallet/addresses/new", "Withdrawal addresses"],
     ["/app/account/security", "Account"],
     ["/app/account/identity/selfie", "Identity check"],
     ["/app/unknown", "Home"],
@@ -54,6 +58,11 @@ describe("showsTabBar", () => {
     expect(showsTabBar("/app/products/tea")).toBe(false);
     expect(showsTabBar("/app/companies/tea-co")).toBe(false);
     expect(showsTabBar("/app/wallet")).toBe(true);
+    expect(showsTabBar("/app/wallet/history")).toBe(true);
+    expect(showsTabBar("/app/wallet/addresses")).toBe(true);
+    expect(showsTabBar("/app/wallet/deposit")).toBe(false);
+    expect(showsTabBar("/app/wallet/withdraw")).toBe(false);
+    expect(showsTabBar("/app/wallet/addresses/new")).toBe(false);
     expect(showsTabBar(null)).toBe(true);
   });
 });

@@ -1,47 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useSaveKycPersonal } from "@/hooks/kyc/useKyc";
-import { checkPersonal } from "@/lib/kyc/steps";
+import { usePersonalForm } from "@/hooks/kyc/useKycForms";
 import type { KycPersonal } from "@/types/kyc";
 import { Field, FormError, StickyActionBar, SubmitButton, TextInput, errorProps } from "@/components/ui";
 import { CountrySelect } from "./CountrySelect";
-import { useGoToNextStep } from "./useGoToNextStep";
-
-const pad = (v: string) => v.trim().padStart(2, "0");
-
-/** Day, month and year as three boxes: quicker on a phone keypad than scrolling a date picker back decades. */
-function splitDate(iso: string | undefined) {
-  const [year = "", month = "", day = ""] = iso?.split("-") ?? [];
-  return { day: day.replace(/^0/, ""), month: month.replace(/^0/, ""), year };
-}
 
 export function PersonalForm({ initial }: { initial: KycPersonal | null }) {
-  const { save, pending } = useSaveKycPersonal();
-  const next = useGoToNextStep("personal");
-  const [fullName, setFullName] = useState(initial?.fullName ?? "");
-  const [dob, setDob] = useState(splitDate(initial?.dateOfBirth));
-  const [nationality, setNationality] = useState(initial?.nationality ?? "");
-  const [fields, setFields] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    const input: KycPersonal = {
-      fullName,
-      dateOfBirth: `${dob.year.trim()}-${pad(dob.month)}-${pad(dob.day)}`,
-      nationality,
-    };
-    const problems = checkPersonal(input);
-    setFields(problems);
-    setFormError(null);
-    if (Object.keys(problems).length) return;
-
-    const res = await save(input);
-    if (res.ok) return next(res.data);
-    setFields(res.error.fields ?? {});
-    setFormError(res.error.fields ? null : res.error.message);
-  }
+  const { fullName, setFullName, dob, setDob, nationality, setNationality, fields, formError, pending, onSubmit } =
+    usePersonalForm(initial);
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">

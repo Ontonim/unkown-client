@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useSiteHeader } from "@/hooks/layout/useSiteHeader";
 import { audienceOf } from "@/lib/navigation/audience";
 import { brand, companyNav, nav } from "@/data/site";
 import type { NavItem } from "@/types/shared";
@@ -35,51 +35,10 @@ export function SiteHeaderWithPath() {
 }
 
 export function SiteHeader({ pathname }: { pathname: string | null }) {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const { open, scrolled, menuButton, closeButton, openMenu, closeMenu } = useSiteHeader(pathname);
 
   const audience = audienceOf(pathname);
   const { home, items, cta } = audiences[audience];
-
-  // Close the mobile menu after navigating. Adjusting state during render
-  // (rather than in an effect) avoids a flash of the stale open menu.
-  const [lastPath, setLastPath] = useState(pathname);
-  if (pathname !== lastPath) {
-    setLastPath(pathname);
-    setOpen(false);
-  }
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // While the drawer is open: lock page scroll, close on Esc, move focus in, and give it back on close.
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeButton.current?.focus();
-    const trigger = menuButton.current;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-      trigger?.focus();
-    };
-  }, [open]);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1280px)");
-    const onChange = () => mq.matches && setOpen(false);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   return (
     <>
@@ -135,7 +94,7 @@ export function SiteHeader({ pathname }: { pathname: string | null }) {
           <button
             ref={menuButton}
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={openMenu}
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label="Open menu"
@@ -149,7 +108,7 @@ export function SiteHeader({ pathname }: { pathname: string | null }) {
       {/* Mobile menu: a drawer that slides in from the right. Kept mounted so it can animate out. */}
       <div
         aria-hidden="true"
-        onClick={() => setOpen(false)}
+        onClick={closeMenu}
         className={cn(
           "fixed inset-0 z-[60] bg-pine-950/40 transition-opacity duration-300 xl:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0",
@@ -171,7 +130,7 @@ export function SiteHeader({ pathname }: { pathname: string | null }) {
           <button
             ref={closeButton}
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={closeMenu}
             aria-label="Close menu"
             className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-ink-900 transition-colors hover:bg-ink-900/5"
           >
@@ -187,7 +146,7 @@ export function SiteHeader({ pathname }: { pathname: string | null }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
+                    onClick={closeMenu}
                     aria-current={active ? "page" : undefined}
                     className="flex items-baseline gap-4 py-4"
                   >
@@ -212,10 +171,10 @@ export function SiteHeader({ pathname }: { pathname: string | null }) {
         </nav>
 
         <div className="grid shrink-0 gap-3 border-t border-ink-900/10 p-5">
-          <ButtonLink href={cta.href} size="lg" onClick={() => setOpen(false)}>
+          <ButtonLink href={cta.href} size="lg" onClick={closeMenu}>
             {cta.label}
           </ButtonLink>
-          <ButtonLink href="/login" variant="secondary" size="lg" onClick={() => setOpen(false)}>
+          <ButtonLink href="/login" variant="secondary" size="lg" onClick={closeMenu}>
             Sign in
           </ButtonLink>
         </div>

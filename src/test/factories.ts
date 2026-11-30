@@ -1,5 +1,5 @@
 import type { User } from "@/types/auth";
-import type { WalletSummary } from "@/types/wallet";
+import type { DepositOption, WalletSummary, WalletTransaction, WithdrawalAddress, WithdrawalQuote } from "@/types/wallet";
 import type { KycState } from "@/types/kyc";
 import type { OpportunitySummary, OpportunityDetail } from "@/types/opportunity";
 import type { LiveResponse } from "@/types/live";
@@ -52,6 +52,68 @@ export const makeWalletSummary = (over: Partial<WalletSummary> = {}): WalletSumm
   unwithdrawnProfitCents: 1_990,
   nextUnlockAt: "2026-12-14T15:17:00.000Z",
   nextPayoutAt: "2026-11-30T15:17:00.000Z",
+  ...over,
+});
+
+export const makeDepositOption = (over: Partial<DepositOption> = {}): DepositOption => ({
+  asset: "USDT",
+  network: "TRC20",
+  depositsOpen: true,
+  withdrawalsOpen: true,
+  minDepositCents: 1_000,
+  minWithdrawalCents: 2_000,
+  confirmationsRequired: null,
+  typicalMinutes: 3,
+  ...over,
+});
+
+export const makeTransaction = (over: Partial<WalletTransaction> = {}): WalletTransaction => ({
+  id: "txn_1",
+  type: "deposit",
+  status: "pending",
+  currency: "USD",
+  amountCents: 101_990,
+  feeCents: 0,
+  reference: "DEP-10482",
+  investmentId: null,
+  createdAt: "2026-11-30T15:17:04.000Z",
+  completedAt: null,
+  crypto: {
+    asset: "USDT",
+    network: "TRC20",
+    address: "TXYZ1234abcd5678efgh9112ijkm3456mn",
+    txHash: null,
+    explorerUrl: null,
+    confirmations: 12,
+    confirmationsRequired: 20,
+  },
+  ...over,
+});
+
+export const makeWithdrawalQuote = (over: Partial<WithdrawalQuote> = {}): WithdrawalQuote => ({
+  quoteId: "q_1",
+  currency: "USD",
+  amountCents: 101_990,
+  profitPartCents: 1_990,
+  feeCents: 50,
+  networkFeeCents: 100,
+  receiveCents: 101_840,
+  asset: "USDT",
+  network: "TRC20",
+  arrivesBy: "2026-11-30T16:17:00.000Z",
+  expiresAt: "2026-11-30T15:32:00.000Z",
+  ...over,
+});
+
+export const makeWithdrawalAddress = (over: Partial<WithdrawalAddress> = {}): WithdrawalAddress => ({
+  id: "wa_1",
+  label: "My Trust Wallet",
+  asset: "USDT",
+  network: "TRC20",
+  address: "TXYZ1234abcd5678efgh9112ijkm3456mn",
+  status: "ready",
+  readyAt: "2026-12-01T15:17:00.000Z",
+  createdAt: "2026-11-30T15:17:00.000Z",
   ...over,
 });
 
