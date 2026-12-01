@@ -7,7 +7,7 @@ import { AppPage, AppPageTitle } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { PortfolioSummaryCard, PortfolioSummarySkeleton } from "@/components/portfolio/PortfolioSummaryCard";
 import { PortfolioView } from "@/components/portfolio/PortfolioView";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState, PullToRefresh, Skeleton } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Portfolio" };
 
@@ -15,11 +15,13 @@ export default function PortfolioPage({ searchParams }: PageProps<"/app/portfoli
   return (
     <AppPage>
       <AppPageTitle>Portfolio</AppPageTitle>
-      <div className="lg:mt-4">
-        <Suspense fallback={<PortfolioSkeleton />}>
-          <PortfolioLoader searchParams={searchParams} />
-        </Suspense>
-      </div>
+      <PullToRefresh>
+        <div className="lg:mt-4">
+          <Suspense fallback={<PortfolioSkeleton />}>
+            <PortfolioLoader searchParams={searchParams} />
+          </Suspense>
+        </div>
+      </PullToRefresh>
     </AppPage>
   );
 }

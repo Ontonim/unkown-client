@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useDialog } from "@/hooks/ui/useUi";
 import { Icon } from "./Icon";
 
@@ -23,6 +23,8 @@ export function Sheet({
   footer?: ReactNode;
 }) {
   const ref = useDialog(open);
+  // Unique per sheet: a screen can hold several (the four balance sheets on Wallet).
+  const titleId = useId();
 
   return (
     <dialog
@@ -32,12 +34,12 @@ export function Sheet({
         // A tap on the backdrop (the dialog element itself, outside the panel) closes it.
         if (e.target === ref.current) onClose();
       }}
-      aria-labelledby="sheet-title"
+      aria-labelledby={titleId}
       className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none rounded-t-3xl bg-white p-0 backdrop:bg-ink-900/40 md:inset-0 md:m-auto md:max-w-lg md:rounded-3xl"
     >
       <div className="flex max-h-[85dvh] flex-col">
         <div className="flex items-center justify-between gap-4 border-b border-sand-200 px-5 py-3">
-          <h2 id="sheet-title" className="text-lg font-semibold text-ink-900">
+          <h2 id={titleId} className="text-lg font-semibold text-ink-900">
             {title}
           </h2>
           <button

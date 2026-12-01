@@ -33,6 +33,19 @@ const events = [
 beforeEach(() => jest.clearAllMocks());
 
 describe("usePortfolioList", () => {
+  it("shows the new first page after a refresh", async () => {
+    let initial = { data: [makeInvestment({ id: "a" })], nextCursor: "c2" as string | null };
+    const { result, rerender } = renderHook(() => usePortfolioList("active", initial));
+    jest.mocked(portfolio.loadInvestments).mockResolvedValueOnce({ ok: true, data: { data: [makeInvestment({ id: "b" })], nextCursor: null } });
+    await act(() => result.current.more());
+    expect(result.current.items.map((i) => i.id)).toEqual(["a", "b"]);
+
+    initial = { data: [makeInvestment({ id: "z" })], nextCursor: "c9" };
+    rerender();
+    expect(result.current.items.map((i) => i.id)).toEqual(["z"]);
+    expect(result.current.cursor).toBe("c9");
+  });
+
   it("loads more and changes the tab in the URL", async () => {
     const { result } = renderHook(() => usePortfolioList("active", { data: [makeInvestment({ id: "a" })], nextCursor: "c2" }));
     jest.mocked(portfolio.loadInvestments).mockResolvedValueOnce(fail("network_error", "Offline."));

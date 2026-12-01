@@ -181,7 +181,7 @@ export function WithdrawFlow({ summary, addresses, options }: { summary: WalletS
             type="button"
             onClick={withdrawAll}
             disabled={summary.availableCents <= 0}
-            className="h-9 text-[13px] font-semibold text-pine-700 underline-offset-4 hover:underline disabled:text-ink-400"
+            className="-my-2 h-11 px-1 text-[13px] font-semibold text-pine-700 underline-offset-4 hover:underline disabled:text-ink-400"
           >
             Withdraw all
           </button>

@@ -25,7 +25,7 @@ export function InvestmentRow({ investment: inv }: { investment: Investment }) {
   if (phase === "counting") {
     sub = (
       <span className="text-ink-500">
-        {low ? "Unlocks in" : "Returns in"} <Countdown to={inv.maturesAt} className="font-medium text-ink-900" />
+        {low ? "Unlocks in" : "Returns in"} <Countdown to={inv.maturesAt} announce={false} className="font-medium text-ink-900" />
       </span>
     );
   } else if (phase === "paid_out" && inv.result) {

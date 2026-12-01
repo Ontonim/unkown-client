@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { getWatchlist } from "@/lib/api/browse-data";
 import { AppPage, AppPageTitle } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { ProductGrid } from "@/components/products/ProductCard";
+import { WatchlistView } from "@/components/products/WatchlistView";
 import { ButtonLink, EmptyState, ErrorState, Skeleton } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Watchlist" };
@@ -21,7 +21,7 @@ export default function WatchlistPage() {
   );
 }
 
-/** Saved products (endpoint 32a, docs/backend-docs/04-browse.md). The first page is enough for now; most people save a handful. */
+/** Saved products (endpoint 32a, docs/backend-docs/04-browse.md), with Load more. */
 async function WatchlistData() {
   const res = await getWatchlist();
   if (!res.ok) return <ErrorState title="Your watchlist didn't load" message={res.error.message} />;
@@ -40,5 +40,5 @@ async function WatchlistData() {
       </EmptyState>
     );
   }
-  return <ProductGrid products={res.data.data} />;
+  return <WatchlistView initial={res.data} />;
 }

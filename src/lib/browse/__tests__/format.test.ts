@@ -1,4 +1,6 @@
 import {
+  candleTime,
+  unitValueSummary,
   isProductTab,
   categoryLabel,
   closedReason,
@@ -122,5 +124,29 @@ describe("isProductTab", () => {
     expect(isProductTab("updates")).toBe(true);
     expect(isProductTab("admin")).toBe(false);
     expect(isProductTab(undefined)).toBe(false);
+  });
+});
+
+describe("unitValueSummary", () => {
+  const candle = (o: number, c: number) => ({ t: "2026-11-29T00:00:00Z", o, h: Math.max(o, c), l: Math.min(o, c), c });
+
+  it("says the direction, the change and the range in words", () => {
+    expect(unitValueSummary([candle(100, 101), candle(101, 102.1)], "7D")).toBe(
+      "Unit value up 2.10% over the last 7 days, from 100.00 to 102.10.",
+    );
+    expect(unitValueSummary([candle(120, 117)], "ALL")).toBe("Unit value down 2.50% since it started, from 120.00 to 117.00.");
+  });
+
+  it("handles no change and no history", () => {
+    expect(unitValueSummary([candle(100, 100)], "1D")).toBe("Unit value unchanged over the last day, from 100.00 to 100.00.");
+    expect(unitValueSummary([candle(0, 5)], "1M")).toBe("Unit value unchanged over the last month, from 0.00 to 5.00.");
+    expect(unitValueSummary([], "6M")).toBe("No unit value history yet.");
+  });
+});
+
+describe("candleTime", () => {
+  it("shows the hour for hourly candles and the year for daily ones", () => {
+    expect(candleTime("2026-12-01T15:00:00Z", "1h", "en-GB")).toBe("1 Dec, 15");
+    expect(candleTime("2026-12-01T00:00:00Z", "1d", "en-GB")).toBe("1 Dec 2026");
   });
 });

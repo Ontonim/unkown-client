@@ -3,6 +3,7 @@
 import {
   askQuestion,
   loadMoreProducts,
+  loadMoreWatchlist,
   loadQuestions,
   loadUpdates,
   loadSales,
@@ -16,6 +17,11 @@ import { useServerAction } from "@/hooks/shared/useServerAction";
 
 export function useLoadMoreProducts() {
   const { run, pending } = useServerAction(loadMoreProducts);
+  return { loadMore: run, pending };
+}
+
+export function useLoadMoreWatchlist() {
+  const { run, pending } = useServerAction(loadMoreWatchlist);
   return { loadMore: run, pending };
 }
 

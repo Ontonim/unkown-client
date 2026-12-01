@@ -72,7 +72,7 @@ export function RegisterForm() {
               type="button"
               onClick={toggleShowPassword}
               aria-label={showPassword ? "Hide passwords" : "Show passwords"}
-              className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-ink-400 hover:text-ink-900"
+              className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink-400 hover:text-ink-900"
             >
               <Icon name={showPassword ? "eyeOff" : "eye"} className="size-5" />
             </button>
@@ -157,7 +157,7 @@ export function RegisterForm() {
         {error && <FormError>{error}</FormError>}
 
         <SubmitButton busy={busy} busyLabel="Sending your code…">
-          Continue
+          Text me a code
           <Icon name="arrowRight" className="size-4 transition-transform group-hover:translate-x-0.5" />
         </SubmitButton>
 

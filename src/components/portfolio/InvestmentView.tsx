@@ -63,7 +63,7 @@ export function InvestmentView({ initial, events }: { initial: Investment; event
       <header>
         <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold", badge.tone)}>{badge.text}</span>
         <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-900">
-          <Link href={`/app/products/${encodeURIComponent(inv.product.slug)}`} className="underline-offset-4 hover:underline">
+          <Link href={`/app/products/${encodeURIComponent(inv.product.slug)}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
             {inv.product.name}
           </Link>
         </h1>

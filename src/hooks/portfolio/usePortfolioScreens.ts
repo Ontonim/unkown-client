@@ -15,6 +15,10 @@ import type { Investment, InvestmentEvent, InvestmentFilter } from "@/types/inve
  * components in src/components/portfolio only render what these return.
  */
 
+/** What a first page shows, as a string: equal pages compare equal even when they are new objects. */
+const pageSignature = (page: Page<Investment>) =>
+  `${page.nextCursor}|${page.data.map((i) => `${i.id}:${i.status}:${i.currentValueCents}:${i.autoRenew}`).join(",")}`;
+
 /** A Portfolio tab: the list with Show more, and the tab (kept in the URL). */
 export function usePortfolioList(filter: InvestmentFilter, initial: Page<Investment>) {
   const router = useRouter();
@@ -22,6 +26,16 @@ export function usePortfolioList(filter: InvestmentFilter, initial: Page<Investm
   const [items, setItems] = useState(initial.data);
   const [cursor, setCursor] = useState(initial.nextCursor);
   const [error, setError] = useState<string | null>(null);
+
+  // Pull to refresh sends a new first page: when it differs, show it instead of the list built so far.
+  const signature = pageSignature(initial);
+  const [shownFrom, setShownFrom] = useState(signature);
+  if (shownFrom !== signature) {
+    setShownFrom(signature);
+    setItems(initial.data);
+    setCursor(initial.nextCursor);
+    setError(null);
+  }
 
   async function more() {
     if (!cursor) return;

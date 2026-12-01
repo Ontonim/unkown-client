@@ -88,7 +88,7 @@ export function ProductView({
             <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-900">{product.name}</h1>
             <Link
               href={`/app/companies/${product.company.slug}`}
-              className="mt-1 inline-flex items-center gap-2 text-sm font-medium text-pine-700 underline-offset-4 hover:underline"
+              className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-pine-700 underline-offset-4 hover:underline"
             >
               <CompanyLogo name={product.company.name} logoUrl={product.company.logoUrl} size="sm" />
               {product.company.name}

@@ -59,7 +59,7 @@ export async function HomeView({ user }: { user: User }) {
           <h2 id="suggested-title" className="text-lg font-semibold text-ink-900">
             Open for investment
           </h2>
-          <Link href="/app/explore" className="text-sm font-semibold text-pine-700 underline-offset-4 hover:underline">
+          <Link href="/app/explore" className="inline-flex h-11 items-center text-sm font-semibold text-pine-700 underline-offset-4 hover:underline">
             See all
           </Link>
         </div>

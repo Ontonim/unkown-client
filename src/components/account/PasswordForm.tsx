@@ -42,7 +42,7 @@ export function PasswordForm() {
           type="button"
           onClick={f.toggleShow}
           aria-label={f.show ? "Hide passwords" : "Show passwords"}
-          className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-ink-400 hover:text-ink-900"
+          className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink-400 hover:text-ink-900"
         >
           <Icon name={f.show ? "eyeOff" : "eye"} className="size-5" />
         </button>
