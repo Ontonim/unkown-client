@@ -56,3 +56,22 @@ export type NewInvestment = {
   autoRenew: boolean;
   acceptedRisk: true;
 };
+
+/** GET /portfolio/summary (docs/backend-docs/07-portfolio.md, endpoint 47). */
+export type PortfolioSummary = {
+  currency: string;
+  /** Money in investments that are still running (active or calculating). */
+  investedNowCents: number;
+  /** What those investments are worth at today's unit value. */
+  currentValueCents: number;
+  /** Profit minus losses and fees over every investment that has paid out. Negative for an overall loss. */
+  allTimeProfitCents: number;
+};
+
+/** The Portfolio tabs, as sent in `GET /investments?status=`. */
+export type InvestmentFilter = "active" | "completed" | "cancelled";
+
+export type InvestmentEventType = "invested" | "started" | "calculating" | "paid_out" | "renewed" | "cancelled";
+
+/** One step on the investment page's timeline (endpoint 50). */
+export type InvestmentEvent = { type: InvestmentEventType; at: string };

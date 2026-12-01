@@ -28,6 +28,8 @@ describe("appTitleFor", () => {
     ["/app/explore", "Explore"],
     ["/app/products/tea-co", "Product"],
     ["/app/products/tea-co/invest", "Invest"],
+    ["/app/portfolio", "Portfolio"],
+    ["/app/portfolio/inv_8f2c", "Investment"],
     ["/app/wallet", "Wallet"],
     ["/app/wallet/withdraw", "Withdraw"],
     ["/app/wallet/deposit", "Deposit"],

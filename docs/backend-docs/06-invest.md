@@ -168,7 +168,7 @@ the pool, and answers `201` with the new `Investment`:
 | `maturesAt` | `createdAt` + 24 hours (High risk) or + `lockDays` days (Low risk). The big countdown: "Returns in 14h 20m" or "Unlocks in 14d 23h", then "at 3:17 pm, 14 Dec" |
 | `cancellableUntil` | `createdAt` + 15 minutes. "You can cancel for 12m 05s more". After this time the Cancel button goes and the screen says "Can no longer be cancelled" |
 | `autoRenew` | "Auto-renew is on" or "off" |
-| `startUnitValue`, `currentUnitValue`, `currentValueCents` | At start: the unit value now, and `currentValueCents` equal to `amountCents`. Used from Step 6 |
+| `startUnitValue`, `currentUnitValue`, `currentValueCents` | At start: the unit value now, and `currentValueCents` equal to `amountCents`. Shown on the investment page ([07-portfolio.md](07-portfolio.md)) |
 | `result`, `renewedFromId`, `renewedToId` | `null` for a new investment |
 
 Every field is required, as in [01-shared-objects.md](01-shared-objects.md).
@@ -228,9 +228,10 @@ PATCH /investments/inv_8f2c
 ```
 
 Answers `200` with the updated `Investment`. Turning it off after renewal has
-started changes only the next renewal. The app has this call ready; the switch
-appears on the investment page in Step 6 ([07-portfolio.md](07-portfolio.md)).
-Until then, auto-renew is chosen on the review and sent in endpoint 44.
+started changes only the next renewal. Auto-renew is first chosen on the review
+(sent in endpoint 44); after that, the switch on the investment page
+([07-portfolio.md](07-portfolio.md)) calls this while the investment is
+`"active"` or `"calculating"`.
 
 | Error `code` | Status | When |
 | --- | --- | --- |

@@ -19,7 +19,7 @@ endpoint in every file.
 | [04-browse.md](04-browse.md) | Products, companies, watchlist, Home | 24 to 33 | **Needed now** · frontend built |
 | [05-wallet.md](05-wallet.md) | Crypto deposits (USDT, USDC), withdrawals, withdrawal addresses, history | 34 to 43 | **Needed now** · frontend built |
 | [06-invest.md](06-invest.md) | Estimate, start, cancel, auto-renew | 28, 44 to 46 | **Needed now** · frontend built |
-| [07-portfolio.md](07-portfolio.md) | Investments, payouts, timeline | 47 to 50 | Later (frontend Step 6) |
+| [07-portfolio.md](07-portfolio.md) | Investments, payouts, timeline | 47 to 50 | **Needed now** · frontend built |
 | [08-notifications-account.md](08-notifications-account.md) | Notifications, settings, statements, security | 51 to 58 | Later (frontend Step 7) |
 
 "Needed now" means the screens are built and waiting for these endpoints.

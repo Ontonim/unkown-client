@@ -4,8 +4,10 @@ import { useCancelFlow } from "@/hooks/invest/useInvestScreens";
 import { formatCents } from "@/lib/utils/format";
 import { formatWhen } from "@/lib/wallet/format";
 import type { Investment } from "@/types/investment";
-import { ButtonLink, FormError, Icon, Sheet } from "@/components/ui";
+import { investmentHref } from "@/lib/portfolio/portfolio";
+import { ButtonLink, Icon } from "@/components/ui";
 import { planLabels } from "@/components/products/planLabels";
+import { CancelSheet } from "./CancelSheet";
 import { Countdown } from "./Countdown";
 
 /**
@@ -83,44 +85,21 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
       </div>
 
       <div className="mt-6 flex w-full max-w-sm flex-col gap-2">
-        <ButtonLink href="/app/portfolio">View in portfolio</ButtonLink>
+        <ButtonLink href={investmentHref(investment.id)}>View in portfolio</ButtonLink>
         <ButtonLink href={productHref} variant="secondary">
           Back to product
         </ButtonLink>
       </div>
 
-      <Sheet
+      <CancelSheet
         open={open}
-        onClose={keep}
-        title="Cancel this investment?"
-        footer={
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => void confirmCancel()}
-              disabled={pending || !canCancel}
-              className="inline-flex h-12 w-full items-center justify-center rounded-full bg-pine-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-pine-700 disabled:cursor-wait disabled:opacity-80"
-            >
-              {pending ? "Cancelling…" : "Cancel investment"}
-            </button>
-            <button
-              type="button"
-              onClick={keep}
-              className="inline-flex h-12 w-full items-center justify-center rounded-full border border-ink-900/15 px-6 text-[15px] font-semibold text-ink-900 hover:border-ink-900/40"
-            >
-              Keep investment
-            </button>
-          </div>
-        }
-      >
-        <div className="space-y-3 text-left">
-          {error && <FormError>{error}</FormError>}
-          <p className="text-[15px] text-ink-700">
-            You&apos;ll get back <span className="tabular font-semibold text-ink-900">{money(investment.amountCents)}</span>. No fees.
-          </p>
-          <p className="text-sm text-ink-500">It goes straight back to your Available balance.</p>
-        </div>
-      </Sheet>
+        amount={money(investment.amountCents)}
+        pending={pending}
+        canCancel={canCancel}
+        error={error}
+        onKeep={keep}
+        onConfirm={() => void confirmCancel()}
+      />
     </div>
   );
 }

@@ -12,8 +12,8 @@
 
 ## Progress
 
-Last updated 1 Dec 2026. **Steps 1 to 5 of 8 are built** (see the build
-order, section 12). Step 5 is not committed yet.
+Last updated 1 Dec 2026. **Steps 1 to 6 of 8 are built** (see the build
+order, section 12). Step 6 is not committed yet.
 
 | Step | Status | What the investor can do | Backend file |
 | --- | --- | --- | --- |
@@ -22,15 +22,15 @@ order, section 12). Step 5 is not committed yet.
 | 3. Browse | ✅ Done | Home by journey state, Explore with search, chips, filter sheet and Load more, product page with candlestick chart and tabs, company profile with track record, watchlist | [04-browse.md](backend-docs/04-browse.md) |
 | 4. Wallet | ✅ Done | Deposit USDT or USDC (coin, network, own address with Copy, live "on its way" and "received"), withdraw (address, amount, review with every fee, SMS code), save and remove withdrawal addresses (SMS code, 24-hour cooling-off), history with filters and a page per transaction | [05-wallet.md](backend-docs/05-wallet.md) |
 | 5. Invest | ✅ Done | Pick High risk or Low risk (7 or 15 days), type an amount and see the good, expected and poor case after fees with the return time, deposit the difference when the wallet is short (choices kept for the way back), review with fees, auto-renew and the risk box, invest, see the countdown, cancel within 15 minutes | [06-invest.md](backend-docs/06-invest.md) |
-| 6. Portfolio | **Next** | The Portfolio tab shows a placeholder | [07-portfolio.md](backend-docs/07-portfolio.md) |
-| 7. Notifications and account | Not started | The bell and Notifications page show a placeholder | [08-notifications-account.md](backend-docs/08-notifications-account.md) |
+| 6. Portfolio | ✅ Done | See what is invested now, its value and the all-time profit; Active, Completed and Cancelled tabs with countdowns or results and Show more; open an investment to see where it is (countdown, Calculating, paid out with profit or loss and the fee, cancelled), unit value at start and now, the timeline, cancel in the first 15 minutes, and turn auto-renew on or off | [07-portfolio.md](backend-docs/07-portfolio.md) |
+| 7. Notifications and account | **Next** | The bell and Notifications page show a placeholder | [08-notifications-account.md](backend-docs/08-notifications-account.md) |
 | 8. Speed and accessibility pass | Not started | | |
 
 ### Screens
 
 | Screen | Route | Status |
 | --- | --- | --- |
-| Home | `/app` | ✅ Built. "Returning soon" fills in once Step 6's investments exist |
+| Home | `/app` | ✅ Built. "Returning soon" rows open the investment page |
 | Explore | `/app/explore` | ✅ Built |
 | Product | `/app/products/[slug]` | ✅ Built |
 | Invest | `/app/products/[slug]/invest` | ✅ Built: plan and amount with live estimate, review, success with countdown and cancel. Needs an approved identity check |
@@ -43,7 +43,8 @@ order, section 12). Step 5 is not committed yet.
 | History | `/app/wallet/history` (`?type=`) and `/app/wallet/history/[id]` | ✅ Built. The `[id]` page is where wallet notifications will lead (Step 7) |
 | Withdrawal addresses | `/app/wallet/addresses` and `/new` | ✅ Built |
 | Account | `/app/account` | Partly built: details, identity status, sign out. Settings in Step 7 |
-| Portfolio | `/app/portfolio` | Placeholder (Step 6) |
+| Portfolio | `/app/portfolio` (`?status=completed` or `cancelled`) | ✅ Built: summary, three tabs, rows with countdown or result, Show more |
+| Investment | `/app/portfolio/[id]` | ✅ Built: status, countdown or result, figures, auto-renew, timeline, cancel. Re-asks the server when the countdown ends, then every 30 seconds while calculating |
 | Notifications | `/app/notifications` | Placeholder (Step 7) |
 
 ### How it was built
@@ -58,9 +59,13 @@ order, section 12). Step 5 is not committed yet.
   again together on 1 Dec 2026 against a temporary mock that followed
   `docs/backend-docs` (sign-in, register and phone code, identity check, browse,
   wallet with a live deposit, withdraw, addresses, and every invest path),
-  with no `[api contract]` errors; the mock was removed afterwards. Tests,
-  typecheck and lint pass (702 tests, 99.1% line coverage on `actions/`,
-  `hooks/` and `lib/`).
+  with no `[api contract]` errors; the mock was removed afterwards. Step 6 was
+  checked the same way: every tab with Show more, profit, loss, Low risk
+  unlock, renewed and cancelled investments, the auto-renew switch, and a live
+  investment going from its countdown to Calculating to Paid out on an open
+  page without a reload. Two fixes came from it: the switch's tap area (now
+  44 px) and the fee row. Tests, typecheck and lint pass (734 tests after
+  Step 6, 99.3% line coverage on `actions/`, `hooks/` and `lib/`).
 
 ### Changed from this plan while building
 
@@ -79,7 +84,10 @@ order, section 12). Step 5 is not committed yet.
 | The plan and amount are kept in `sessionStorage` while the investor deposits the difference | Coming back from Deposit opens the form as they left it; the saved choice is cleared once read |
 | When the pool fills during review, the amount is changed to the space left and the review shown again with a note | The investor confirms the new amount instead of starting over. Below the smallest investment it reads as full |
 | A timeout or server error on Invest or Cancel says "Try again" and retries with the same Idempotency-Key | Nobody knows whether it went through; the same key means it can't happen twice |
-| `PATCH /investments/{id}` (auto-renew) has its action and hook, but no switch yet | The switch belongs on the investment page (Step 6). Auto-renew is chosen on the review |
+| The auto-renew switch on the investment page is shown for both plans, not only High risk | The review already offers auto-renew for Low risk ("lock it again for 15 days"), so the investor must be able to turn it off there too |
+| The investment page keeps the bottom tabs | It has no button bar of its own; Cancel sits in the page, like on the success screen |
+| The investment page asks the server again by itself when the countdown ends, then every 30 seconds while calculating | The payout shows without a reload. Portfolio rows switch to "Calculating" by the phone's clock and update on the next visit (pull to refresh is in Step 8) |
+| "View in portfolio" on the success screen opens that investment, not the list | The investor just made it; the investment page shows the same countdown and cancel |
 
 ### Known gaps
 
@@ -89,7 +97,9 @@ order, section 12). Step 5 is not committed yet.
 - The live API (onrender) may not have the wallet endpoints yet; the wallet screens follow
   [05-wallet.md](backend-docs/05-wallet.md) and show their error state until it does.
 - The public fees page still says withdrawing is free; the app charges 2.5% on the profit part (section 11).
-- Home's "Returning soon" depends on Step 6.
+- The live API (onrender) may not have the portfolio endpoints yet; Portfolio and the investment page follow
+  [07-portfolio.md](backend-docs/07-portfolio.md) and show their error state until they do.
+- No pull to refresh on Portfolio yet (Step 8).
 - With `API_BASE_URL` set, the public home page answers 500 when the API has no
   `/opportunities` endpoint (it never falls back to sample data). The live API
   may not have the public-site endpoints yet.
@@ -821,8 +831,8 @@ empty and error states, and its hooks and `lib/` helpers have tests.
 | 3 | ✅ Done | Home, Explore, product, company, watchlist. No sample data: real API only | F3 | Every product and company can be browsed and saved on a phone |
 | 4 | ✅ Done | Wallet, crypto deposit and withdraw, withdrawal addresses, history | F6, F9, F10 | Deposits and withdrawals show in all four balance parts, with fees |
 | 5 | ✅ Done | Invest sheet, review, success, cancel | F4, F5, F7 | An investment starts from the sheet, the countdown runs, cancel works for 15 minutes |
-| 6 | Next | Portfolio, investment page, payouts, auto-renew | F8 | Payouts and renewals show correctly, including loss and Calculating |
-| 7 | Not started | Notifications, account settings, statements, KYC return path | F11 | Every notification opens its own screen |
+| 6 | ✅ Done | Portfolio, investment page, payouts, auto-renew | F8 | Payouts and renewals show correctly, including loss and Calculating |
+| 7 | Next | Notifications, account settings, statements, KYC return path | F11 | Every notification opens its own screen |
 | 8 | Not started | Speed, accessibility and copy pass | all | Speed budget holds on a mid-range phone; keyboard, screen reader and wording checks pass |
 
 Step details and what changed from the plan are in [Progress](#progress) at the

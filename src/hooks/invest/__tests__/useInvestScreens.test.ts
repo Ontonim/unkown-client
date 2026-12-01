@@ -327,3 +327,13 @@ describe("useCancelFlow", () => {
     expect(result.current.error).toBeNull();
   });
 });
+
+describe("useCancelFlow after a refresh", () => {
+  it("shows the newer investment the server sent", () => {
+    let inv = makeInvestment();
+    const view = renderHook(() => useCancelFlow(inv));
+    inv = makeInvestment({ status: "paid_out" });
+    view.rerender();
+    expect(view.result.current.investment.status).toBe("paid_out");
+  });
+});

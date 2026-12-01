@@ -32,7 +32,7 @@ import type { WalletSummary } from "@/types/wallet";
 export const ESTIMATE_DELAY_MS = 400;
 
 /** Errors where nobody knows whether the investment went through: the retry reuses the same key. */
-const UNSURE = new Set(["network_error", "timeout", "server_error", "unexpected_response", "contract_mismatch"]);
+export const UNSURE = new Set(["network_error", "timeout", "server_error", "unexpected_response", "contract_mismatch"]);
 
 /** The id of the risk checkbox on the review, focused when it wasn't ticked. */
 export const RISK_BOX_ID = "invest-risk";
@@ -276,6 +276,14 @@ export function useInvestFlow(product: ProductDetail, summary: WalletSummary) {
 export function useCancelFlow(initial: Investment) {
   const router = useRouter();
   const [investment, setInvestment] = useState(initial);
+  // A refreshed page brings a newer investment from the server: show that one.
+  // Compared by content, so a parent passing an equal copy changes nothing.
+  const initialKey = JSON.stringify(initial);
+  const [seen, setSeen] = useState(initialKey);
+  if (initialKey !== seen) {
+    setSeen(initialKey);
+    setInvestment(initial);
+  }
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { cancel, pending } = useCancelInvestment();
