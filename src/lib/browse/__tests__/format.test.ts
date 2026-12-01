@@ -81,6 +81,13 @@ describe("returnsIn", () => {
   ])("%p ms reads %p", (ms, text) => {
     expect(returnsIn(at(ms), now)).toBe(text);
   });
+
+  it("says Low risk money unlocks", () => {
+    expect(returnsIn(at(15 * DAY), now, "low_risk")).toBe("Unlocks in 15 days");
+    expect(returnsIn(at(10 * MIN), now, "low_risk")).toBe("Unlocks in 10m");
+    expect(returnsIn(at(-5), now, "low_risk")).toBe("Unlocking now");
+    expect(returnsIn(at(10 * MIN), now, "high_risk")).toBe("Returns in 10m");
+  });
 });
 
 describe("can the investor put money in", () => {

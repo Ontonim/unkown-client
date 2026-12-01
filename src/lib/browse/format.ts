@@ -1,5 +1,6 @@
 import { countryName } from "@/lib/api/mappers";
 import type { ProductDetail, ProductSummary } from "@/types/browse";
+import type { Plan } from "@/types/investment";
 
 /** How a product or company is described on screen. Pure, so it can be tested. */
 
@@ -46,14 +47,18 @@ export function timeLeft(endsAt: string, now: number): { text: string; urgent: b
   return { text: h > 0 ? `${h}h ${m}m left` : `${Math.max(1, m)}m left`, urgent: true, closed: false };
 }
 
-/** "Returns in 14h 20m", "Returns in 3 days", "Returning now" for an investment's payout time. */
-export function returnsIn(maturesAt: string, now: number): string {
+/**
+ * "Returns in 14h 20m", "Returns in 3 days", "Returning now" for an investment's payout time.
+ * Low risk money unlocks rather than returns: "Unlocks in 14 days", "Unlocking now".
+ */
+export function returnsIn(maturesAt: string, now: number, plan: Plan = "high_risk"): string {
+  const [verb, now_] = plan === "low_risk" ? ["Unlocks", "Unlocking now"] : ["Returns", "Returning now"];
   const ms = Date.parse(maturesAt) - now;
-  if (ms <= 0) return "Returning now";
-  if (ms >= 2 * DAY) return `Returns in ${Math.floor(ms / DAY)} days`;
+  if (ms <= 0) return now_;
+  if (ms >= 2 * DAY) return `${verb} in ${Math.floor(ms / DAY)} days`;
   const h = Math.floor(ms / HOUR);
   const m = Math.floor((ms % HOUR) / MIN);
-  return h > 0 ? `Returns in ${h}h ${m}m` : `Returns in ${Math.max(1, m)}m`;
+  return h > 0 ? `${verb} in ${h}h ${m}m` : `${verb} in ${Math.max(1, m)}m`;
 }
 
 /** Whether the Invest button is offered: a live campaign with space left. */

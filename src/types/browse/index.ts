@@ -1,4 +1,4 @@
-import type { Investment, Plan } from "@/types/investment";
+import type { EstimateBasis, Investment, Plan } from "@/types/investment";
 
 /**
  * Browse shapes (products, companies, Home), as written in
@@ -7,7 +7,7 @@ import type { Investment, Plan } from "@/types/investment";
  */
 
 export type CampaignStatus = "scheduled" | "live" | "fully_funded" | "closed" | "completed";
-export type EstimateBasis = "history_90d" | "company_forecast";
+export type { EstimateBasis };
 export type ProductSort = "ending_soon" | "highest_estimate" | "most_funded" | "newest";
 export type UnitValueRange = "1D" | "7D" | "1M" | "6M" | "ALL";
 export type SalesRange = "30D" | "6M" | "12M";

@@ -176,6 +176,18 @@ describe("universalApi: failure", () => {
     });
   });
 
+  it("keeps the space left on not_enough_space, and drops a bad value", async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: { code: "NOT_ENOUGH_SPACE", message: "Full.", spaceLeftCents: 12_000 } }, { status: 409 }));
+    const res = await universalApi({ endpoint: "/investments", method: "POST", data: {} });
+    if (res.ok) throw new Error("expected a failure");
+    expect(res.error).toMatchObject({ code: "not_enough_space", spaceLeftCents: 12_000 });
+
+    fetchMock.mockResolvedValueOnce(json({ error: { code: "not_enough_space", message: "Full.", spaceLeftCents: "120" } }, { status: 409 }));
+    const bad = await universalApi({ endpoint: "/investments", method: "POST", data: {} });
+    if (bad.ok) throw new Error("expected a failure");
+    expect(bad.error).not.toHaveProperty("spaceLeftCents");
+  });
+
   it("falls back to the Retry-After header on a 429", async () => {
     fetchMock.mockResolvedValue(json({ error: { code: "rate_limited", message: "Slow down." } }, { status: 429, headers: { "Retry-After": "45" } }));
     const res = await universalApi({ endpoint: "/x" });

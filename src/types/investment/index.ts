@@ -30,3 +30,29 @@ export type Investment = {
   renewedFromId: string | null;
   renewedToId: string | null;
 };
+
+/** Estimate basis: real results from the last 90 days, or the company's forecast when there are fewer than 30 days of data. */
+export type EstimateBasis = "history_90d" | "company_forecast";
+
+/** GET /products/{slug}/estimate (docs/backend-docs/06-invest.md, endpoint 28). Every amount is after fees. */
+export type InvestEstimate = {
+  currency: string;
+  amountCents: number;
+  /** When the money would come back if invested now. */
+  returnsAt: string;
+  goodCents: number;
+  expectedCents: number;
+  /** For Low risk, never below amountCents. */
+  poorCents: number;
+  basis: EstimateBasis;
+};
+
+/** The body of POST /investments (endpoint 44). */
+export type NewInvestment = {
+  productSlug: string;
+  plan: Plan;
+  lockDays: number;
+  amountCents: number;
+  autoRenew: boolean;
+  acceptedRisk: true;
+};

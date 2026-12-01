@@ -1,4 +1,4 @@
-import type { Investment } from "@/types/investment";
+import type { InvestEstimate, Investment } from "@/types/investment";
 import { boolean, integer, isoDateTime, nullable, number, object, oneOf, string, type Decoder } from "@/lib/api/decode";
 
 /**
@@ -31,4 +31,18 @@ export const investment: Decoder<Investment> = object({
   ),
   renewedFromId: nullable(string),
   renewedToId: nullable(string),
+});
+
+/**
+ * Decoder for the invest estimate (docs/backend-docs/06-invest.md, endpoint 28). An unknown basis
+ * reads as "company_forecast", the more careful label.
+ */
+export const investEstimate: Decoder<InvestEstimate> = object({
+  currency: string,
+  amountCents: integer,
+  returnsAt: isoDateTime,
+  goodCents: integer,
+  expectedCents: integer,
+  poorCents: integer,
+  basis: oneOf(["history_90d", "company_forecast"], "company_forecast"),
 });

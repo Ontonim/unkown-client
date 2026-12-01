@@ -27,6 +27,7 @@ describe("appTitleFor", () => {
     ["/app", "Home"],
     ["/app/explore", "Explore"],
     ["/app/products/tea-co", "Product"],
+    ["/app/products/tea-co/invest", "Invest"],
     ["/app/wallet", "Wallet"],
     ["/app/wallet/withdraw", "Withdraw"],
     ["/app/wallet/deposit", "Deposit"],
