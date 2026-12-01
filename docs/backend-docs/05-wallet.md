@@ -58,7 +58,7 @@ answers `404` with code `not_found`.
 | --- | --- | --- |
 | `asset` | `"USDT"` · `"USDC"` | Hidden as an option. In history, shown as the code you sent |
 | `network` | `"TRC20"` · `"ERC20"` · `"BEP20"` | Hidden as an option. In history, shown as the code you sent |
-| Transaction `type` | `"deposit"` · `"withdrawal"` · `"invest"` · `"invest_cancel"` · `"payout"` · `"transaction_fee"` · `"withdrawal_fee"` · `"network_fee"` | Shown as "Other" with its reference |
+| Transaction `type` | `"deposit"` · `"withdrawal"` · `"invest"` · `"invest_cancel"` · `"payout"` · `"transaction_fee"` · `"withdrawal_fee"` · `"network_fee"` · `"adjustment"` · `"payout_adjustment"` | Shown as "Other" with its reference until the app knows the last two |
 | Transaction `status` | `"pending"` · `"completed"` · `"failed"` · `"reversed"` | Read as `"pending"`: the app never says money arrived when it can't tell |
 | Address `status` | `"cooling_off"` · `"ready"` | Read as `"cooling_off"`: nothing is sent to it by mistake |
 
@@ -157,8 +157,21 @@ still show.
 **Every field is required**, `crypto` included (as `null` where it doesn't
 apply). A transaction that doesn't match fails the page that asked for it.
 
-`"network_fee"` is a separate transaction for the blockchain fee on a
-withdrawal, only when the investor pays it.
+### Which transactions each money movement makes
+
+The app adds nothing up itself, so each movement must appear exactly once.
+
+| Movement | Transactions | Notes |
+| --- | --- | --- |
+| Deposit | One `"deposit"`, `amountCents` positive | `"failed"` when it is **under $20 or on the wrong coin or network**: it is never credited and never returned (decided). `amountCents` is then what arrived, and no balance changes |
+| Withdrawal of $1,019.90 with $0.49 fee and $1.00 network fee | `"withdrawal"` `−101841` (the coins sent), `"withdrawal_fee"` `−49`, `"network_fee"` `−100` | **Three transactions, together the amount asked for.** All three share the same `reference`. `feeCents` is `0` on each: the fees are their own rows. `crypto` is set on `"withdrawal"` and `"network_fee"` |
+| Investment | One `"invest"`, negative | |
+| Cancel within 15 minutes | One `"invest_cancel"`, positive | |
+| Payout | `"payout"` of `amountCents + profitCents`, and `"transaction_fee"` of `−transactionFeeCents` when there is a fee | As in [07-portfolio.md](07-portfolio.md) |
+| An admin changes the balance | One `"adjustment"`, positive or negative, status `"completed"` | The admin's reason is **not** sent |
+| A payout corrected later | One `"payout_adjustment"`, positive or negative, with `investmentId` | The app calls it "Payout correction" |
+
+The network fee is **always paid by the investor** (decided).
 
 ### 36. `GET /wallet/deposit-options`
 
@@ -174,8 +187,9 @@ address.
       "network": "TRC20",
       "depositsOpen": true,
       "withdrawalsOpen": true,
-      "minDepositCents": 1000,
+      "minDepositCents": 2000,
       "minWithdrawalCents": 2000,
+      "networkFeeCents": 100,
       "confirmationsRequired": null,
       "typicalMinutes": 3
     }
@@ -187,8 +201,9 @@ address.
 | --- | --- | --- |
 | `depositsOpen` | boolean | `false` shows the pair as "Paused" on the Deposit screen. When every pair is closed, the screen says "Deposits are paused" |
 | `withdrawalsOpen` | boolean | `false`: saved addresses on this pair can't be picked ("Withdrawals on this network are paused"), and new addresses can't be added for it |
-| `minDepositCents` | integer | "Smallest deposit 10 USDT" |
-| `minWithdrawalCents` | integer | "The smallest withdrawal is $20.00" |
+| `minDepositCents` | integer | **`2000` ($20) on every pair** (decided). "The smallest deposit is $20. Anything less is lost and can't be returned." |
+| `minWithdrawalCents` | integer | **`2000` ($20) on every pair** (decided). "The smallest withdrawal is $20.00" |
+| `networkFeeCents` (new) | integer | The blockchain fee the investor pays on a withdrawal on this pair. The same figure as in the quote (38) |
 | `confirmationsRequired` | integer or null | `null` when the provider decides |
 | `typicalMinutes` | integer | "Usually arrives in about 3 minutes" |
 
@@ -207,7 +222,7 @@ design.
   "network": "TRC20",
   "address": "TXYZ1234abcd5678efgh9112ijkm3456mn",
   "memo": null,
-  "minDepositCents": 1000,
+  "minDepositCents": 2000,
   "confirmationsRequired": null
 }
 ```
@@ -220,7 +235,8 @@ design.
 | Error `code` | Status | When |
 | --- | --- | --- |
 | `kyc_required` | 403 | Identity check not approved |
-| `deposits_paused` | 409 | The pair is closed for deposits. The app shows your `message` |
+| `deposits_paused` | 409 | The pair is closed for deposits, or admins paused all deposits. The app shows your `message` |
+| `account_frozen` | 403 | The account is on hold ([02](02-app-shell.md#6-get-me)) |
 
 ### 38. `GET /wallet/withdrawals/quote?amountCents=101990&addressId=wa_1`
 
@@ -232,9 +248,9 @@ Fees and what arrives, before the investor confirms.
   "currency": "USD",
   "amountCents": 101990,
   "profitPartCents": 1990,
-  "feeCents": 50,
+  "feeCents": 49,
   "networkFeeCents": 100,
-  "receiveCents": 101840,
+  "receiveCents": 101841,
   "asset": "USDT",
   "network": "TRC20",
   "arrivesBy": "2026-11-30T16:17:00Z",
@@ -245,11 +261,11 @@ Fees and what arrives, before the investor confirms.
 | Field | Notes |
 | --- | --- |
 | `profitPartCents` | How much of `amountCents` is profit. **Withdrawals take the profit part first**, up to `unwithdrawnProfitCents` in the summary |
-| `feeCents` | 2.5% of `profitPartCents`, rounded half up. `0` when there is no profit part: the app then says "Fee $0.00. You only pay on profit" |
-| `networkFeeCents` | The blockchain fee. Send `0` when the platform pays it: the app then says "Network fee $0.00. We pay it" |
+| `feeCents` | 2.5% of `profitPartCents`, **rounded down** ([rule 15](00-rules.md)). `0` when there is no profit part: the app then says "Fee $0.00. You only pay on profit" |
+| `networkFeeCents` | The blockchain fee, **always paid by the investor**, never `0` unless the chain charges nothing |
 | `receiveCents` | `amountCents − feeCents − networkFeeCents`. The investor receives that many coins |
 | `asset`, `network` | Those of the address |
-| `arrivesBy` | "Usually arrives by 4:17 pm today" |
+| `arrivesBy` | **Every withdrawal is checked by an admin first** (decided), so allow for that: a few hours, not the chain's minutes. The app will say "We check every withdrawal. Usually within a few hours." |
 | `expiresAt` | After this, the app asks for a new quote before sending |
 
 Every field is required. The quote uses the same errors as endpoint 39.
@@ -285,13 +301,26 @@ answers the withdrawal as a Transaction (35): `"type": "withdrawal"`,
 shows "Withdrawal requested" and a link to that transaction. If the code is
 never confirmed, release the hold when the code expires.
 
+**Then an admin checks it.** Every withdrawal waits for an admin's approval
+(decided, [../admin/backend-docs/06-wallet-ops.md](../admin/backend-docs/06-wallet-ops.md#withdrawals)).
+While it waits, and while it is sent, the investor sees `"pending"`. If an
+admin refuses it, it becomes `"failed"`, the whole amount goes back to
+`availableCents` with no fee, and the investor gets `withdrawal_rejected` with
+the admin's reason.
+
+**In an act-as session** (an admin using the app as the investor), 39 sends no
+SMS and adds `"codeChannel": "admin_authenticator"` to its answer; 40 then
+takes the admin's authenticator code
+([../admin/backend-docs/05-investors-kyc.md](../admin/backend-docs/05-investors-kyc.md#code-steps-in-an-act-as-session)).
+
 | Error `code` | Status | When | What the investor sees |
 | --- | --- | --- | --- |
 | `quote_expired` | 409 | Past the quote's `expiresAt` | "The fees changed. Check the new amount." The app gets a new quote by itself |
 | `address_cooling_off` | 409 | Address added less than 24 hours ago | "You can't withdraw to this address yet. New addresses are ready 24 hours after you add them. This keeps your money safe." |
 | `below_minimum` | 422 | Under `minWithdrawalCents` | **Your `message`**, so name the amount: "The smallest withdrawal is $20.00". Put it in `fields.amount` to show it under the amount |
 | `insufficient_funds` | 422 | More than `availableCents` | "That's more than your Available balance." |
-| `withdrawals_paused` | 409 | The pair is closed for withdrawals | Your `message` |
+| `withdrawals_paused` | 409 | The pair is closed for withdrawals, or admins paused all withdrawals | Your `message` |
+| `account_frozen` | 403 | The account is on hold | "Your account is on hold. Contact us." |
 | `invalid_otp` (or `otp_invalid`) | 422 | Wrong code. Send `attemptsLeft` | "That code isn't right. Check the text message and try again. 2 tries left." |
 | `otp_expired` | 422 | Code too old | "That code has expired. Go back and start again to get a new one." |
 
@@ -362,17 +391,21 @@ are `0x` and 40 hex characters.
 4. Send test coins on a test network, and check the deposit moves from "on its
    way" to "Deposit received" on the Deposit screen without a refresh.
 
+## Decided (were "still to agree")
+
+1. **Network fee on withdrawals:** always the investor's. `networkFeeCents`
+   above 0, and a `"network_fee"` transaction.
+2. **A deposit under $20** (`minDepositCents`): never credited and never
+   returned. The transaction shows as `"failed"`.
+3. **Coins on the wrong network or a coin we don't take:** not recovered. The
+   Deposit screen will say "Coins sent on another network are lost and can't
+   be recovered."
+4. **Every withdrawal is approved by an admin** before it is sent.
+
 ## Still to agree
 
-Your webhook design is your own; these are only the answers the app's wording
-depends on.
-
-1. Who pays the network fee on withdrawals: the investor (`networkFeeCents`
-   above 0, plus a `"network_fee"` transaction) or the platform (`0`).
-2. A deposit below `minDepositCents`: credited when the total reaches the
-   minimum, or returned on request.
-3. Coins sent on the wrong network, or a coin we don't take: what support can
-   recover, so the warning on the Deposit screen can say it plainly.
-4. Who holds client money (the custodian), for the `[Custodian]` placeholder
-   on the public site.
-5. Whether `GET /me` will send `kycStatus`, so approved investors can deposit.
+1. Who holds client money (the custodian), for the `[Custodian]` placeholder
+   on the public site. Investor money stays on the platform, frozen under each
+   product ([../admin/backend-docs/09-money-flow.md](../admin/backend-docs/09-money-flow.md)).
+2. Whether `GET /me` will send `kycStatus`, so approved investors can deposit.
+   The live API doesn't yet.

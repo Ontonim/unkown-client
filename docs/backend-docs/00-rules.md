@@ -13,11 +13,13 @@ feature file in this folder.
 | 6 | **Lists are never null.** An empty list is `[]`. | `"data": []` |
 | 7 | **Paged lists** use `{ "data": [...], "nextCursor": "..." }`, with `nextCursor: null` on the last page. Query: `?cursor=&limit=` (default 20, max 100). | |
 | 8 | **Adding fields is always safe.** The app ignores fields it doesn't know. **Renaming, removing or changing the type of a field is a breaking change**: agree it with the frontend and ship both sides together. | |
-| 9 | **Errors** use the existing shape: `{ "error": { "code", "message", "fields"?, "retryAfterSeconds"?, "attemptsLeft"? } }` with the right HTTP status. `message` must be safe to show to the investor. | |
+| 9 | **Errors** use the shape `{ "error": { "code", "message", "details"?, "fields"?, "retryAfterSeconds"?, "attemptsLeft"? } }` with the right HTTP status. `code` may be `UPPER_CASE` or `lower_case`: the app compares in lower case. Per-field messages go in `details` as `{ field: [messages] }` (the live API's form) or `fields` as `{ field: message }`; the app shows the first message under the field. `message` must be safe to show to the investor. A `Retry-After` header works as well as `retryAfterSeconds`. | `{ "error": { "code": "INVALID_OTP", "message": "…", "attemptsLeft": 2 } }` |
 | 10 | **401** means the session is missing or expired. The app sends the investor to sign in. Don't use 401 for anything else. | |
 | 11 | **Money-moving POSTs need an `Idempotency-Key` header** (a UUID from the app). The same key twice returns the first result and moves no money twice. | invest, withdraw, cancel, add a withdrawal address |
 | 12 | **Rates and unit values** are JSON numbers (not money), with up to 6 decimal places. | `"unitValue": 122.4` |
 | 13 | **IDs** are strings. Products and companies also have a `slug` used in URLs. | `"id": "inv_8f2c"` |
+| 14 | **Paths** in these files are relative to the API base URL, which the website reads from `API_BASE_URL`. On the live server every path is under `/api`, so `GET /me` is `GET https://<host>/api/me`. | `API_BASE_URL=https://<host>/api` |
+| 15 | **Every money amount is rounded down to the cent**, fees included, so rounding never takes a cent from the investor. | 2.5% of $19.90 is $0.49 |
 
 ## Checking a change before it ships
 

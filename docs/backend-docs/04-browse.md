@@ -38,7 +38,7 @@ Query, all optional:
 | `sort` | `ending_soon` (default) · `highest_estimate` · `most_funded` · `newest` |
 | `cursor`, `limit` | [Rule 7](00-rules.md) |
 
-Only campaigns with status `live` or `fully_funded` are listed.
+Only campaigns with status `live`, `paused` or `fully_funded` are listed. A product the investor can't invest in right now still shows, with its status.
 
 ```json
 {
@@ -52,8 +52,11 @@ Only campaigns with status `live` or `fully_funded` are listed.
 ```
 
 `facets` lists the filter choices that have products, so the app never offers
-a filter with no results. Counts ignore the `category` and `country` filters
-themselves.
+a filter with no results. Each count is worked out with every filter applied
+**except its own kind**: with `category=food_and_drink&country=BD`, the
+category counts use only `country=BD` (and `q`, `plan`), and the country
+counts use only `category=food_and_drink`. That way the investor sees how
+many results each other choice would give.
 
 `ProductSummary` is in [01-shared-objects.md](01-shared-objects.md). `imageUrl` and `company.logoUrl` may be
 null. `estimate` may be null when there is no history and no forecast yet.
@@ -123,10 +126,11 @@ and 12M (`period` is `"YYYY-MM"`). Oldest first. `profitCents` may be negative.
 ### 29. Update
 
 ```json
-{ "id": "upd_1", "title": "New shop in Chattogram", "body": "We opened…", "postedAt": "2026-11-20T10:00:00Z" }
+{ "id": "upd_1", "title": "New shop in Chattogram", "body": "We opened…", "postedAt": "2026-11-20T10:00:00Z", "editedAt": null }
 ```
 
-`body` is plain text; line breaks are kept.
+`body` is plain text; line breaks are kept. `editedAt` (new) is set when the
+company edited it after posting. Updates an admin hid are left out.
 
 ### 30. Question
 
@@ -136,12 +140,14 @@ and 12M (`period` is `"YYYY-MM"`). Oldest first. `profitCents` may be negative.
   "body": "Where is the tea packed?",
   "askedBy": "Amina R.",
   "askedAt": "2026-11-21T09:00:00Z",
-  "answer": { "body": "In our Sylhet factory.", "answeredAt": "2026-11-21T15:00:00Z" }
+  "answer": { "body": "In our Sylhet factory.", "answeredAt": "2026-11-21T15:00:00Z", "editedAt": null }
 }
 ```
 
-`answer` is null until the company answers. `askedBy` is first name and
-initial only. `POST` rules: `body` 10 to 1,000 characters, else `422` with
+`answer` is null until the company answers. `answer.editedAt` (new) is set
+when the answer was changed; the app shows "Edited". Questions and answers an
+admin hid are left out. `askedBy` never shows a full name: send the first name
+and initial when the account has a name, otherwise the username. `POST` rules: `body` 10 to 1,000 characters, else `422` with
 `fields.body`; asking needs approved KYC, else `403` `kyc_required`.
 
 ### 31. `CompanyDetail`
@@ -188,3 +194,7 @@ paid, after fees.
 ```
 
 `returningSoon` holds only `active` and `calculating` investments.
+
+`suggested`: up to 6 products that are `live` with space left, that the
+investor has no `active` or `calculating` investment in, closing soonest
+first. Fewer than 6 is fine; `[]` when there are none.

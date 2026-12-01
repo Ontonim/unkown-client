@@ -123,9 +123,9 @@ each field after Step 5:
 | `currentValueCents` | While `"active"`: "Worth now $1,011.50 +$11.50 profit". **Before fees.** For Low risk keep it at or above `amountCents`: the money in is protected, and the page says "you get back at least $1,000.00" |
 | `startUnitValue` | "Unit value at start" |
 | `currentUnitValue` | "Unit value now", with the change since the start ("+1.15%") |
-| `result.payoutCents` | "Paid out $1,019.90" (Low risk: "Unlocked and paid out") |
+| `result.payoutCents` | "Paid out $1,019.50" (Low risk: "Unlocked and paid out") |
 | `result.profitCents` | "Profit $20.00" or "Loss $15.00", **before the fee**: `payoutCents = amountCents + profitCents − transactionFeeCents` |
-| `result.transactionFeeCents` | "Fee $0.10", or "No fee" when `0` (always so on a loss) |
+| `result.transactionFeeCents` | "Fee $0.50" (2.5% of the profit, rounded down), or "No fee" when `0` (always so on a loss) |
 | `result.endUnitValue` | "Unit value at the end", with the change since the start |
 | `result.paidOutAt` | "Back in your Available balance, 30 Nov, 3:17 pm" |
 | `autoRenew` | The switch, while `"active"` or `"calculating"`. Afterwards: "Auto-renew was on" |
@@ -192,12 +192,19 @@ Both fields are required. An investment with no events yet answers `[]`, not
    website server log names the endpoint and field, for example
    `[api contract] GET /portfolio/summary $.allTimeProfitCents: expected integer, got string`.
 
-## Still to agree
+## Decided (were "still to agree")
 
-1. **Pull to refresh** on Portfolio is planned for the speed pass (Step 8).
-   Until then the list updates when the investor opens it again.
-2. **Low risk value while locked**: this file asks for `currentValueCents`
-   never below `amountCents` for Low risk. If you'd rather send the real
-   value and floor only the payout, say so and the page will show both.
-3. **Statements** (a monthly PDF of investments and payouts) are in
-   [08-notifications-account.md](08-notifications-account.md), not here.
+1. **Pull to refresh** on Portfolio is built (Step 8): pulling the list down
+   asks for 47 and the first page of 48 again.
+2. **Low risk value while locked:** `currentValueCents` is never below
+   `amountCents` for Low risk, as this file asks; the payout is floored the
+   same way.
+3. **Payouts use only complete, checked sales data**, so an investment can
+   stay `"calculating"` until the data is in; an admin can then pay it out by
+   hand. A payout can be corrected later with a `"payout_adjustment"`
+   transaction ([05-wallet.md](05-wallet.md#which-transactions-each-money-movement-makes)),
+   and the investment's `result` then shows the corrected figures. Details:
+   [../admin/backend-docs/07-investments-payouts.md](../admin/backend-docs/07-investments-payouts.md).
+
+Statements (a monthly PDF of investments and payouts) are in
+[08-notifications-account.md](08-notifications-account.md).

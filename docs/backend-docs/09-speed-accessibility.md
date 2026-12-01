@@ -156,7 +156,7 @@ Write them by these rules (plan section 8):
 | Plain English, sentence case, full stops | "That code has expired. Ask for a new one." | "OTP_EXPIRED", "Validation failed" |
 | Say what happened and what to do | "Nothing was taken. Try again in a minute." | "Error 500", "Something went wrong" |
 | Money with `$` and two decimals | "$1,019.90" | "1019.9", "USD 1019.90", "$1k" |
-| Profit and loss with the word | "Profit $20.00, fee $0.10." · "Loss $15.00. No fee." | "+20", "-15.00 USD" |
+| Profit and loss with the word | "Profit $20.00, fee $0.50." · "Loss $15.00. No fee." | "+20", "-15.00 USD" |
 | Never promise | "Estimated. Not guaranteed." | "guaranteed", "risk-free", "safe returns" |
 | Coins and networks by name | "USDT on Tron (TRC-20)" | "TRC20 USDT" |
 | No dates or times in text when a field carries them | `"title": "Sylhet Gold Tea paid out $1,019.90"` with `createdAt` | "...paid out at 15:17 UTC" (the app shows the investor's own time) |
