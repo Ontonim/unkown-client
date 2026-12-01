@@ -139,14 +139,14 @@ section 12). Step 8 is not committed yet.
   may not have the public-site endpoints yet.
 - The live API (onrender) may not have the invest endpoints yet; the invest screen follows
   [06-invest.md](backend-docs/06-invest.md) and shows its error state until it does.
-- The transaction fee taken at payout has no rate in the API, so the review says "On profit only,
-  at payout" and relies on the estimate being after fees.
+- The transaction fee at payout is now decided (2.5% of the profit, 1 Dec 2026), but the review
+  still says "On profit only, at payout" without the rate; it can name it.
 - The DESIGN.md changes in section 11 are used in the code (candlestick for
   unit value, gain and loss colours) but DESIGN.md itself isn't updated yet.
 - The public fees page and the fee FAQ still describe one 2.5% fee at payout
-  and free withdrawals. The app has two fees (a transaction fee at payout and
-  2.5% of the profit part of a withdrawal). Rewriting them needs the
-  transaction fee's rate from the client.
+  and free withdrawals. The app has two fees, both now decided: 2.5% of the
+  profit at payout and 2.5% of the profit part of a withdrawal, plus the
+  network fee the investor always pays. The pages aren't rewritten yet.
 - The speed budget's Largest Contentful Paint and Interaction to Next Paint
   were not measured on a real mid-range phone; only the JavaScript size was.
   The API's share is in [09-speed-accessibility.md](backend-docs/09-speed-accessibility.md).

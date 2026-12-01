@@ -45,7 +45,7 @@ Also changed elsewhere for this step:
 
 | Enum | Values | Unknown value in the app |
 | --- | --- | --- |
-| Notification `type` | `kyc_approved` · `kyc_rejected` · `deposit_received` · `payout` · `renewed` · `unlocked` · `withdrawal_sent` · `withdrawal_rejected` · `closing_soon` · `company_update` · `new_device` | Shown with a bell icon, and it still opens its `link` |
+| Notification `type` | `kyc_approved` · `kyc_rejected` · `deposit_received` · `payout` · `renewed` · `unlocked` · `withdrawal_sent` · `withdrawal_rejected` · `closing_soon` · `company_update` · `new_device` · new: **`campaign_resumed`** · **`renew_skipped`** · **`platform_message`** | Shown with a bell icon, and it still opens its `link` |
 | `link.kind` | `product` · `investment` · `transaction` · `kyc` · `security` · `none` | Read as `none`: the notification shows but doesn't open anything |
 | Statement `kind` | `monthly` · `yearly` | The statement is left out and logged |
 
@@ -59,8 +59,8 @@ Also changed elsewhere for this step:
     {
       "id": "ntf_1",
       "type": "payout",
-      "title": "Premium tea blend paid out $1,019.90",
-      "body": "Profit $20.00, fee $0.10.",
+      "title": "Premium tea blend paid out $1,019.50",
+      "body": "Profit $20.00, fee $0.50.",
       "createdAt": "2026-11-30T15:17:05Z",
       "readAt": null,
       "link": { "kind": "investment", "id": "inv_8f2c" }
@@ -92,6 +92,15 @@ Where each `link` opens, and what to send for each type:
 | `closing_soon` | `product` with the slug | The product page |
 | `company_update` | `product` with the slug | The product page, **on its Updates tab** |
 | `new_device` | `security` | Account, Security, with the devices list |
+| `campaign_resumed` (new) | `product` with the slug | The product page. Sent to people watching a product when it opens again after a pause |
+| `renew_skipped` (new) | `investment` with the investment's id | The investment page. Auto-renew didn't happen because the product was paused, closed or full, so the payout stayed in Available |
+| `platform_message` (new) | Whatever the admin chose, often `none` | A message from the platform's admins |
+
+When each is sent: `closing_soon` once, 24 hours before `endsAt`, to people
+watching the product with no active investment in it; `company_update` to
+investors and watchers when a company posts an update; the rest at the moment
+they describe. Nothing is sent for actions an admin takes while using the app
+as the investor (act-as).
 
 A `link.id` must be letters, numbers, `_`, `-` or `.`, up to 100 characters;
 anything else reads as `none`. If the session has expired, the app signs the
@@ -101,9 +110,9 @@ Notification wording from flow F8, for reference:
 
 | Moment | `title` | `body` |
 | --- | --- | --- |
-| Profit | "Premium tea blend paid out $1,019.90" | "Profit $20.00, fee $0.10." |
+| Profit | "Premium tea blend paid out $1,019.50" | "Profit $20.00, fee $0.50." |
 | Loss | "Premium tea blend paid out $985.00" | "Loss $15.00. No fee." |
-| Renewed | "Premium tea blend renewed" | "$1,019.90 is working again until 3:17 pm tomorrow." |
+| Renewed | "Premium tea blend renewed" | "$1,019.50 is working again until 3:17 pm tomorrow." |
 | Unlocked | "$4,000.00 unlocked" | "Profit $62.00." |
 
 Give a profit and a loss the same weight and position.
@@ -115,7 +124,8 @@ Give a profit and a loss the same weight and position.
 ```
 
 or `{ "all": true }`. Answers `204`. Marking something already read is not an
-error. The app marks one as read when the investor taps it (it opens the
+error. In an act-as session it answers `403 not_allowed_while_acting`, so the
+investor keeps their unread notifications. The app marks one as read when the investor taps it (it opens the
 screen without waiting for the answer), and all of them with "Mark all as
 read". Up to 100 ids at a time.
 
@@ -221,7 +231,9 @@ the same way as withdrawals:
 | `rate_limited` | 429 | Too many codes asked for. Your `message` is shown |
 | `not_found` | 404 | `id` unknown or already used |
 
-Send a security email when it changes.
+Send a security email when it changes. In an act-as session, setup and
+disable send no SMS and add `"codeChannel": "admin_authenticator"`; confirm
+takes the admin's authenticator code, and no email is sent.
 
 ### 58. `PUT /me/password`
 
@@ -303,5 +315,6 @@ about 5 minutes and allow 5 tries.
    choose, so the success message can say so.
 3. **An authenticator app** (TOTP) instead of, or as well as, text messages.
    The app has no QR code library yet, so text messages come first.
-4. **Forgotten password** (flow F12) still points to Help. Endpoints 7 and 8
-   exist; the pages are not built yet.
+4. **Forgotten password** (flow F12) still points to Help. The live API has no
+   email on accounts and no reset endpoints; see
+   [10-auth-public.md](10-auth-public.md#still-to-agree), item 4.

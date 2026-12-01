@@ -102,6 +102,10 @@ investor stops typing (after 0.4 seconds), and again when they press
 
 Keep `goodCents ≥ expectedCents ≥ poorCents`. Every field is required.
 
+How the three cases are worked out from the unit value history, and the
+forecast before there is enough of it:
+[../admin/backend-docs/04-sales-content.md](../admin/backend-docs/04-sales-content.md#estimate-investor-endpoint-28).
+
 | Error `code` | Status | When |
 | --- | --- | --- |
 | `kyc_required` | 403 | Identity check not approved |
@@ -181,6 +185,8 @@ Every field is required, as in [01-shared-objects.md](01-shared-objects.md).
 | `above_maximum` | 422 | Over `maxInvestmentCents` | **Your `message`**, under the amount: "The most you can invest in this product is $5,000.00" |
 | `not_enough_space` | 409 | More than the space left in the pool. **Send `spaceLeftCents` in the error** (below) | "Only $120.00 of space is left. We've changed your amount to $120.00." The review shows again with a new estimate. If the space left is under the minimum, or `spaceLeftCents` is missing: "This product just filled up. Your money is still in your wallet." |
 | `campaign_closed` | 409 | Not `"live"` any more, or past `endsAt` | "This product just closed to new investments. Your money is still in your wallet." |
+| `campaign_paused` | 409 | The campaign is `"paused"`, or admins paused all new investments. Send your `message` (an emergency pause sends the admins' notice) | "This product is paused. Your money is still in your wallet." Until the app knows this code it shows the `campaign_closed` wording |
+| `account_frozen` | 403 | The account is on hold | "Your account is on hold. Contact us." |
 | `validation_failed` | 422 | Bad `plan`, `lockDays`, `autoRenew` or `acceptedRisk` | Your `message`, or `fields.amount` under the amount |
 
 `not_enough_space` carries one extra field next to `code` and `message`:
@@ -258,20 +264,21 @@ started changes only the next renewal. Auto-renew is first chosen on the review
    field, for example
    `[api contract] POST /investments $.cancellableUntil: expected ISO 8601 date-time, got missing`.
 
+## Decided (were "still to agree")
+
+1. **The transaction fee at payout is 2.5% of the profit**, profit only, taken
+   at payout, rounded down. `0` on a loss. The review can say "Fee: 2.5% of
+   any profit, at payout".
+2. **Auto-renew** starts a new investment of the payout only when the
+   campaign is `"live"` and has space for the whole payout; renewed money
+   counts against `spaceLeftCents` like a new investment. Otherwise the payout
+   stays in `availableCents`, `renewedToId` is `null`, and the investor gets a
+   **`renew_skipped`** notification ([08](08-notifications-account.md)).
+3. **Low risk has no early exit** after the 15 minutes. Only an admin can end
+   one early ([../admin/backend-docs/07-investments-payouts.md](../admin/backend-docs/07-investments-payouts.md#a101-cancel-at-any-time)).
+4. **How the estimate is worked out**: in the admin docs (link above).
+
 ## Still to agree
 
-1. **The transaction fee at payout**: its rate, and whether it is a share of
-   profit only. The app doesn't show a rate yet; the review says "On profit
-   only, at payout", and relies on the estimate being after fees. If you send
-   the rate (for example `transactionFeePercent` on the product), the review
-   can name it.
-2. **Auto-renew when the product is full or closed**: the plan says the money
-   goes back to the wallet with a notification. Confirm that renewed money
-   counts against `spaceLeftCents` like a new investment.
-3. **Low risk early exit**: none is planned (the review says "You can't
-   withdraw it before then"). Confirm there is no exception after the 15
-   minutes.
-4. **How the estimate is worked out** for each plan and lock, so the "Based on
-   the last 90 days" label stays true.
-5. Whether `GET /me` will send `kycStatus` (also asked in
+1. Whether `GET /me` will send `kycStatus` (also asked in
    [05-wallet.md](05-wallet.md)): without it no one can invest.
