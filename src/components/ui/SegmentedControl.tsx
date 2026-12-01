@@ -18,7 +18,7 @@ export function SegmentedControl<T extends string>({
 }) {
   return (
     <div role="radiogroup" aria-label={label} className={cn("inline-flex rounded-full bg-sand-100 p-1", className)}>
-      {options.map((o) => {
+      {options.map((o, i) => {
         const on = o.id === value;
         return (
           <button
@@ -26,9 +26,19 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={on}
+            // One tab stop for the group; arrows move between choices (WAI-ARIA radio group).
+            tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.id)}
+            onKeyDown={(e) => {
+              const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
+              if (!step) return;
+              e.preventDefault();
+              const next = (i + step + options.length) % options.length;
+              onChange(options[next].id);
+              (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+            }}
             className={cn(
-              "min-h-9 min-w-11 rounded-full px-3 text-[13px] font-semibold transition-colors",
+              "min-h-11 min-w-11 rounded-full px-3 text-[13px] font-semibold transition-colors",
               on ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-900",
             )}
           >

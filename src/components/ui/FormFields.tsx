@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils/cn";
 
 /** Shared input styling: quiet at rest, a pine border and soft lime halo on focus. */
 export const inputClass =
-  "h-12 w-full rounded-xl border border-ink-900/15 bg-surface px-4 text-[15px] text-ink-900 transition-[border-color,box-shadow] duration-200 placeholder:text-ink-400 hover:border-ink-900/30 focus:border-pine-900 focus:shadow-[0_0_0_4px_rgb(200_241_105/0.45)] focus:outline-none aria-invalid:border-danger-700";
+  "h-12 w-full rounded-xl border border-ink-900/15 bg-surface px-4 text-base text-ink-900 transition-[border-color,box-shadow] duration-200 placeholder:text-ink-400 hover:border-ink-900/30 focus:border-pine-900 focus:shadow-[0_0_0_4px_rgb(200_241_105/0.45)] focus:outline-none aria-invalid:border-danger-700";
 
 export function Field({
   id,

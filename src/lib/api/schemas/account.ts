@@ -2,6 +2,7 @@ import type { User } from "@/types/auth";
 import type { UnreadCount } from "@/types/notifications";
 import type { WalletSummary } from "@/types/wallet";
 import {
+  boolean,
   either,
   integer,
   isoDateTime,
@@ -38,6 +39,7 @@ export const userFields: Decoder<User> = map(
     status: oneOf(["PENDING_OTP", "ACTIVE", "SUSPENDED"], "SUSPENDED"),
     createdAt: withDefault(string, ""),
     kycStatus: withDefault(oneOf(["not_started", "pending", "approved", "rejected"], "pending"), "not_started"),
+    twoFactorEnabled: withDefault(boolean, false),
   }),
   (u): User => ({
     id: u.id,
@@ -47,6 +49,7 @@ export const userFields: Decoder<User> = map(
     role: u.role,
     status: u.status,
     kycStatus: u.kycStatus,
+    twoFactorEnabled: u.twoFactorEnabled,
     createdAt: u.createdAt,
   }),
 );

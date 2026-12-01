@@ -1,6 +1,7 @@
 import {
   askQuestion,
   loadMoreProducts,
+  loadMoreWatchlist,
   loadQuestions,
   loadSales,
   loadUnitValue,
@@ -36,6 +37,14 @@ describe("browse actions", () => {
   it("refuses Load more without a cursor", async () => {
     await expect(loadMoreProducts({}, "")).resolves.toMatchObject({ ok: false });
     expect(apiMock.callCount()).toBe(0);
+  });
+
+  it("loads the next page of the watchlist, and refuses a missing cursor", async () => {
+    apiMock.succeedsWith({ data: [makeProductSummary()], nextCursor: null });
+    await expect(loadMoreWatchlist("c2")).resolves.toMatchObject({ ok: true, data: { nextCursor: null } });
+    expect(apiMock.lastCall()).toEqual({ endpoint: "/watchlist?cursor=c2" });
+    await expect(loadMoreWatchlist("")).resolves.toMatchObject({ ok: false });
+    expect(apiMock.callCount()).toBe(1);
   });
 
   it("loads a chart range, and refuses an unknown one", async () => {

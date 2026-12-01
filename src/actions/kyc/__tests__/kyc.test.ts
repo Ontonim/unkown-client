@@ -150,6 +150,14 @@ describe("KYC actions", () => {
       expect(apiMock.lastCall()).toMatchObject({ endpoint: "/kyc/submit", method: "POST" });
     });
 
+    it("sends the product the investor wanted, and leaves out one that isn't safe", async () => {
+      apiMock.succeedsWith(makeKycState({ status: "pending", submittedAt: "2026-11-29T10:00:00Z" }));
+      await submitKyc("dhaka-tea-co-premium-blend");
+      expect(apiMock.lastCall()).toMatchObject({ endpoint: "/kyc/submit", method: "POST", data: { returnProductSlug: "dhaka-tea-co-premium-blend" } });
+      await submitKyc("../admin");
+      expect(apiMock.lastCall().data).toBeUndefined();
+    });
+
     it("explains an incomplete check", async () => {
       apiMock.failsWith({ code: "kyc_incomplete" }, 422);
       await expect(submitKyc()).resolves.toMatchObject({

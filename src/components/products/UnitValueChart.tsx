@@ -1,6 +1,7 @@
 "use client";
 
 import { useUnitValueChart } from "@/hooks/browse/useBrowseScreens";
+import { candleTime, unitValueSummary } from "@/lib/browse/format";
 import { UNIT_VALUE_RANGES } from "@/lib/browse/query";
 import type { Candle, UnitValueSeries } from "@/types/browse";
 import { ErrorState, SegmentedControl, Skeleton } from "@/components/ui";
@@ -85,9 +86,33 @@ export function UnitValueChart({ slug, initial, live }: { slug: string; initial:
       </div>
 
       {series && series.candles.length > 0 && (
-        <p className="sr-only">
-          Unit value over {range}: from {value(series.candles[0].o)} to {value(series.candles.at(-1)!.c)}.
-        </p>
+        // The chart is a picture: screen readers get a summary and every candle as a table instead.
+        <div className="sr-only">
+          <p>{unitValueSummary(series.candles, range)}</p>
+          <table>
+            <caption>Unit value, {range === "ALL" ? "all time" : range}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Open</th>
+                <th scope="col">High</th>
+                <th scope="col">Low</th>
+                <th scope="col">Close</th>
+              </tr>
+            </thead>
+            <tbody>
+              {series.candles.map((c) => (
+                <tr key={c.t}>
+                  <th scope="row">{candleTime(c.t, series.interval)}</th>
+                  <td>{value(c.o)}</td>
+                  <td>{value(c.h)}</td>
+                  <td>{value(c.l)}</td>
+                  <td>{value(c.c)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

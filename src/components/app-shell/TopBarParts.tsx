@@ -10,7 +10,7 @@ import { Icon, Skeleton } from "@/components/ui";
  */
 
 const chipClass =
-  "inline-flex h-10 items-center gap-2 rounded-full border border-sand-200 px-3.5 text-sm font-semibold text-ink-900 transition-colors hover:border-ink-900/30";
+  "inline-flex h-11 items-center gap-2 rounded-full border border-sand-200 px-3.5 text-sm font-semibold text-ink-900 transition-colors hover:border-ink-900/30";
 
 /** The bell, with a dot showing how many notifications are unread. */
 export function NotificationBellLink({ unread }: { unread: number | null }) {
@@ -61,5 +61,5 @@ export async function BalanceChip() {
 }
 
 export function BalanceChipSkeleton() {
-  return <Skeleton className="h-10 w-28 rounded-full" />;
+  return <Skeleton className="h-11 w-28 rounded-full" />;
 }

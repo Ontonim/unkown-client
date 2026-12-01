@@ -1,4 +1,4 @@
-import { signIn, signOut } from "@/actions/auth/login";
+import { signIn, signOut, verifyLoginCode } from "@/actions/auth/login";
 import { isApiConfigured } from "@/lib/api/config";
 import { clearSession, readRefreshToken, saveTokens } from "@/lib/api/cookies";
 import { apiMock, useApiMock } from "@/test/api-mock";
@@ -72,6 +72,44 @@ describe("signIn", () => {
       ok: false,
       error: { code: "rate_limited", message: "Too many attempts.", retryAfterSeconds: 60 },
     });
+  });
+});
+
+describe("two-step sign-in", () => {
+  useApiMock();
+  beforeEach(() => {
+    jest.mocked(saveTokens).mockReset();
+    mockedIsConfigured.mockReturnValue(true);
+  });
+
+  it("answers the challenge and keeps no tokens when a code is needed", async () => {
+    apiMock.succeedsWith({ twoFactor: { challengeId: "ch_1", phoneHint: "+880 •••• ••78" } });
+    await expect(signIn(input)).resolves.toEqual({ ok: true, data: { challengeId: "ch_1", phoneHint: "+880 •••• ••78" } });
+    expect(saveTokens).not.toHaveBeenCalled();
+  });
+
+  it("signs in with the code and keeps the tokens", async () => {
+    apiMock.succeedsWith(makeTokenBody());
+    await expect(verifyLoginCode("ch_1", "123456", true)).resolves.toEqual({ ok: true, data: makeUser() });
+    expect(apiMock.lastCall()).toEqual({ endpoint: "/auth/login/2fa", method: "POST", data: { challengeId: "ch_1", code: "123456" } });
+    expect(saveTokens).toHaveBeenCalledWith(tokens, true);
+  });
+
+  it("explains a wrong or expired code, and passes other errors on", async () => {
+    apiMock.failsWith({ code: "invalid_otp" }, 422);
+    await expect(verifyLoginCode("ch_1", "123456", false)).resolves.toMatchObject({ ok: false, error: { message: expect.stringContaining("isn't right") } });
+    apiMock.failsWith({ code: "challenge_expired" }, 410);
+    await expect(verifyLoginCode("ch_1", "123456", false)).resolves.toMatchObject({ ok: false, error: { message: expect.stringContaining("took too long") } });
+    apiMock.failsWith({ code: "rate_limited", message: "Slow down." }, 429);
+    await expect(verifyLoginCode("ch_1", "123456", false)).resolves.toMatchObject({ ok: false, error: { message: "Slow down." } });
+  });
+
+  it("checks the code and challenge before calling the API", async () => {
+    await expect(verifyLoginCode("", "123456", false)).resolves.toMatchObject({ ok: false, error: { fields: { code: expect.any(String) } } });
+    await expect(verifyLoginCode("ch_1", "12a", false)).resolves.toMatchObject({ ok: false, error: { fields: { code: expect.any(String) } } });
+    mockedIsConfigured.mockReturnValue(false);
+    await expect(verifyLoginCode("ch_1", "123456", false)).resolves.toMatchObject({ ok: false, error: { code: "api_not_configured" } });
+    expect(apiMock.callCount()).toBe(0);
   });
 });
 

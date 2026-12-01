@@ -1,5 +1,7 @@
 import { countryName } from "@/lib/api/mappers";
-import type { ProductDetail, ProductSummary } from "@/types/browse";
+import { currency } from "@/data/site";
+import type { Candle, ProductDetail, ProductSummary, UnitValueRange, UnitValueSeries } from "@/types/browse";
+import type { Plan } from "@/types/investment";
 
 /** How a product or company is described on screen. Pure, so it can be tested. */
 
@@ -46,14 +48,18 @@ export function timeLeft(endsAt: string, now: number): { text: string; urgent: b
   return { text: h > 0 ? `${h}h ${m}m left` : `${Math.max(1, m)}m left`, urgent: true, closed: false };
 }
 
-/** "Returns in 14h 20m", "Returns in 3 days", "Returning now" for an investment's payout time. */
-export function returnsIn(maturesAt: string, now: number): string {
+/**
+ * "Returns in 14h 20m", "Returns in 3 days", "Returning now" for an investment's payout time.
+ * Low risk money unlocks rather than returns: "Unlocks in 14 days", "Unlocking now".
+ */
+export function returnsIn(maturesAt: string, now: number, plan: Plan = "high_risk"): string {
+  const [verb, now_] = plan === "low_risk" ? ["Unlocks", "Unlocking now"] : ["Returns", "Returning now"];
   const ms = Date.parse(maturesAt) - now;
-  if (ms <= 0) return "Returning now";
-  if (ms >= 2 * DAY) return `Returns in ${Math.floor(ms / DAY)} days`;
+  if (ms <= 0) return now_;
+  if (ms >= 2 * DAY) return `${verb} in ${Math.floor(ms / DAY)} days`;
   const h = Math.floor(ms / HOUR);
   const m = Math.floor((ms % HOUR) / MIN);
-  return h > 0 ? `Returns in ${h}h ${m}m` : `Returns in ${Math.max(1, m)}m`;
+  return h > 0 ? `${verb} in ${h}h ${m}m` : `${verb} in ${Math.max(1, m)}m`;
 }
 
 /** Whether the Invest button is offered: a live campaign with space left. */
@@ -91,3 +97,39 @@ export const initialsOf = (name: string) =>
     .slice(0, 2)
     .map((w) => w.charAt(0).toUpperCase())
     .join("") || "?";
+
+/** The product page's tabs, in order. A link may open one with `?tab=` (a company update opens Updates). */
+export const PRODUCT_TAB_IDS = ["overview", "sales", "profit", "risks", "documents", "updates", "questions"] as const;
+export type ProductTabId = (typeof PRODUCT_TAB_IDS)[number];
+export const isProductTab = (v: unknown): v is ProductTabId => PRODUCT_TAB_IDS.some((id) => id === v);
+
+const RANGE_WORDS: Record<UnitValueRange, string> = {
+  "1D": "over the last day",
+  "7D": "over the last 7 days",
+  "1M": "over the last month",
+  "6M": "over the last 6 months",
+  ALL: "since it started",
+};
+
+/**
+ * The unit value chart in one sentence, for screen readers (plan section 8):
+ * "Unit value up 2.10% over the last 7 days, from 120.00 to 122.52."
+ */
+export function unitValueSummary(candles: Candle[], range: UnitValueRange): string {
+  const first = candles.at(0);
+  const last = candles.at(-1);
+  if (!first || !last) return "No unit value history yet.";
+  const span = `from ${first.o.toFixed(2)} to ${last.c.toFixed(2)}`;
+  if (first.o === 0 || last.c === first.o) return `Unit value unchanged ${RANGE_WORDS[range]}, ${span}.`;
+  const pctChange = ((last.c - first.o) / first.o) * 100;
+  return `Unit value ${pctChange > 0 ? "up" : "down"} ${Math.abs(pctChange).toFixed(2)}% ${RANGE_WORDS[range]}, ${span}.`;
+}
+
+/** A candle's time for the screen-reader table: with the hour for hourly candles, with the year for daily ones. */
+export function candleTime(iso: string, interval: UnitValueSeries["interval"], locale = currency.locale): string {
+  const options: Intl.DateTimeFormatOptions =
+    interval === "1h"
+      ? { day: "numeric", month: "short", hour: "numeric", timeZone: "UTC" }
+      : { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" };
+  return new Intl.DateTimeFormat(locale, options).format(new Date(iso));
+}

@@ -3,14 +3,16 @@ import { AppPage } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { AccountSummarySkeleton } from "@/components/home/AccountSummary";
 import { HomeView } from "@/components/home/HomeView";
-import { Skeleton } from "@/components/ui";
+import { PullToRefresh, Skeleton } from "@/components/ui";
 
 export default function HomePage() {
   return (
     <AppPage>
-      <Suspense fallback={<HomeSkeleton />}>
-        <SignedIn path="/app">{(user) => <HomeView user={user} />}</SignedIn>
-      </Suspense>
+      <PullToRefresh>
+        <Suspense fallback={<HomeSkeleton />}>
+          <SignedIn path="/app">{(user) => <HomeView user={user} />}</SignedIn>
+        </Suspense>
+      </PullToRefresh>
     </AppPage>
   );
 }

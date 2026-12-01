@@ -3,19 +3,39 @@
 import { universalApi } from "@/actions/universal-api";
 import { checked } from "@/lib/api/contract";
 import { isApiConfigured } from "@/lib/api/config";
-import { invalid } from "@/lib/api/errors";
+import { errors, invalid } from "@/lib/api/errors";
 import { clearSession, readRefreshToken, saveTokens } from "@/lib/api/cookies";
+import { either, map } from "@/lib/api/decode";
 import { tokenResponse } from "@/lib/api/schemas/account";
+import { loginChallenge } from "@/lib/api/schemas/notifications";
+import type { LoginChallenge } from "@/types/account";
 import type { ActionResult } from "@/types/shared";
 import type { LoginInput, User } from "@/types/auth";
-import { isFilled } from "@/lib/utils/validation";
+import { isFilled, isOtp } from "@/lib/utils/validation";
 
 /**
- * Sign-in and sign-out. Sign-in is one step (username and password); the
- * tokens the API returns are kept in HttpOnly cookies (src/lib/api/cookies.ts).
+ * Sign-in and sign-out. Sign-in is username and password; when two-step
+ * sign-in is on, the API answers with a challenge instead of tokens and the
+ * investor types the SMS code (verifyLoginCode). The tokens are kept in
+ * HttpOnly cookies (src/lib/api/cookies.ts).
  */
 
-export async function signIn(input: LoginInput): Promise<ActionResult<User>> {
+/** The login answer: tokens, or a code to ask for (endpoint 59). */
+const loginAnswer = either(
+  map(loginChallenge, (challenge) => ({ challenge })),
+  map(tokenResponse, (session) => ({ session })),
+);
+
+/** Plain-English messages for the sign-in code. */
+const codeMessages: Record<string, string> = {
+  invalid_otp: "That code isn't right. Check the text message and try again.",
+  otp_invalid: "That code isn't right. Check the text message and try again.",
+  otp_expired: "That code has expired. Go back and sign in again to get a new one.",
+  challenge_expired: "That took too long. Go back and sign in again to get a new code.",
+};
+
+/** Signs in. Answers the user, or a challenge when the account needs a code too. */
+export async function signIn(input: LoginInput): Promise<ActionResult<User | LoginChallenge>> {
   const fields: Record<string, string> = {};
   if (!isFilled(input?.username)) fields.username = "Enter your username.";
   if (!isFilled(input?.password)) fields.password = "Enter your password.";
@@ -28,7 +48,7 @@ export async function signIn(input: LoginInput): Promise<ActionResult<User>> {
       // role: this is the investor app, so only investor (USER) accounts may sign in here.
       data: { username: input.username.trim().toLowerCase(), password: input.password, role: "USER" },
     }),
-    tokenResponse,
+    loginAnswer,
     "POST /auth/login",
   );
 
@@ -47,7 +67,27 @@ export async function signIn(input: LoginInput): Promise<ActionResult<User>> {
     return { ok: false, error: res.error };
   }
 
-  await saveTokens(res.data.tokens, input.remember === true);
+  if ("challenge" in res.data) return { ok: true, data: res.data.challenge };
+  await saveTokens(res.data.session.tokens, input.remember === true);
+  return { ok: true, data: res.data.session.user };
+}
+
+/** 59. Finishes a two-step sign-in with the SMS code. */
+export async function verifyLoginCode(challengeId: string, code: string, remember: boolean): Promise<ActionResult<User>> {
+  if (!isFilled(challengeId) || challengeId.length > 200) return { ok: false, error: invalid({ code: "Go back and sign in again." }) };
+  if (!isOtp(code)) return { ok: false, error: invalid({ code: "Enter the 6-digit code from the text message." }) };
+  if (!isApiConfigured()) return { ok: false, error: errors.notConfigured() };
+
+  const res = checked(
+    await universalApi({ endpoint: "/auth/login/2fa", method: "POST", data: { challengeId, code } }),
+    tokenResponse,
+    "POST /auth/login/2fa",
+  );
+  if (!res.ok) {
+    const message = codeMessages[res.error.code];
+    return { ok: false, error: message ? { ...res.error, message } : res.error };
+  }
+  await saveTokens(res.data.tokens, remember === true);
   return { ok: true, data: res.data.user };
 }
 

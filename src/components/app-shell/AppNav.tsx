@@ -57,7 +57,7 @@ export function BottomTabBarWithPath() {
 export function SideNav({ pathname }: { pathname: string | null }) {
   return (
     <div className="sticky top-0 flex h-dvh flex-col border-r border-sand-200 bg-white px-4 py-6">
-      <Link href={APP_HOME} className="flex items-center gap-2.5 px-3 text-lg font-semibold tracking-[-0.02em] text-ink-900">
+      <Link href={APP_HOME} className="flex min-h-11 items-center gap-2.5 px-3 text-lg font-semibold tracking-[-0.02em] text-ink-900">
         <Monogram className="size-7" />
         {brand.name}
       </Link>

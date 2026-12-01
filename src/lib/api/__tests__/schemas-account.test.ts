@@ -10,7 +10,7 @@ describe("meResponse", () => {
   it("fills fields the app can live without", () => {
     expect(meResponse({ id: "u1", username: "amina", role: "USER", status: "ACTIVE" })).toEqual({
       ok: true,
-      value: { id: "u1", publicId: "", username: "amina", phone: "", role: "USER", status: "ACTIVE", kycStatus: "not_started", createdAt: "" },
+      value: { id: "u1", publicId: "", username: "amina", phone: "", role: "USER", status: "ACTIVE", kycStatus: "not_started", twoFactorEnabled: false, createdAt: "" },
     });
   });
 
@@ -18,6 +18,10 @@ describe("meResponse", () => {
     expect(meResponse(makeApiUser({ kycStatus: "approved" }))).toMatchObject({ ok: true, value: { kycStatus: "approved" } });
     expect(meResponse(makeApiUser({ kycStatus: "in_review" }))).toMatchObject({ ok: true, value: { kycStatus: "pending" } });
     expect(meResponse(makeApiUser({ kycStatus: null }))).toMatchObject({ ok: true, value: { kycStatus: "not_started" } });
+  });
+
+  it("reads two-step sign-in when the API sends it", () => {
+    expect(meResponse(makeApiUser({ twoFactorEnabled: true }))).toMatchObject({ ok: true, value: { twoFactorEnabled: true } });
   });
 
   it("reads an unknown role or status as the most limited one", () => {

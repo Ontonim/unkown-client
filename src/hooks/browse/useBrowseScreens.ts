@@ -6,6 +6,7 @@ import type { IChartApi, ISeriesApi, UTCTimestamp } from "lightweight-charts";
 import {
   useAskQuestion,
   useLoadMoreProducts,
+  useLoadMoreWatchlist,
   useOpenDocument,
   useQuestions,
   useSales,
@@ -62,6 +63,25 @@ export function useExplore(initial: ProductList, query: ProductQuery) {
   }
 
   return { navigating, pending, products, cursor, moreError, search, setSearch, sheetOpen, setSheetOpen, draft, setDraft, go, onSearch, onMore };
+}
+
+/** Watchlist: saved products with Load more (endpoint 32a). */
+export function useWatchlist(initial: Page<ProductSummary>) {
+  const { loadMore, pending } = useLoadMoreWatchlist();
+  const [products, setProducts] = useState(initial.data);
+  const [cursor, setCursor] = useState(initial.nextCursor);
+  const [moreError, setMoreError] = useState<string | null>(null);
+
+  async function onMore() {
+    if (!cursor) return;
+    setMoreError(null);
+    const res = await loadMore(cursor);
+    if (!res.ok) return setMoreError(res.error.message);
+    setProducts((prev) => [...prev, ...res.data.data]);
+    setCursor(res.data.nextCursor);
+  }
+
+  return { products, cursor, moreError, pending, onMore };
 }
 
 /** The Documents tab: opens a document's short-lived link, one at a time. */

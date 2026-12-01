@@ -6,6 +6,7 @@ import {
   getSales,
   getUnitValue,
   getUpdates,
+  getWatchlist,
   read,
 } from "@/lib/api/browse-data";
 import { checked } from "@/lib/api/contract";
@@ -44,6 +45,12 @@ export async function loadMoreProducts(query: ProductQuery, cursor: string): Pro
   if (!isCursor(cursor)) return bad("cursor", "Missing page.");
   const clean = parseProductQuery({ ...(query as Record<string, string>) });
   return toAction(await read(`/products${toSearch({ ...clean, cursor }, { includeCursor: true })}`, productPage));
+}
+
+/** The next page of the watchlist (endpoint 32a). */
+export async function loadMoreWatchlist(cursor: string): Promise<ActionResult<Page<ProductSummary>>> {
+  if (!isCursor(cursor)) return bad("cursor", "Missing page.");
+  return toAction(await getWatchlist(cursor));
 }
 
 export async function loadUnitValue(slug: string, range: UnitValueRange): Promise<ActionResult<UnitValueSeries>> {

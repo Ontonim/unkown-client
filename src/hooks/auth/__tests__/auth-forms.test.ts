@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { signIn } from "@/actions/auth/login";
+import { signIn, verifyLoginCode } from "@/actions/auth/login";
 import { registerInvestor, resendRegistrationCode, verifyRegistrationCode } from "@/actions/auth/register";
 import { useLoginForm } from "@/hooks/auth/useLoginForm";
 import { useRegisterForm } from "@/hooks/auth/useRegisterForm";
@@ -11,7 +11,7 @@ import { act, renderHook } from "@/test/render-hook";
 
 const router = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn() };
 jest.mock("next/navigation", () => ({ useRouter: () => router }));
-jest.mock("@/actions/auth/login", () => ({ signIn: jest.fn() }));
+jest.mock("@/actions/auth/login", () => ({ signIn: jest.fn(), verifyLoginCode: jest.fn() }));
 jest.mock("@/actions/auth/register", () => ({
   registerInvestor: jest.fn(),
   verifyRegistrationCode: jest.fn(),
@@ -27,6 +27,36 @@ beforeEach(() => {
 
 describe("useLoginForm", () => {
   afterEach(() => jest.useRealTimers());
+
+  it("asks for the SMS code when two-step sign-in is on, then signs in", async () => {
+    jest.useFakeTimers();
+    jest.mocked(signIn).mockResolvedValue({ ok: true, data: { challengeId: "ch_1", phoneHint: "+880 •••• ••78" } });
+    const { result } = renderHook(() => useLoginForm("/app/wallet"));
+    act(() => {
+      result.current.setUsername("amina");
+      result.current.setPassword("Password1");
+    });
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(result.current.challenge).toEqual({ challengeId: "ch_1", phoneHint: "+880 •••• ••78" });
+    expect(result.current.signedIn).toBe(false);
+
+    jest.mocked(verifyLoginCode).mockResolvedValueOnce({ ok: false, error: { code: "invalid_otp", message: "Wrong code." } });
+    await act(() => result.current.submitCode("111111"));
+    expect(result.current.codeError).toBe("Wrong code.");
+
+    act(() => result.current.backToPassword());
+    expect(result.current).toMatchObject({ challenge: null, codeError: null });
+    await act(() => result.current.submitCode("123456"));
+    expect(verifyLoginCode).toHaveBeenCalledTimes(1);
+
+    await act(() => result.current.handleSubmit(submitEvent()));
+    jest.mocked(verifyLoginCode).mockResolvedValueOnce({ ok: true, data: makeUser() });
+    await act(() => result.current.submitCode("123456"));
+    expect(verifyLoginCode).toHaveBeenLastCalledWith("ch_1", "123456", true);
+    expect(result.current.signedIn).toBe(true);
+    act(() => jest.advanceTimersByTime(900));
+    expect(router.push).toHaveBeenCalledWith("/app/wallet");
+  });
 
   it("asks for both fields before signing in", async () => {
     const { result } = renderHook(() => useLoginForm());

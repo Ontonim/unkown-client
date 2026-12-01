@@ -14,7 +14,6 @@ import {
   requestWithdrawal,
 } from "@/actions/wallet/wallet";
 import { useServerAction } from "@/hooks/shared/useServerAction";
-import { newUuid } from "@/lib/utils/uuid";
 import type { WalletActivity } from "@/types/wallet";
 
 /** The wallet screens' API calls (docs/backend-docs/05-wallet.md, endpoints 34 to 43). */
@@ -59,15 +58,8 @@ export function useRemoveWithdrawalAddress() {
   return { remove: run, pending };
 }
 
-/**
- * A fresh Idempotency-Key for one money-moving attempt. The same key is
- * kept while the investor retries that attempt (a timeout, a double tap),
- * and `renew` makes a new one when they start a different attempt.
- */
-export function useIdempotencyKey() {
-  const [key, setKey] = useState(newUuid);
-  return { key, renew: () => setKey(newUuid()) };
-}
+/** Shared with Invest; kept here so wallet code can import it from its own folder. */
+export { useIdempotencyKey } from "@/hooks/shared/useIdempotencyKey";
 
 export const DEPOSIT_POLL_MS = 15_000;
 

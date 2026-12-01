@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-dvh min-w-0 flex-col">
         <header className="sticky top-0 z-30 border-b border-sand-200 bg-white/95 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:px-6 lg:px-10">
-            <Link href={APP_HOME} aria-label={`${brand.name} home`} className="shrink-0 lg:hidden">
+            <Link href={APP_HOME} aria-label={`${brand.name} home`} className="-ml-1.5 flex size-11 shrink-0 items-center justify-center lg:hidden">
               <Monogram className="size-8" />
             </Link>
             <div className="min-w-0 flex-1">

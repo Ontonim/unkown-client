@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useDocuments } from "@/hooks/browse/useBrowseScreens";
 import { useChoice } from "@/hooks/ui/useUi";
-import { categoryLabel, countriesText, formatBytes } from "@/lib/browse/format";
+import { categoryLabel, countriesText, formatBytes, type ProductTabId } from "@/lib/browse/format";
 import { formatCents } from "@/lib/utils/format";
 import type { ProductDetail } from "@/types/browse";
 import { Icon, Tabs } from "@/components/ui";
@@ -11,7 +11,7 @@ import { QuestionsPanel, UpdatesPanel } from "./Conversation";
 import { planLabels } from "./planLabels";
 import { SalesPanel } from "./SalesPanel";
 
-type TabId = "overview" | "sales" | "profit" | "risks" | "documents" | "updates" | "questions";
+type TabId = ProductTabId;
 
 const tabs: Array<{ id: TabId; label: string }> = [
   { id: "overview", label: "Overview" },
@@ -135,8 +135,8 @@ function Documents({ product }: { product: ProductDetail }) {
 }
 
 /** The product page's tabs. Sales, Updates and Q and A load when first opened, to keep the page light on phones. */
-export function ProductTabs({ product, canAsk }: { product: ProductDetail; canAsk: boolean }) {
-  const { value: tab, choose: setTab } = useChoice<TabId>("overview");
+export function ProductTabs({ product, canAsk, initialTab = "overview" }: { product: ProductDetail; canAsk: boolean; initialTab?: TabId }) {
+  const { value: tab, choose: setTab } = useChoice<TabId>(initialTab);
   return (
     <Tabs label="About this product" tabs={tabs} value={tab} onChange={setTab}>
       {tab === "overview" && <Overview product={product} />}

@@ -8,6 +8,7 @@ import { kycState } from "@/lib/api/schemas/kyc";
 import { checkAddress, checkPersonal, checkPhoto } from "@/lib/kyc/steps";
 import type { KycAddress, KycDocumentType, KycPersonal, KycState } from "@/types/kyc";
 import type { ActionResult } from "@/types/shared";
+import { isSlug } from "@/lib/browse/query";
 
 /**
  * The identity check: API endpoints 19 to 23. Each save answers with the
@@ -102,7 +103,11 @@ export async function uploadKycSelfie(form: FormData): Promise<ActionResult<KycS
   return send("/kyc/selfie", "POST", out);
 }
 
-/** 23. POST /kyc/submit */
-export async function submitKyc(): Promise<ActionResult<KycState>> {
-  return send("/kyc/submit", "POST");
+/**
+ * 23. POST /kyc/submit. When the investor started from a product, its slug
+ * goes with it, so the approval notification can link straight back (flow F2).
+ * A slug that isn't safe is left out, never refused.
+ */
+export async function submitKyc(returnProductSlug?: string | null): Promise<ActionResult<KycState>> {
+  return send("/kyc/submit", "POST", isSlug(returnProductSlug) ? { returnProductSlug } : undefined);
 }

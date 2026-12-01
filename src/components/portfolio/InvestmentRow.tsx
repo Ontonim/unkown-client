@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { useInvestmentPhase } from "@/hooks/portfolio/usePortfolioScreens";
+import { investmentHref, profitText, termText } from "@/lib/portfolio/portfolio";
+import { formatCents } from "@/lib/utils/format";
+import type { Investment } from "@/types/investment";
+import { Icon } from "@/components/ui";
+import { planLabels } from "@/components/products/planLabels";
+import { Countdown } from "@/components/invest/Countdown";
+import { cn } from "@/lib/utils/cn";
+
+/**
+ * One investment in Portfolio: product, plan, what was put in, and on the
+ * right what it is worth now with its countdown, or what it paid out.
+ */
+export function InvestmentRow({ investment: inv }: { investment: Investment }) {
+  const phase = useInvestmentPhase(inv);
+  const money = (cents: number) => formatCents(cents, inv.currency);
+  const low = inv.plan === "low_risk";
+
+  let main = money(inv.currentValueCents);
+  let sub: ReactNode = <span className="text-ink-500">Calculating</span>;
+  if (phase === "counting") {
+    sub = (
+      <span className="text-ink-500">
+        {low ? "Unlocks in" : "Returns in"} <Countdown to={inv.maturesAt} announce={false} className="font-medium text-ink-900" />
+      </span>
+    );
+  } else if (phase === "paid_out" && inv.result) {
+    const { payoutCents, profitCents } = inv.result;
+    main = money(payoutCents);
+    sub = (
+      <span className={cn(profitCents > 0 ? "text-success-700" : profitCents < 0 ? "text-danger-700" : "text-ink-500")}>
+        {profitText(profitCents, money)}
+      </span>
+    );
+  } else if (phase === "cancelled") {
+    main = money(inv.amountCents);
+    sub = <span className="text-ink-500">Cancelled, no fees</span>;
+  }
+
+  return (
+    <li>
+      <Link href={investmentHref(inv.id)} className="flex min-h-[72px] items-center gap-3 px-4 py-3 hover:bg-sand-50">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-medium text-ink-900">{inv.product.name}</span>
+          <span className="block text-xs text-ink-500">
+            {planLabels[inv.plan]} · {termText(inv)} · <span className="tabular">{money(inv.amountCents)}</span> in
+          </span>
+        </span>
+        <span className="shrink-0 text-right">
+          <span className="tabular block text-[15px] font-semibold text-ink-900">{main}</span>
+          <span className="tabular block text-xs">{sub}</span>
+        </span>
+        <Icon name="chevronRight" className="size-4 shrink-0 text-ink-500" />
+      </Link>
+    </li>
+  );
+}

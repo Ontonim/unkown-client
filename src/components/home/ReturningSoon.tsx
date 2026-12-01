@@ -30,7 +30,7 @@ export function ReturningSoon({ investments }: { investments: Investment[] }) {
                   ? "Calculating"
                   : now === null
                     ? formatShortDate(inv.maturesAt)
-                    : returnsIn(inv.maturesAt, now)}
+                    : returnsIn(inv.maturesAt, now, inv.plan)}
               </span>
             </Link>
           </li>

@@ -10,6 +10,8 @@ export type ApiError = {
   status?: number;
   retryAfterSeconds?: number;
   attemptsLeft?: number;
+  /** On `not_enough_space` (POST /investments): how much room the product has left, in cents. */
+  spaceLeftCents?: number;
 };
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };

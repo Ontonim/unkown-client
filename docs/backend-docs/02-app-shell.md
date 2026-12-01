@@ -19,6 +19,7 @@ The body can be the user or `{ "user": { ... } }`.
     "fullName": "Amina Rahman",
     "email": "amina@example.com",
     "kycStatus": "not_started",
+    "twoFactorEnabled": false,
     "accountType": "individual",
     "entityName": null,
     "emailVerified": true,
@@ -36,6 +37,7 @@ The body can be the user or `{ "user": { ... } }`.
 | `fullName` | string | **yes** | First word is used in "Hello, Amina" |
 | `email` | string | **yes** | |
 | `kycStatus` | `"not_started"` · `"pending"` · `"approved"` · `"rejected"` | **yes** | Unknown values show as `"pending"`, so nothing unlocks by mistake |
+| `twoFactorEnabled` | boolean | send it | Two-step sign-in ([08-notifications-account.md](08-notifications-account.md), endpoint 57). Shown on Account and Security. Missing reads as `false` |
 | `accountType` | `"individual"` · `"institutional"` · `"company"` | send it | Missing reads as `"individual"` |
 | `entityName` | string or null | send it | |
 | `emailVerified`, `phoneVerified` | boolean | send it | Missing reads as `false` |

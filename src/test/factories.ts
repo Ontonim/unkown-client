@@ -4,7 +4,7 @@ import type { KycState } from "@/types/kyc";
 import type { OpportunitySummary, OpportunityDetail } from "@/types/opportunity";
 import type { LiveResponse } from "@/types/live";
 import type { CompanyDetail, ProductDetail, ProductSummary } from "@/types/browse";
-import type { Investment } from "@/types/investment";
+import type { InvestEstimate, Investment } from "@/types/investment";
 
 /** Test data builders: a valid default, with any field overridable. */
 
@@ -16,6 +16,7 @@ export const makeUser = (over: Partial<User> = {}): User => ({
   role: "USER",
   status: "ACTIVE",
   kycStatus: "not_started",
+  twoFactorEnabled: false,
   createdAt: "2026-01-01T00:00:00.000Z",
   ...over,
 });
@@ -216,6 +217,17 @@ export const makeInvestment = (over: Partial<Investment> = {}): Investment => ({
   result: null,
   renewedFromId: null,
   renewedToId: null,
+  ...over,
+});
+
+export const makeInvestEstimate = (over: Partial<InvestEstimate> = {}): InvestEstimate => ({
+  currency: "USD",
+  amountCents: 100_000,
+  returnsAt: "2026-12-14T15:17:00.000Z",
+  goodCents: 103_100,
+  expectedCents: 102_200,
+  poorCents: 100_000,
+  basis: "history_90d",
   ...over,
 });
 

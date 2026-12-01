@@ -8,6 +8,7 @@ import {
   useUnitValueChart,
   useUpdatesList,
   useWatchToggle,
+  useWatchlist,
 } from "@/hooks/browse/useBrowseScreens";
 import { makeProductSummary } from "@/test/factories";
 import { act, renderHook } from "@/test/render-hook";
@@ -17,6 +18,7 @@ jest.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () =
 jest.mock("@/actions/browse/browse", () => ({
   askQuestion: jest.fn(),
   loadMoreProducts: jest.fn(),
+  loadMoreWatchlist: jest.fn(),
   loadQuestions: jest.fn(),
   loadSales: jest.fn(),
   loadUnitValue: jest.fn(),
@@ -206,5 +208,24 @@ describe("useUnitValueChart", () => {
     expect(result.current).toMatchObject({ range: "1M", error: "The chart didn't load." });
     unmount();
     await flush();
+  });
+});
+
+describe("useWatchlist", () => {
+  it("adds the next page, keeps the list when a page fails, and stops at the end", async () => {
+    const { result } = renderHook(() => useWatchlist({ data: [makeProductSummary({ slug: "a" })], nextCursor: "c2" }));
+
+    jest.mocked(actions.loadMoreWatchlist).mockResolvedValueOnce({ ok: false, error: { code: "network_error", message: "Offline." } });
+    await act(() => result.current.onMore());
+    expect(result.current).toMatchObject({ moreError: "Offline.", cursor: "c2" });
+
+    jest.mocked(actions.loadMoreWatchlist).mockResolvedValueOnce({ ok: true, data: { data: [makeProductSummary({ slug: "b" })], nextCursor: null } });
+    await act(() => result.current.onMore());
+    expect(actions.loadMoreWatchlist).toHaveBeenLastCalledWith("c2");
+    expect(result.current.products.map((p) => p.slug)).toEqual(["a", "b"]);
+    expect(result.current).toMatchObject({ moreError: null, cursor: null });
+
+    await act(() => result.current.onMore());
+    expect(actions.loadMoreWatchlist).toHaveBeenCalledTimes(2);
   });
 });

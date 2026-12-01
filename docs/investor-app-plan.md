@@ -12,8 +12,8 @@
 
 ## Progress
 
-Last updated 1 Dec 2026. **Steps 1 to 4 of 8 are built** (see the build
-order, section 12). Step 4 is not committed yet.
+Last updated 1 Dec 2026. **All 8 steps are built** (see the build order,
+section 12). Step 8 is not committed yet.
 
 | Step | Status | What the investor can do | Backend file |
 | --- | --- | --- | --- |
@@ -21,30 +21,34 @@ order, section 12). Step 4 is not committed yet.
 | 2. Identity check | ✅ Done | Start, save each of the four steps, take ID and selfie photos, check answers, send; see pending, slow, rejected (with the step to redo) and approved | [03-identity-check.md](backend-docs/03-identity-check.md) |
 | 3. Browse | ✅ Done | Home by journey state, Explore with search, chips, filter sheet and Load more, product page with candlestick chart and tabs, company profile with track record, watchlist | [04-browse.md](backend-docs/04-browse.md) |
 | 4. Wallet | ✅ Done | Deposit USDT or USDC (coin, network, own address with Copy, live "on its way" and "received"), withdraw (address, amount, review with every fee, SMS code), save and remove withdrawal addresses (SMS code, 24-hour cooling-off), history with filters and a page per transaction | [05-wallet.md](backend-docs/05-wallet.md) |
-| 5. Invest | **Next** | The Invest button opens a placeholder page for now | [06-invest.md](backend-docs/06-invest.md) |
-| 6. Portfolio | Not started | The Portfolio tab shows a placeholder | [07-portfolio.md](backend-docs/07-portfolio.md) |
-| 7. Notifications and account | Not started | The bell and Notifications page show a placeholder | [08-notifications-account.md](backend-docs/08-notifications-account.md) |
-| 8. Speed and accessibility pass | Not started | | |
+| 5. Invest | ✅ Done | Pick High risk or Low risk (7 or 15 days), type an amount and see the good, expected and poor case after fees with the return time, deposit the difference when the wallet is short (choices kept for the way back), review with fees, auto-renew and the risk box, invest, see the countdown, cancel within 15 minutes | [06-invest.md](backend-docs/06-invest.md) |
+| 6. Portfolio | ✅ Done | See what is invested now, its value and the all-time profit; Active, Completed and Cancelled tabs with countdowns or results and Show more; open an investment to see where it is (countdown, Calculating, paid out with profit or loss and the fee, cancelled), unit value at start and now, the timeline, cancel in the first 15 minutes, and turn auto-renew on or off | [07-portfolio.md](backend-docs/07-portfolio.md) |
+| 7. Notifications and account | ✅ Done | Read notifications grouped by day, each opening the screen that explains it (an investment, a transaction, a product or its Updates tab, the identity check, Security), mark all as read; Account settings list; Security with two-step sign-in by SMS (and its code step on sign-in), signed-in devices and change password; monthly and yearly statements; email switches; after the identity check, the approval links back to the product they wanted | [08-notifications-account.md](backend-docs/08-notifications-account.md) |
+| 8. Speed and accessibility pass | ✅ Done | Pull Home, Portfolio or Wallet down to load it again; Load more on Watchlist; every button, chip and link at least 44 px; inputs that don't zoom on iPhone; arrow keys on segmented controls and the sales bars; the unit value chart as a summary and a table for screen readers; countdowns in lists stay quiet; clearer button words | [09-speed-accessibility.md](backend-docs/09-speed-accessibility.md) |
 
 ### Screens
 
 | Screen | Route | Status |
 | --- | --- | --- |
-| Home | `/app` | ✅ Built. "Returning soon" fills in once Step 6's investments exist |
+| Home | `/app` | ✅ Built. "Returning soon" rows open the investment page |
 | Explore | `/app/explore` | ✅ Built |
-| Product | `/app/products/[slug]` | ✅ Built. Invest button leads to a placeholder until Step 5 |
-| Invest | `/app/products/[slug]/invest` | Placeholder (Step 5) |
+| Product | `/app/products/[slug]` | ✅ Built |
+| Invest | `/app/products/[slug]/invest` | ✅ Built: plan and amount with live estimate, review, success with countdown and cancel. Needs an approved identity check |
 | Company | `/app/companies/[slug]` | ✅ Built |
-| Watchlist | `/app/watchlist` | ✅ Built (first page only, no Load more yet) |
+| Watchlist | `/app/watchlist` | ✅ Built, with Load more |
 | Identity check | `/app/account/identity` and `/personal`, `/address`, `/document`, `/selfie`, `/review` | ✅ Built |
 | Wallet | `/app/wallet` | ✅ Built: total, Deposit and Withdraw, the four balance parts (each opens a sheet), recent activity |
 | Deposit | `/app/wallet/deposit` (`?need=&product=` from Invest) | ✅ Built. Needs an approved identity check |
 | Withdraw | `/app/wallet/withdraw` | ✅ Built |
-| History | `/app/wallet/history` (`?type=`) and `/app/wallet/history/[id]` | ✅ Built. The `[id]` page is where wallet notifications will lead (Step 7) |
+| History | `/app/wallet/history` (`?type=`) and `/app/wallet/history/[id]` | ✅ Built. Wallet notifications open the `[id]` page |
 | Withdrawal addresses | `/app/wallet/addresses` and `/new` | ✅ Built |
-| Account | `/app/account` | Partly built: details, identity status, sign out. Settings in Step 7 |
-| Portfolio | `/app/portfolio` | Placeholder (Step 6) |
-| Notifications | `/app/notifications` | Placeholder (Step 7) |
+| Account | `/app/account` | ✅ Built: details, then Identity check, Withdrawal addresses, Security, Statements, Notifications, Help, Sign out |
+| Security | `/app/account/security` | ✅ Built: two-step sign-in on or off (SMS code), signed-in devices with Sign out, change password |
+| Statements | `/app/account/statements` | ✅ Built: monthly and yearly PDFs |
+| Email notifications | `/app/account/notifications` | ✅ Built: four email switches, each saved on its own |
+| Portfolio | `/app/portfolio` (`?status=completed` or `cancelled`) | ✅ Built: summary, three tabs, rows with countdown or result, Show more |
+| Investment | `/app/portfolio/[id]` | ✅ Built: status, countdown or result, figures, auto-renew, timeline, cancel. Re-asks the server when the countdown ends, then every 30 seconds while calculating |
+| Notifications | `/app/notifications` | ✅ Built: grouped by day, unread in bold, each opens its screen, Mark all as read, Show more |
 
 ### How it was built
 
@@ -54,9 +58,37 @@ order, section 12). Step 4 is not committed yet.
   (`src/lib/api/schemas`). A mismatch shows the screen's error state and logs
   the field. One bad item in a list is dropped and logged; the rest still show.
 - **Checked on phone (375 px) and desktop (1280 px)** for Steps 1 to 3 against a
-  temporary mock API, which was removed afterwards. Step 4 is not yet checked
-  on screen. Tests, typecheck and lint pass (639 tests, 99.0% line coverage on
-  `actions/`, `hooks/` and `lib/`).
+  temporary mock API, which was removed afterwards. Steps 1 to 5 were checked
+  again together on 1 Dec 2026 against a temporary mock that followed
+  `docs/backend-docs` (sign-in, register and phone code, identity check, browse,
+  wallet with a live deposit, withdraw, addresses, and every invest path),
+  with no `[api contract]` errors; the mock was removed afterwards. Step 6 was
+  checked the same way: every tab with Show more, profit, loss, Low risk
+  unlock, renewed and cancelled investments, the auto-renew switch, and a live
+  investment going from its countdown to Calculating to Paid out on an open
+  page without a reload. Two fixes came from it: the switch's tap area (now
+  44 px) and the fee row. Step 7 was checked the same way: sign-in with the
+  two-step code (wrong, then right), every notification link, Show more,
+  the bell count going down, Account, Security (two-step off and on, signing
+  out a device, a wrong then right current password), Statements, the email
+  switches (one saved, one refused and moved back), and the identity check
+  remembering the product. Three fixes came from it: the unread count that
+  only counted the loaded page was removed, the code boxes now take the
+  cursor when a code step opens, and the product is now read from the address
+  in the browser, because it was missed on a full page load. Tests, typecheck
+  and lint pass (796 tests after Step 7, 99.2% line coverage on `actions/`,
+  `hooks/` and `lib/`). Step 8 was checked the same way: an automatic check
+  of 23 app screens at 360, 375, 768 and 1280 px (touch targets, input font
+  size, names on every control, duplicate ids, sideways scroll, text
+  contrast), then by hand: pulling Wallet down on a phone sends the reads
+  again without a reload and says "Refreshing" to screen readers, Watchlist
+  goes from 20 to 25 with Load more, arrow keys move the chart range and the
+  sales bars, and Portfolio rows no longer speak every minute. The first
+  check found 49 controls under 44 px and 7 inputs at 15 px (which zoom on
+  iPhone); all are fixed. Every screen's JavaScript is 149 to 159 kB gzipped,
+  under the 170 kB budget (the 38 kB legacy polyfill is skipped by modern
+  browsers); the chart library, 60 kB, loads only after the product page.
+  809 tests pass.
 
 ### Changed from this plan while building
 
@@ -71,18 +103,56 @@ order, section 12). Step 4 is not committed yet.
 | Deposit, Withdraw and Add address are pages, not sheets, and hide the bottom tabs | Each is several steps with its own button bar; a page keeps Back and direct links working |
 | No QR code on the deposit address yet | It needs a QR library, not added yet. On a phone, Copy is the main way; the QR helps when paying from a second device |
 | History filters are All, Deposits, Withdrawals, Investments, Payouts | `?type=` takes one type; fees show under All and inside each transaction |
+| Invest is a page, not a sheet, and hides the bottom tabs | Same reason as Deposit and Withdraw: several steps with their own button bar, and Deposit's "Back to invest" link needs a page to return to |
+| The plan and amount are kept in `sessionStorage` while the investor deposits the difference | Coming back from Deposit opens the form as they left it; the saved choice is cleared once read |
+| When the pool fills during review, the amount is changed to the space left and the review shown again with a note | The investor confirms the new amount instead of starting over. Below the smallest investment it reads as full |
+| A timeout or server error on Invest or Cancel says "Try again" and retries with the same Idempotency-Key | Nobody knows whether it went through; the same key means it can't happen twice |
+| The auto-renew switch on the investment page is shown for both plans, not only High risk | The review already offers auto-renew for Low risk ("lock it again for 15 days"), so the investor must be able to turn it off there too |
+| The investment page keeps the bottom tabs | It has no button bar of its own; Cancel sits in the page, like on the success screen |
+| The investment page asks the server again by itself when the countdown ends, then every 30 seconds while calculating | The payout shows without a reload. Portfolio rows switch to "Calculating" by the phone's clock and update on the next visit (pull to refresh is in Step 8) |
+| "View in portfolio" on the success screen opens that investment, not the list | The investor just made it; the investment page shows the same countdown and cancel |
+| Two-step sign-in uses a code by text message, not an authenticator app | Every other code in the app is by SMS, and an authenticator needs a QR code library the app doesn't have yet |
+| Settings live under Account at `/app/account/security`, `/statements` and `/notifications`; Withdrawal addresses stays at `/app/wallet/addresses` | One place for addresses, reached from both Wallet and Account |
+| Notification settings are email only, with no push switch | Push depends on the open PWA question (section 13). In-app notifications always show |
+| The way back after the identity check (flow F2): "Verify your identity to invest" opens `/app/account/identity?product=`, the browser remembers the product, and the identity check sends it as `returnProductSlug` | The approval notification can then link straight to that product. Started anywhere else, the approval opens Explore |
+| A company update opens the product page on its Updates tab (`?tab=updates`) | Flow F11 |
+| Pull to refresh moves the content with a transform and asks the server again (`router.refresh`); the browser's own pull-to-refresh is turned off on those three screens | A full reload would lose the page state; a transform moves nothing else, so no layout shift |
+| Countdowns in lists (Portfolio rows) are not live regions; the investment page and success screen still announce once a minute | Twenty rows each speaking every minute drowned the screen reader |
+| Segmented controls and the sales bars are one tab stop each, with arrow keys | A keyboard had to step through 30 bars to leave the chart |
+| "Continue" became "Text me a code" on Register and Add address | Buttons say what they do (section 8) |
 
 ### Known gaps
 
-- Watchlist shows the first 20 saved products only.
 - Deposit asks for an approved identity check (flow F6). The live API has no identity check yet, so every
   investor reads as "not started" and sees "Verify your identity to add money" until it does.
 - The live API (onrender) may not have the wallet endpoints yet; the wallet screens follow
   [05-wallet.md](backend-docs/05-wallet.md) and show their error state until it does.
 - The public fees page still says withdrawing is free; the app charges 2.5% on the profit part (section 11).
-- Home's "Returning soon" and the product page's Invest button depend on Steps 5 and 6.
+- The live API (onrender) may not have the portfolio endpoints yet; Portfolio and the investment page follow
+  [07-portfolio.md](backend-docs/07-portfolio.md) and show their error state until they do.
+- The live API (onrender) may not have the notification and account endpoints yet; those screens follow
+  [08-notifications-account.md](backend-docs/08-notifications-account.md) and show their error state until it does.
+  Signing in is unchanged until the API answers with a two-step challenge.
+- "Forgot password?" on sign-in still points to Help: the reset pages aren't built (endpoints 7 and 8 exist).
+- With `API_BASE_URL` set, the public home page answers 500 when the API has no
+  `/opportunities` endpoint (it never falls back to sample data). The live API
+  may not have the public-site endpoints yet.
+- The live API (onrender) may not have the invest endpoints yet; the invest screen follows
+  [06-invest.md](backend-docs/06-invest.md) and shows its error state until it does.
+- The transaction fee taken at payout has no rate in the API, so the review says "On profit only,
+  at payout" and relies on the estimate being after fees.
 - The DESIGN.md changes in section 11 are used in the code (candlestick for
   unit value, gain and loss colours) but DESIGN.md itself isn't updated yet.
+- The public fees page and the fee FAQ still describe one 2.5% fee at payout
+  and free withdrawals. The app has two fees (a transaction fee at payout and
+  2.5% of the profit part of a withdrawal). Rewriting them needs the
+  transaction fee's rate from the client.
+- The speed budget's Largest Contentful Paint and Interaction to Next Paint
+  were not measured on a real mid-range phone; only the JavaScript size was.
+  The API's share is in [09-speed-accessibility.md](backend-docs/09-speed-accessibility.md).
+- New unit value candles don't slide in while the product page is open; the
+  chart reads again when the range changes. It needs a stream from the API
+  (09, "Still to agree").
 
 ---
 
@@ -804,10 +874,10 @@ empty and error states, and its hooks and `lib/` helpers have tests.
 | 2 | ✅ Done | KYC | F2 | KYC can be finished with a phone camera. (Returning to where they started moved to Step 7: approval comes later, by notification) |
 | 3 | ✅ Done | Home, Explore, product, company, watchlist. No sample data: real API only | F3 | Every product and company can be browsed and saved on a phone |
 | 4 | ✅ Done | Wallet, crypto deposit and withdraw, withdrawal addresses, history | F6, F9, F10 | Deposits and withdrawals show in all four balance parts, with fees |
-| 5 | Next | Invest sheet, review, success, cancel | F4, F5, F7 | An investment starts from the sheet, the countdown runs, cancel works for 15 minutes |
-| 6 | Not started | Portfolio, investment page, payouts, auto-renew | F8 | Payouts and renewals show correctly, including loss and Calculating |
-| 7 | Not started | Notifications, account settings, statements, KYC return path | F11 | Every notification opens its own screen |
-| 8 | Not started | Speed, accessibility and copy pass | all | Speed budget holds on a mid-range phone; keyboard, screen reader and wording checks pass |
+| 5 | ✅ Done | Invest sheet, review, success, cancel | F4, F5, F7 | An investment starts from the sheet, the countdown runs, cancel works for 15 minutes |
+| 6 | ✅ Done | Portfolio, investment page, payouts, auto-renew | F8 | Payouts and renewals show correctly, including loss and Calculating |
+| 7 | ✅ Done | Notifications, account settings, statements, KYC return path | F11 | Every notification opens its own screen |
+| 8 | ✅ Done | Speed, accessibility and copy pass | all | Speed budget holds on a mid-range phone; keyboard, screen reader and wording checks pass |
 
 Step details and what changed from the plan are in [Progress](#progress) at the
 top of this file.

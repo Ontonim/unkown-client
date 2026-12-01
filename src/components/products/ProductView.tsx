@@ -1,6 +1,7 @@
 import { currency } from "@/data/site";
 import Link from "next/link";
-import { categoryLabel, closedReason, countriesText, estimateText } from "@/lib/browse/format";
+import { categoryLabel, closedReason, countriesText, estimateText, type ProductTabId } from "@/lib/browse/format";
+import { identityPathFor } from "@/lib/account/account";
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
 import { formatCents } from "@/lib/utils/format";
 import type { KycStatus } from "@/types/auth";
@@ -31,7 +32,7 @@ function InvestAction({ product, kycStatus }: { product: ProductDetail; kycStatu
   if (kycStatus !== "approved") {
     return (
       <>
-        <ButtonLink href={IDENTITY_PATH} size="lg">
+        <ButtonLink href={kycStatus === "pending" ? IDENTITY_PATH : identityPathFor(product.slug)} size="lg">
           {kycStatus === "pending" ? "Identity check in progress" : "Verify your identity to invest"}
         </ButtonLink>
         <p className="text-center text-xs text-ink-500">Capital at risk</p>
@@ -60,10 +61,13 @@ export function ProductView({
   product,
   unitValue,
   kycStatus,
+  initialTab,
 }: {
   product: ProductDetail;
   unitValue: UnitValueSeries | null;
   kycStatus: KycStatus;
+  /** The tab to open with, from `?tab=`: a company update notification opens Updates. */
+  initialTab?: ProductTabId;
 }) {
   const m = product.metrics;
   const money = (c: number | null) => (c === null ? null : formatCents(c, m.currency));
@@ -84,7 +88,7 @@ export function ProductView({
             <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-900">{product.name}</h1>
             <Link
               href={`/app/companies/${product.company.slug}`}
-              className="mt-1 inline-flex items-center gap-2 text-sm font-medium text-pine-700 underline-offset-4 hover:underline"
+              className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-pine-700 underline-offset-4 hover:underline"
             >
               <CompanyLogo name={product.company.name} logoUrl={product.company.logoUrl} size="sm" />
               {product.company.name}
@@ -112,7 +116,7 @@ export function ProductView({
         </section>
 
         <div className="mt-6">
-          <ProductTabs product={product} canAsk={kycStatus === "approved"} />
+          <ProductTabs product={product} canAsk={kycStatus === "approved"} initialTab={initialTab} />
         </div>
       </div>
 

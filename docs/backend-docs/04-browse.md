@@ -20,7 +20,7 @@
 | 30a | `POST /products/{slug}/questions` `{ body }` | The new `Question`, `201` |
 | 31 | `GET /companies/{slug}` | `CompanyDetail` |
 | 32 | `PUT /watchlist/{slug}` · `DELETE /watchlist/{slug}` | `204`. Saving twice or removing twice is not an error |
-| 32a | `GET /watchlist?cursor=` | `{ data: ProductSummary[], nextCursor }` |
+| 32a | `GET /watchlist?cursor=` | `{ data: ProductSummary[], nextCursor }`. The app shows Load more while `nextCursor` isn't null: see [09-speed-accessibility.md](09-speed-accessibility.md#4-watchlist-load-more) |
 | 33 | `GET /home` | `{ returningSoon: Investment[], suggested: ProductSummary[] }` |
 
 A product or company that doesn't exist answers `404` with code `not_found`.

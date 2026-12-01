@@ -138,6 +138,9 @@ export async function universalApi<T = unknown>({
           message: body.message ?? errors.unexpected(res.status).message,
           fields: fieldMessages(body.details ?? body.fields),
           attemptsLeft: body.attemptsLeft,
+          ...(Number.isSafeInteger(body.spaceLeftCents) && (body.spaceLeftCents as number) >= 0
+            ? { spaceLeftCents: body.spaceLeftCents }
+            : {}),
           retryAfterSeconds:
             body.retryAfterSeconds ?? (Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader : undefined),
           status: res.status,

@@ -161,7 +161,7 @@ export function AddressForm({ options, doneHref, doneLabel }: { options: Deposit
 
       <StickyActionBar>
         <SubmitButton busy={adding} busyLabel="Sending a code…">
-          Continue
+          Text me a code
         </SubmitButton>
       </StickyActionBar>
     </form>

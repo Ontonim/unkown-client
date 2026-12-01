@@ -43,6 +43,9 @@ const titles: Array<[prefix: string, title: string]> = [
   ["/app/watchlist", "Watchlist"],
   ["/app/notifications", "Notifications"],
   ["/app/account/identity", "Identity check"],
+  ["/app/account/security", "Security"],
+  ["/app/account/statements", "Statements"],
+  ["/app/account/notifications", "Email notifications"],
   ["/app/account", "Account"],
 ];
 
@@ -77,6 +80,8 @@ export function showsKycBanner(pathname: string | null): boolean {
 /** The title in the top bar for a path. */
 export function appTitleFor(pathname: string | null): string {
   if (!pathname || pathname === APP_HOME) return "Home";
+  if (/^\/app\/products\/[^/]+\/invest$/.test(pathname)) return "Invest";
+  if (/^\/app\/portfolio\/[^/]+$/.test(pathname)) return "Investment";
   const match = titles.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
   return match ? match[1] : "Home";
 }

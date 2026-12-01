@@ -14,16 +14,30 @@ const periodLabel = (period: string) => {
   return new Intl.DateTimeFormat(site.locale, d ? { day: "numeric", month: "short", timeZone: "UTC" } : { month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 };
 
-/** Revenue per day or month as bars; tap a bar to read its numbers. */
+/**
+ * Revenue per day or month as bars; tap a bar to read its numbers. The bars
+ * are one tab stop: arrows, Home and End move between them, so a keyboard
+ * doesn't have to step through 30 days. The same numbers are in the table below.
+ */
 function Bars({ series, picked, onPick }: { series: SalesSeries; picked: number; onPick: (i: number) => void }) {
   const max = Math.max(1, ...series.points.map((p) => p.revenueCents));
+  const last = series.points.length - 1;
   return (
     <div className="flex h-40 items-end gap-[2px]" role="group" aria-label="Revenue by period">
       {series.points.map((p, i) => (
         <button
           key={`${p.period}-${i}`}
           type="button"
+          tabIndex={i === picked ? 0 : -1}
           onClick={() => onPick(i)}
+          onKeyDown={(e) => {
+            const target = ({ ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: last } as Record<string, number>)[e.key];
+            if (target === undefined) return;
+            e.preventDefault();
+            const next = Math.max(0, Math.min(last, target));
+            onPick(next);
+            (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+          }}
           aria-label={`${periodLabel(p.period)}: ${formatCents(p.revenueCents, series.currency)} revenue`}
           aria-pressed={i === picked}
           className="group flex h-full min-w-0 flex-1 items-end"

@@ -34,7 +34,7 @@ export function ButtonLink({
         "group inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors duration-300 ease-luxe",
         size === "lg" && "h-12 px-6 text-[15px]",
         size === "md" && "h-11 px-5 text-sm",
-        size === "sm" && "h-9 px-4 text-[13px]",
+        size === "sm" && "h-11 px-4 text-[13px]",
         variants[variant],
         className,
       )}

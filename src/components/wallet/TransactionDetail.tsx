@@ -23,7 +23,7 @@ function CopyRow({ label, value, copyLabel }: { label: string; value: string; co
         <span className="tabular min-w-0 break-all" title={value}>
           {shortAddress(value)}
         </span>
-        <CopyButton value={value} label={copyLabel} className="h-9 shrink-0 px-3 text-[13px]" />
+        <CopyButton value={value} label={copyLabel} className="h-11 shrink-0 px-3 text-[13px]" />
       </span>
     </Row>
   );
