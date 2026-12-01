@@ -29,6 +29,8 @@ export type User = {
    * nothing (deposits, questions) unlocks by mistake.
    */
   kycStatus: KycStatus;
+  /** Two-step sign-in (endpoint 57): a code by SMS after the password. Off when the API doesn't say. */
+  twoFactorEnabled: boolean;
   createdAt: string;
 };
 

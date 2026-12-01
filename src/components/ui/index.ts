@@ -34,6 +34,7 @@ export { RetryButton } from "./RetryButton";
 export { Stepper } from "./Stepper";
 export { StickyActionBar } from "./StickyActionBar";
 export { SegmentedControl } from "./SegmentedControl";
+export { Switch } from "./Switch";
 export { Tabs } from "./Tabs";
 export { Sheet } from "./Sheet";
 export { CopyButton } from "./CopyButton";

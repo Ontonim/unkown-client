@@ -43,6 +43,9 @@ const titles: Array<[prefix: string, title: string]> = [
   ["/app/watchlist", "Watchlist"],
   ["/app/notifications", "Notifications"],
   ["/app/account/identity", "Identity check"],
+  ["/app/account/security", "Security"],
+  ["/app/account/statements", "Statements"],
+  ["/app/account/notifications", "Email notifications"],
   ["/app/account", "Account"],
 ];
 

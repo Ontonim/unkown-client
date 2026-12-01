@@ -1,7 +1,9 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
+import { SECURITY_PATH } from "@/lib/notifications/notifications";
 import type { KycStatus, User } from "@/types/auth";
-import { Icon } from "@/components/ui";
+import { Icon, type IconName } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { SignOutButton } from "./SignOutButton";
 
@@ -12,7 +14,25 @@ const kycLabels: Record<KycStatus, { label: string; tone: string }> = {
   rejected: { label: "Not verified", tone: "bg-danger-50 text-danger-700" },
 };
 
-/** Who is signed in, their identity check, and sign out. */
+function SettingRow({ href, icon, label, aside }: { href: string; icon: IconName; label: string; aside?: ReactNode }) {
+  return (
+    <li>
+      <Link href={href} className="flex min-h-14 items-center gap-3 px-5 py-3 hover:bg-sand-50">
+        <Icon name={icon} className="size-5 shrink-0 text-ink-500" />
+        <span className="min-w-0 flex-1 text-[15px] font-medium text-ink-900">{label}</span>
+        {aside}
+        <Icon name="chevronRight" className="size-4 shrink-0 text-ink-500" />
+      </Link>
+    </li>
+  );
+}
+
+const badge = (text: string, tone: string) => <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", tone)}>{text}</span>;
+
+/**
+ * Account (docs/investor-app-plan.md, Account): who is signed in, then the
+ * settings list, each row 56 px tall, and Sign out.
+ */
 export function AccountOverview({ user }: { user: User }) {
   const kyc = kycLabels[user.kycStatus];
   return (
@@ -23,16 +43,21 @@ export function AccountOverview({ user }: { user: User }) {
         {user.phone && <p className="tabular mt-0.5 text-sm text-ink-500">{user.phone}</p>}
       </section>
 
-      <Link
-        href={IDENTITY_PATH}
-        className="flex min-h-14 items-center justify-between gap-4 rounded-2xl border border-sand-200 px-5 py-4 hover:bg-sand-50"
-      >
-        <span className="text-sm font-medium text-ink-900">Identity check</span>
-        <span className="flex items-center gap-2">
-          <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", kyc.tone)}>{kyc.label}</span>
-          <Icon name="chevronRight" className="size-4 text-ink-400" />
-        </span>
-      </Link>
+      <nav aria-label="Settings">
+        <ul className="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200">
+          <SettingRow href={IDENTITY_PATH} icon="fingerprint" label="Identity check" aside={badge(kyc.label, kyc.tone)} />
+          <SettingRow href="/app/wallet/addresses" icon="wallet" label="Withdrawal addresses" />
+          <SettingRow
+            href={SECURITY_PATH}
+            icon="shield"
+            label="Security"
+            aside={user.twoFactorEnabled ? badge("2-step on", "bg-success-50 text-success-700") : badge("2-step off", "bg-sand-100 text-ink-700")}
+          />
+          <SettingRow href="/app/account/statements" icon="document" label="Statements" />
+          <SettingRow href="/app/account/notifications" icon="bell" label="Notifications" />
+          <SettingRow href="/faq" icon="quote" label="Help" />
+        </ul>
+      </nav>
 
       <div className="overflow-hidden rounded-2xl border border-sand-200">
         <SignOutButton />

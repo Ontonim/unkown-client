@@ -1,4 +1,5 @@
 import {
+  isProductTab,
   categoryLabel,
   closedReason,
   countriesText,
@@ -113,5 +114,13 @@ describe("can the investor put money in", () => {
     const full = { ...open, limits: { ...open.limits, spaceLeftCents: 0 } };
     expect(isOpenToInvest(full)).toBe(false);
     expect(closedReason(full)).toMatch(/Fully funded/);
+  });
+});
+
+describe("isProductTab", () => {
+  it("accepts only the product page's tabs", () => {
+    expect(isProductTab("updates")).toBe(true);
+    expect(isProductTab("admin")).toBe(false);
+    expect(isProductTab(undefined)).toBe(false);
   });
 });

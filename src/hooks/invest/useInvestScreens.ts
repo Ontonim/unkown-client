@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCancelInvestment, useEstimate, useStartInvestment } from "@/hooks/invest/useInvest";
 import { useCountdown } from "@/hooks/shared/useCountdown";
 import { useIdempotencyKey } from "@/hooks/shared/useIdempotencyKey";
-import { IDENTITY_PATH } from "@/lib/kyc/steps";
+import { identityPathFor } from "@/lib/account/account";
 import {
   checkInvestAmount,
   draftKey,
@@ -205,7 +205,7 @@ export function useInvestFlow(product: ProductDetail, summary: WalletSummary) {
     }
 
     const { code, message, spaceLeftCents } = res.error;
-    if (code === "kyc_required") return router.push(IDENTITY_PATH);
+    if (code === "kyc_required") return router.push(identityPathFor(product.slug));
     if (code === "campaign_closed") return setStage({ name: "closed", message });
     if (code === "not_enough_space") {
       if (spaceLeftCents === undefined || spaceLeftCents < product.limits.minInvestmentCents) {

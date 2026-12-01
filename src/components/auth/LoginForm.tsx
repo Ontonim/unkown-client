@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Icon, Field, FormError, SubmitButton, TextInput } from "@/components/ui";
 import { useLoginForm } from "@/hooks/auth/useLoginForm";
+import { LoginCodeStep } from "./LoginCodeStep";
 
 export function LoginFormWithParams() {
   const searchParams = useSearchParams();
@@ -11,7 +12,7 @@ export function LoginFormWithParams() {
   return <LoginForm redirect={redirect} />;
 }
 
-/** One-step sign-in: username and password. The phone is confirmed once, at registration. */
+/** Sign-in: username and password, then the SMS code when two-step sign-in is on. */
 export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
   const {
     pending,
@@ -26,6 +27,10 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
     remember,
     setRemember,
     handleSubmit,
+    challenge,
+    codeError,
+    submitCode,
+    backToPassword,
   } = useLoginForm(redirect);
 
   if (signedIn) {
@@ -38,6 +43,10 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
         <p className="mt-3 text-ink-500">Taking you to your portfolio…</p>
       </div>
     );
+  }
+
+  if (challenge) {
+    return <LoginCodeStep challenge={challenge} busy={pending} error={codeError} onSubmit={(code) => void submitCode(code)} onBack={backToPassword} />;
   }
 
   return (

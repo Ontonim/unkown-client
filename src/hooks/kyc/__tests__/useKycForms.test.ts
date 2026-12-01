@@ -1,6 +1,7 @@
 /** @jest-environment jsdom */
 import * as actions from "@/actions/kyc/kyc";
 import { useAddressForm, useDocumentForm, usePersonalForm, usePhotoPicker, useSelfieForm, useSubmitKycForm } from "@/hooks/kyc/useKycForms";
+import { KYC_RETURN_KEY } from "@/lib/account/account";
 import { preparePhoto } from "@/lib/kyc/photo";
 import { makeKycState } from "@/test/factories";
 import { act, renderHook } from "@/test/render-hook";
@@ -161,6 +162,16 @@ describe("useSubmitKycForm", () => {
     jest.mocked(actions.submitKyc).mockResolvedValueOnce(saved);
     await act(() => result.current.onSubmit(submitEvent()));
     expect(router.push).toHaveBeenCalledWith("/app/account/identity");
+    expect(actions.submitKyc).toHaveBeenLastCalledWith(null);
+  });
+
+  it("sends the product the investor came from, then forgets it", async () => {
+    localStorage.setItem(KYC_RETURN_KEY, "tea-co");
+    const { result } = renderHook(() => useSubmitKycForm());
+    jest.mocked(actions.submitKyc).mockResolvedValueOnce(saved);
+    await act(() => result.current.onSubmit(submitEvent()));
+    expect(actions.submitKyc).toHaveBeenLastCalledWith("tea-co");
+    expect(localStorage.getItem(KYC_RETURN_KEY)).toBeNull();
   });
 });
 

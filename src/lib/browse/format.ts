@@ -96,3 +96,8 @@ export const initialsOf = (name: string) =>
     .slice(0, 2)
     .map((w) => w.charAt(0).toUpperCase())
     .join("") || "?";
+
+/** The product page's tabs, in order. A link may open one with `?tab=` (a company update opens Updates). */
+export const PRODUCT_TAB_IDS = ["overview", "sales", "profit", "risks", "documents", "updates", "questions"] as const;
+export type ProductTabId = (typeof PRODUCT_TAB_IDS)[number];
+export const isProductTab = (v: unknown): v is ProductTabId => PRODUCT_TAB_IDS.some((id) => id === v);

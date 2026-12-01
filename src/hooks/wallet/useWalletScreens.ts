@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   useAddWithdrawalAddress,
@@ -216,45 +216,10 @@ export function useWithdrawFlow(summary: WalletSummary, addresses: WithdrawalAdd
 }
 
 /* ----------------------------------------------------------------------------
- * SMS code
+ * SMS code (shared with sign-in and Security: hooks/shared/useSmsCode)
  * ------------------------------------------------------------------------- */
 
-export const SMS_CODE_LENGTH = 6;
-
-/**
- * The SMS code boxes: sends the code once all six digits are in, or when the
- * button is pressed. A new error (wrong or expired code) clears the boxes and
- * puts the cursor back in the first one, ready for the next try.
- */
-export function useSmsCode(onSubmit: (code: string) => void, busy: boolean, error: string | null = null, firstBoxId?: string) {
-  const [code, setCode] = useState("");
-  const [missing, setMissing] = useState(false);
-  // Adjusting state during render, not in an effect, so the old digits never flash.
-  const [lastError, setLastError] = useState(error);
-  if (error !== lastError) {
-    setLastError(error);
-    if (error) setCode("");
-  }
-
-  useEffect(() => {
-    if (error && firstBoxId) document.getElementById(firstBoxId)?.focus();
-  }, [error, firstBoxId]);
-
-  function submit(e?: FormEvent) {
-    e?.preventDefault();
-    if (code.length !== SMS_CODE_LENGTH) return setMissing(true);
-    setMissing(false);
-    onSubmit(code);
-  }
-
-  function change(next: string) {
-    setCode(next);
-    setMissing(false);
-    if (next.length === SMS_CODE_LENGTH && !busy) onSubmit(next);
-  }
-
-  return { code, missing, change, submit };
-}
+export { SMS_CODE_LENGTH, useSmsCode } from "@/hooks/shared/useSmsCode";
 
 /* ----------------------------------------------------------------------------
  * Withdrawal addresses

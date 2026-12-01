@@ -35,7 +35,10 @@ describe("appTitleFor", () => {
     ["/app/wallet/deposit", "Deposit"],
     ["/app/wallet/history/txn_1", "History"],
     ["/app/wallet/addresses/new", "Withdrawal addresses"],
-    ["/app/account/security", "Account"],
+    ["/app/account/security", "Security"],
+    ["/app/account/statements", "Statements"],
+    ["/app/account/notifications", "Email notifications"],
+    ["/app/account", "Account"],
     ["/app/account/identity/selfie", "Identity check"],
     ["/app/unknown", "Home"],
   ])("titles %p as %p", (path, title) => {

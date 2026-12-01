@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSaveKycAddress, useSaveKycPersonal, useSubmitKyc, useUploadKycDocument, useUploadKycSelfie } from "@/hooks/kyc/useKyc";
+import { forgetKycProduct, readKycProduct } from "@/lib/account/account";
 import { preparePhoto } from "@/lib/kyc/photo";
 import { IDENTITY_PATH, checkAddress, checkPersonal, checkPhoto, nextAfter, pathFor } from "@/lib/kyc/steps";
 import type { KycAddress, KycDocumentType, KycPersonal, KycState, KycStep } from "@/types/kyc";
@@ -171,8 +172,10 @@ export function useSubmitKycForm() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    const res = await submit();
+    // The product they wanted, if they came from one: the approval links back to it (flow F2).
+    const res = await submit(readKycProduct());
     if (!res.ok) return setError(res.error.message);
+    forgetKycProduct();
     router.push(IDENTITY_PATH);
     router.refresh();
   }

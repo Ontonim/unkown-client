@@ -218,12 +218,12 @@ describe("useInvestFlow: confirm", () => {
     expect(result.current).toMatchObject({ stage: { name: "review" }, error: "Slow down." });
   });
 
-  it("sends an investor without an approved identity check to it", async () => {
+  it("sends an investor without an approved identity check to it, remembering the product", async () => {
     const { result } = await atReview();
     act(() => result.current.setAcceptedRisk(true));
     jest.mocked(actions.startInvestment).mockResolvedValueOnce(fail("kyc_required", "KYC"));
     await act(() => result.current.confirm());
-    expect(router.push).toHaveBeenCalledWith("/app/account/identity");
+    expect(router.push).toHaveBeenCalledWith(`/app/account/identity?product=${SLUG}`);
   });
 
   it("says when the product just closed", async () => {

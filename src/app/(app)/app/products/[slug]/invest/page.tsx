@@ -6,6 +6,7 @@ import { getWalletSummary } from "@/lib/api/investor-data";
 import { closedReason } from "@/lib/browse/format";
 import { isSlug } from "@/lib/browse/query";
 import { firstPlan, investPath } from "@/lib/invest/invest";
+import { identityPathFor } from "@/lib/account/account";
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
 import type { KycStatus } from "@/types/auth";
 import { AppPage } from "@/components/app-shell/AppShell";
@@ -58,7 +59,9 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
         <EmptyState
           icon="fingerprint"
           title={kycStatus === "pending" ? "We're checking your identity" : "Finish your identity check first"}
-          action={<ButtonLink href={IDENTITY_PATH}>{kycStatus === "pending" ? "See your identity check" : "Start identity check"}</ButtonLink>}
+          action={
+            <ButtonLink href={kycStatus === "pending" ? IDENTITY_PATH : identityPathFor(slug)}>{kycStatus === "pending" ? "See your identity check" : "Start identity check"}</ButtonLink>
+          }
         >
           {kycStatus === "pending"
             ? "You can invest as soon as we've checked your details. We'll let you know."

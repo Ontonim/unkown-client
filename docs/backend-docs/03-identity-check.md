@@ -14,7 +14,7 @@
 | 20 | `PUT /kyc/address` | JSON `{ line1, line2, city, postcode, country }` | `KycState` |
 | 21 | `POST /kyc/document` | multipart: `type`, `front`, and `back` unless `type` is `"passport"` | `KycState` |
 | 22 | `POST /kyc/selfie` | multipart: `selfie` | `KycState` |
-| 23 | `POST /kyc/submit` | none | `KycState` with `status: "pending"` |
+| 23 | `POST /kyc/submit` | none, or JSON `{ returnProductSlug }` | `KycState` with `status: "pending"` |
 
 **Every KYC endpoint answers with the whole `KycState`**, so the app knows
 which step comes next without another call.
@@ -68,3 +68,11 @@ saved answers: the investor only redoes `redoStep`.
   under its field, so write them for the investor.
 - When the review ends, update `GET /me` `kycStatus` to match, and send a
   `kyc_approved` or `kyc_rejected` notification (endpoint 51, [08-notifications-account.md](08-notifications-account.md)).
+- **The way back (flow F2).** When the investor opened the identity check from
+  a product ("Verify your identity to invest"), `POST /kyc/submit` carries
+  `{ "returnProductSlug": "dhaka-tea-co-premium-blend" }`. Keep it with the
+  check, and give the `kyc_approved` notification
+  `"link": { "kind": "product", "id": "<that slug>" }`, so tapping it opens
+  that product. Without one, send `"link": { "kind": "none" }`: the app then
+  opens Explore. The body is empty when there is no product, so treat a
+  missing body as no product.
