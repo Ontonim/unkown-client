@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { faqs } from "@/data/faqs";
 import { getStats } from "@/actions/public/stats";
-import { platformFeePercent } from "@/data/site";
+import { payoutFeePercent } from "@/data/site";
 import { RaisePreview } from "@/components/companies/RaisePreview";
 import { FaqAccordion } from "@/components/shared/FaqList";
 import { CtaBand } from "@/components/shared/CtaBand";
@@ -42,7 +42,7 @@ const flow = [
   { title: "Investors commit", body: "Verified investors put money into your round through escrow." },
   { title: "We invest in you", body: "At close, Vestora invests the total in your business under one agreement." },
   { title: "You pay returns", body: "Profit share, revenue share, note repayments or dividends, on agreed dates." },
-  { title: `We keep ${platformFeePercent}% of profit`, body: "Our fee comes out of investors' profit, not out of your capital." },
+  { title: `We keep ${payoutFeePercent}% of profit`, body: "Our fee comes out of investors' profit, not out of your capital." },
   { title: "We pay investors", body: "Every payout, statement and question is handled by us." },
 ];
 

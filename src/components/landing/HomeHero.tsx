@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { fundedPercent } from "@/lib/opportunities/funding";
 import type { Deal } from "@/types/opportunity";
-import { platformFeePercent, type diligenceStages as sampleStages } from "@/data/site";
+import { payoutFeePercent, type diligenceStages as sampleStages } from "@/data/site";
 import { formatMoney, formatNumber } from "@/lib/utils/format";
 import { calculatePayout } from "@/lib/fees/payout";
 import { Icon, Monogram, ButtonLink, Container, Eyebrow, RiseWords, wordCount } from "@/components/ui";
@@ -38,7 +38,7 @@ export function HomeHero({ deal, stages }: { deal?: Deal; stages: Stage[] }) {
           <div className="animate-fade-in [animation-delay:450ms]">
             <p className="mt-7 max-w-lg text-base leading-relaxed text-pretty text-ink-500 sm:text-lg">
               We invest your money in vetted businesses in other countries. When they pay profit, we keep{" "}
-              {platformFeePercent}% of it and send the rest to you. No profit, no fee.
+              {payoutFeePercent}% of it and send the rest to you. No profit, no fee.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ButtonLink href="/opportunities" size="lg" arrow>
@@ -231,7 +231,7 @@ function DealRoomPreview({ deal, stages }: { deal: Deal; stages: Stage[] }) {
 
             <dl className="mt-6 space-y-2.5 border-t border-ink-900/10 pt-5 text-[13px]">
               <PanelRow label="Projected profit (3 yrs)" value={`+${formatMoney(gain)}`} tone="text-success-700" />
-              <PanelRow label={`Platform fee · ${platformFeePercent}% of profit`} value={`−${formatMoney(fee)}`} />
+              <PanelRow label={`Platform fee · ${payoutFeePercent}% of profit`} value={`−${formatMoney(fee)}`} />
               <PanelRow label="Fee if no profit" value={formatMoney(0)} />
               <div className="border-t border-ink-900/10 pt-2.5">
                 <PanelRow label="Projected payout" value={formatMoney(payout)} strong />

@@ -12,8 +12,10 @@
 
 ## Progress
 
-Last updated 1 Dec 2026. **All 8 steps are built** (see the build order,
-section 12). Step 8 is not committed yet.
+Last updated 1 Dec 2026. **All 8 steps are built and committed** (see the
+build order, section 12). After Step 8: the two fees are named everywhere
+(public fees page, FAQ, terms, invest review, investment page), the deposit
+address has a QR code, and DESIGN.md has the section 11 changes.
 
 | Step | Status | What the investor can do | Backend file |
 | --- | --- | --- | --- |
@@ -101,7 +103,7 @@ section 12). Step 8 is not committed yet.
 | Chart library: TradingView Lightweight Charts 5.3.0 | As planned. It loads only on the product page; other charts are small SVG |
 | Server action upload limit raised to 10 MB (`next.config.ts`) | ID photos go through a server action; the browser shrinks them to about 1 MB first |
 | Deposit, Withdraw and Add address are pages, not sheets, and hide the bottom tabs | Each is several steps with its own button bar; a page keeps Back and direct links working |
-| No QR code on the deposit address yet | It needs a QR library, not added yet. On a phone, Copy is the main way; the QR helps when paying from a second device |
+| The deposit address QR code sits beside the address on desktop and behind "Show QR code" on a phone; the memo isn't in it | On a phone, Copy is the main way; the QR helps when paying from a second device. Wallets read memos in the code differently, so the memo is copied by hand. Drawn as one SVG path from `uqr` (`lib/wallet/qr.ts`), dark on white |
 | History filters are All, Deposits, Withdrawals, Investments, Payouts | `?type=` takes one type; fees show under All and inside each transaction |
 | Invest is a page, not a sheet, and hides the bottom tabs | Same reason as Deposit and Withdraw: several steps with their own button bar, and Deposit's "Back to invest" link needs a page to return to |
 | The plan and amount are kept in `sessionStorage` while the investor deposits the difference | Coming back from Deposit opens the form as they left it; the saved choice is cleared once read |
@@ -127,26 +129,23 @@ section 12). Step 8 is not committed yet.
   investor reads as "not started" and sees "Verify your identity to add money" until it does.
 - The live API (onrender) may not have the wallet endpoints yet; the wallet screens follow
   [05-wallet.md](backend-docs/05-wallet.md) and show their error state until it does.
-- The public fees page still says withdrawing is free; the app charges 2.5% on the profit part (section 11).
 - The live API (onrender) may not have the portfolio endpoints yet; Portfolio and the investment page follow
   [07-portfolio.md](backend-docs/07-portfolio.md) and show their error state until they do.
 - The live API (onrender) may not have the notification and account endpoints yet; those screens follow
   [08-notifications-account.md](backend-docs/08-notifications-account.md) and show their error state until it does.
   Signing in is unchanged until the API answers with a two-step challenge.
-- "Forgot password?" on sign-in still points to Help: the reset pages aren't built (endpoints 7 and 8 exist).
+- "Forgot password?" on sign-in still points to Help: the reset pages aren't built. Endpoints 7 and 8 are
+  written down, but the live API has neither them nor an email on accounts; a reset by SMS code fits
+  better, and the shape has to be agreed first ([10-auth-public.md](backend-docs/10-auth-public.md), "Still to agree" 4).
 - With `API_BASE_URL` set, the public home page answers 500 when the API has no
   `/opportunities` endpoint (it never falls back to sample data). The live API
   may not have the public-site endpoints yet.
 - The live API (onrender) may not have the invest endpoints yet; the invest screen follows
   [06-invest.md](backend-docs/06-invest.md) and shows its error state until it does.
-- The transaction fee at payout is now decided (2.5% of the profit, 1 Dec 2026), but the review
-  still says "On profit only, at payout" without the rate; it can name it.
-- The DESIGN.md changes in section 11 are used in the code (candlestick for
-  unit value, gain and loss colours) but DESIGN.md itself isn't updated yet.
-- The public fees page and the fee FAQ still describe one 2.5% fee at payout
-  and free withdrawals. The app has two fees, both now decided: 2.5% of the
-  profit at payout and 2.5% of the profit part of a withdrawal, plus the
-  network fee the investor always pays. The pages aren't rewritten yet.
+- Both fee rates are fixed in `data/site.ts` (`payoutFeePercent`, `withdrawalFeePercent`). `GET /platform`
+  sends only `feePercentOfProfit` (the payout fee) and no page reads it yet; if admins can change the
+  rates, the pages should read both from the API
+  ([10-auth-public.md](backend-docs/10-auth-public.md), "Still to agree" 3).
 - The speed budget's Largest Contentful Paint and Interaction to Next Paint
   were not measured on a real mid-range phone; only the JavaScript size was.
   The API's share is in [09-speed-accessibility.md](backend-docs/09-speed-accessibility.md).
@@ -852,7 +851,9 @@ components.
 
 ## 11. Changes to DESIGN.md
 
-Agree these before building, then update DESIGN.md.
+Agreed and in DESIGN.md (1 Dec 2026). The fee row is also done: `data/site.ts`
+has `payoutFeePercent` and `withdrawalFeePercent`, and `lib/fees/payout.ts`
+works out both.
 
 | Current rule | Change for the app |
 | --- | --- |

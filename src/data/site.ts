@@ -37,8 +37,15 @@ export const trustFacts = [
   { label: "Information security", value: "ISO 27001 [in progress]" },
 ];
 
-/** Share of an investor's realised profit that the platform keeps. */
-export const platformFeePercent = 2.5;
+/**
+ * The two investor fees, both only on profit (decided 1 Dec 2026).
+ * The transaction fee is taken from the profit when an investment pays out.
+ * The withdrawal fee is taken from the profit part of a withdrawal
+ * (withdrawals take profit first). The blockchain's network fee is always
+ * the investor's, on top of these.
+ */
+export const payoutFeePercent = 2.5;
+export const withdrawalFeePercent = 2.5;
 
 export const currency = { code: "USD", locale: "en-US" };
 
@@ -46,7 +53,7 @@ export const nav: NavItem[] = [
   { label: "How it works", href: "/how-it-works", description: "How we invest your money abroad and pay you the profit." },
   { label: "Opportunities", href: "/opportunities", description: "Businesses we are investing in now, with full data rooms." },
   { label: "Due diligence", href: "/due-diligence", description: "The five-stage review every business must pass." },
-  { label: "Fees", href: "/fees", description: "One fee, only on profit. Try the calculator." },
+  { label: "Fees", href: "/fees", description: "Two fees, both only on profit. Try the calculator." },
   { label: "Security", href: "/security", description: "Escrow, KYC and how your money is protected." },
   { label: "FAQ", href: "/faq", description: "Straight answers to common questions." },
 ];

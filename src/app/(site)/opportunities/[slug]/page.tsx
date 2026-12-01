@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOpportunities, getOpportunity } from "@/actions/public/opportunities";
-import { platformFeePercent } from "@/data/site";
+import { payoutFeePercent } from "@/data/site";
 import { formatMoney } from "@/lib/utils/format";
 import { CompanyMark, DealCard, FundingBar, RiskBadge } from "@/components/opportunities/DealCard";
 import { RiskNote } from "@/components/shared/RiskNote";
@@ -41,7 +41,7 @@ export default async function DealPage({ params }: PageProps<"/opportunities/[sl
     ["Term", deal.term],
     ["Minimum investment", formatMoney(deal.minInvestment)],
     ["Target raise", formatMoney(deal.targetRaise)],
-    ["Platform fee", `${platformFeePercent}% of profit`],
+    ["Platform fee", `${payoutFeePercent}% of profit`],
   ];
 
   return (

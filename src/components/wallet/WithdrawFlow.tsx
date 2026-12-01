@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { withdrawalFeePercent } from "@/data/site";
 import { useWithdrawFlow } from "@/hooks/wallet/useWalletScreens";
 import { formatCents, formatShortDate } from "@/lib/utils/format";
 import { coinOn, networkName, shortAddress } from "@/lib/wallet/crypto";
@@ -102,9 +103,9 @@ export function WithdrawFlow({ summary, addresses, options }: { summary: WalletS
           {line("Amount", money(quote.amountCents))}
           {quote.profitPartCents > 0 && line("Profit part", money(quote.profitPartCents))}
           {quote.feeCents > 0
-            ? line("Fee, 2.5% of profit", `−${money(quote.feeCents)}`)
+            ? line(`Fee, ${withdrawalFeePercent}% of profit`, `−${money(quote.feeCents)}`)
             : line("Fee", `${money(0)}. You only pay on profit`)}
-          {quote.networkFeeCents > 0 ? line("Network fee", `−${money(quote.networkFeeCents)}`) : line("Network fee", `${money(0)}. We pay it`)}
+          {quote.networkFeeCents > 0 ? line("Network fee", `−${money(quote.networkFeeCents)}`) : line("Network fee", money(0))}
           {line("You'll receive", `${(quote.receiveCents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })} ${quote.asset}`, true)}
         </dl>
         <p className="text-sm text-ink-500">
@@ -217,7 +218,7 @@ export function WithdrawFlow({ summary, addresses, options }: { summary: WalletS
       )}
       {summary.unwithdrawnProfitCents > 0 && (
         <p className="text-sm text-ink-500">
-          Withdrawals take profit first. The fee is 2.5% of the profit part only; the review shows the exact amount.
+          Withdrawals take profit first. The fee is {withdrawalFeePercent}% of the profit part only; the review shows the exact amount.
         </p>
       )}
 

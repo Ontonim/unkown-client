@@ -118,9 +118,9 @@ export type WithdrawalQuote = {
   currency: string;
   amountCents: number;
   profitPartCents: number;
-  /** 2.5% of profitPartCents, rounded half up. */
+  /** withdrawalFeePercent (2.5%) of profitPartCents, rounded down. */
   feeCents: number;
-  /** Blockchain fee; 0 when the platform pays it. */
+  /** Blockchain fee, always the investor's; 0 only when the chain charges nothing. */
   networkFeeCents: number;
   receiveCents: number;
   asset: CryptoAsset;

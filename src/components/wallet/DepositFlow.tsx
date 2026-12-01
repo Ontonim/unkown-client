@@ -12,6 +12,7 @@ import { confirmationsText } from "@/lib/wallet/format";
 import type { DepositAddress, DepositOption } from "@/types/wallet";
 import { ButtonLink, CopyButton, EmptyState, FormError, Icon, StickyActionBar } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
+import { AddressQr } from "./AddressQr";
 
 /** A whole number of coins with cents only when needed: "10 USDT", "350.50 USDT". */
 const coins = (cents: number, asset: string) =>
@@ -213,8 +214,23 @@ function DepositAddressView({
         <h2 id="deposit-address-title" className="label-mono text-ink-400">
           Your {address.asset} address · {networkName(address.network)}
         </h2>
-        <p className="tabular mt-2 text-lg font-semibold break-all text-ink-900 select-all">{address.address}</p>
-        <CopyButton value={address.address} label="Copy address" variant="primary" className="mt-4 w-full sm:w-auto" />
+        <div className="sm:flex sm:items-start sm:gap-6">
+          <div className="min-w-0 flex-1">
+            <p className="tabular mt-2 text-lg font-semibold break-all text-ink-900 select-all">{address.address}</p>
+            <CopyButton value={address.address} label="Copy address" variant="primary" className="mt-4 w-full sm:w-auto" />
+          </div>
+          {/* Desktop: scan it with the phone that holds the coins. */}
+          <AddressQr value={address.address} label={`QR code for your ${coin} address`} className="mt-2 hidden shrink-0 ring-1 ring-sand-200 sm:block" />
+        </div>
+        {/* Phone: Copy comes first; the code is there for paying from a second device. */}
+        <details className="group mt-3 sm:hidden">
+          <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-pine-700 [&::-webkit-details-marker]:hidden">
+            <Icon name="chevronRight" className="size-4 transition-transform group-open:rotate-90" />
+            <span className="group-open:hidden">Show QR code</span>
+            <span className="hidden group-open:inline">Hide QR code</span>
+          </summary>
+          <AddressQr value={address.address} label={`QR code for your ${coin} address`} className="mx-auto mt-2 size-56 ring-1 ring-sand-200" />
+        </details>
         {address.memo && (
           <div className="mt-5 border-t border-sand-200 pt-4">
             <p className="text-sm font-medium text-ink-900">Memo</p>

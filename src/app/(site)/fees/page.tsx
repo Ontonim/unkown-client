@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { faqs } from "@/data/faqs";
-import { platformFeePercent } from "@/data/site";
+import { payoutFeePercent, withdrawalFeePercent } from "@/data/site";
 import { calculatePayout } from "@/lib/fees/payout";
 import { formatMoney } from "@/lib/utils/format";
 import { FaqAccordion } from "@/components/shared/FaqList";
@@ -12,17 +12,20 @@ import { cn } from "@/lib/utils/cn";
 
 export const metadata: Metadata = {
   title: "Fees",
-  description: `One fee: ${platformFeePercent}% of the profit you realise. Nothing to join, invest or withdraw, and nothing on a loss.`,
+  description: `Two fees, both only on profit: ${payoutFeePercent}% of the profit at payout and ${withdrawalFeePercent}% of the profit part when you withdraw. Nothing to join, deposit or invest, and nothing on a loss.`,
 };
 
 const schedule = [
   { item: "Opening an account and KYC", fee: "Free" },
   { item: "Browsing listings and data rooms", fee: "Free" },
+  { item: "Depositing USDT or USDC", fee: "Free" },
   { item: "Investing in a listing", fee: "No commission" },
   { item: "Holding an investment", fee: "No management fee" },
-  { item: "Withdrawing to your crypto wallet", fee: "Free" },
-  { item: "When you realise a profit", fee: `${platformFeePercent}% of the profit`, highlight: true },
+  { item: "When an investment pays out a profit", fee: `${payoutFeePercent}% of the profit`, highlight: true },
   { item: "When an investment makes a loss", fee: "Nothing" },
+  { item: "Withdrawing the money you put in", fee: "Free" },
+  { item: "Withdrawing profit", fee: `${withdrawalFeePercent}% of the profit part`, highlight: true },
+  { item: "Sending coins on the blockchain", fee: "Network fee, shown before you confirm" },
 ];
 
 const scenarios = [
@@ -32,11 +35,14 @@ const scenarios = [
 ];
 
 const steps = [
-  { title: "Company pays into escrow", body: "Returns and exit proceeds always arrive in the escrow account first." },
-  { title: "Profit is calculated", body: "Your payout minus the amount you originally invested. Losses carry forward." },
-  { title: "Fee deducted, rest paid", body: `Escrow keeps ${platformFeePercent}% of the profit and sends you everything else.` },
-  { title: "Statement issued", body: "A line-by-line payout statement lands in your dashboard and inbox." },
+  { title: "Profit is worked out", body: "When an investment ends, we work out what it made over the amount you put in." },
+  { title: "Transaction fee taken", body: `We keep ${payoutFeePercent}% of the profit. Everything else goes into your wallet. A loss pays no fee.` },
+  { title: "You withdraw", body: `Withdrawals take profit first. We keep ${withdrawalFeePercent}% of that profit part; the money you put in comes out free.` },
+  { title: "Network fee, then sent", body: "You pay the blockchain's fee to send the coins. The review shows every fee before you confirm." },
 ];
+
+/** $1,000 of profit on $1,000 invested (a 100% return over one year). */
+const heroExample = calculatePayout(1_000, 100, 1);
 
 export default function FeesPage() {
   return (
@@ -46,14 +52,18 @@ export default function FeesPage() {
         eyebrow="Fees"
         title="We earn when you earn."
         accent="Not before."
-        intro={`No sign-up fees, no commission on investing, no management charges. When an investment pays you a profit, we keep ${platformFeePercent}% of that profit. If it loses money, we earn nothing.`}
+        intro={`No sign-up fees, no commission on investing, no management charges. When an investment pays you a profit, we keep ${payoutFeePercent}% of that profit, and ${withdrawalFeePercent}% of the profit part when you withdraw it. If it loses money, we earn nothing.`}
         aside={
           <div className="rounded-3xl bg-lime-400 p-8 text-pine-950">
-            <p className="label-mono">Our only fee</p>
-            <p className="display mt-4 text-8xl tabular">{platformFeePercent}%</p>
-            <p className="mt-2 text-base font-medium">of realised profit</p>
+            <p className="label-mono">Our fees, only on profit</p>
+            <p className="display mt-4 text-8xl tabular">{payoutFeePercent}%</p>
+            <p className="mt-2 text-base font-medium">of the profit, at payout</p>
+            <p className="mt-4 text-base font-medium">
+              <span className="tabular">{withdrawalFeePercent}%</span> of the profit part, when you withdraw
+            </p>
             <p className="mt-6 border-t border-pine-950/15 pt-5 text-sm">
-              On {formatMoney(1_000)} of profit you keep {formatMoney(1_000 - platformFeePercent * 10)}.
+              On {formatMoney(1_000)} of profit, {formatMoney(heroExample.payout - 1_000)} reaches your wallet and{" "}
+              {formatMoney(heroExample.withdrawn - 1_000)} reaches you if you withdraw it all, before the network fee.
             </p>
           </div>
         }
@@ -119,14 +129,25 @@ export default function FeesPage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-ink-500">Our fee</dt>
+                        <dt className="text-xs text-ink-500">Fee at payout</dt>
                         <dd className="mt-0.5 font-semibold text-lime-700 tabular">{formatMoney(r.fee)}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-ink-500">You receive</dt>
+                        <dt className="text-xs text-ink-500">In your wallet</dt>
                         <dd className="mt-0.5 font-semibold text-ink-900 tabular">{formatMoney(r.payout)}</dd>
                       </div>
                     </dl>
+                    <p className="mt-3 border-t border-sand-200 pt-3 text-xs text-ink-500">
+                      {r.withdrawalFee > 0 ? (
+                        <>
+                          Withdraw it all: <span className="tabular">{formatMoney(r.withdrawalFee)}</span> fee on the profit
+                          part, so <span className="font-semibold text-ink-900 tabular">{formatMoney(r.withdrawn)}</span>{" "}
+                          reaches you before the network fee.
+                        </>
+                      ) : (
+                        <>Withdraw it all: no fee, because there is no profit. Only the network fee applies.</>
+                      )}
+                    </p>
                   </Card>
                 );
               })}
@@ -138,7 +159,7 @@ export default function FeesPage() {
 
       <Section aria-labelledby="how-fee-title">
         <Container>
-          <SectionHeading id="how-fee-title" eyebrow="At payout" title="How the fee" accent="is taken." align="center" />
+          <SectionHeading id="how-fee-title" eyebrow="Payout and withdrawal" title="How the fees" accent="are taken." align="center" />
           <ol className="mt-12 grid gap-4 md:grid-cols-4">
             {steps.map((s, i) => (
               <li key={s.title} className="reveal relative rounded-2xl border border-sand-200 bg-surface p-6 shadow-card">

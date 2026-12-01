@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { platformFeePercent } from "@/data/site";
+import { payoutFeePercent } from "@/data/site";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
@@ -41,7 +41,7 @@ export default function RegisterPage() {
             </div>
             <div>
               <dt className="label-mono text-pine-300">Fee on profit</dt>
-              <dd className="display mt-2 text-4xl text-lime-400">{platformFeePercent}%</dd>
+              <dd className="display mt-2 text-4xl text-lime-400">{payoutFeePercent}%</dd>
             </div>
           </dl>
         </div>

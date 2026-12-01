@@ -1,3 +1,4 @@
+import { withdrawalFeePercent } from "@/data/site";
 import { getWalletSummary } from "@/lib/api/investor-data";
 import { formatCents, formatShortDate } from "@/lib/utils/format";
 import { ButtonLink, ErrorState, Skeleton } from "@/components/ui";
@@ -20,7 +21,7 @@ export async function BalanceRows() {
       value: w.availableCents,
       note: "Ready to invest or withdraw",
       explain: `Money you can invest or withdraw now.${
-        w.unwithdrawnProfitCents > 0 ? ` ${money(w.unwithdrawnProfitCents)} of it is profit: withdrawing profit has a 2.5% fee on the profit part only.` : ""
+        w.unwithdrawnProfitCents > 0 ? ` ${money(w.unwithdrawnProfitCents)} of it is profit: withdrawing profit has a ${withdrawalFeePercent}% fee on the profit part only.` : ""
       }`,
     },
     {
