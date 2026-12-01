@@ -2,8 +2,8 @@
 
 import { useId } from "react";
 import { useFeeCalculator } from "@/hooks/fees/useFeeCalculator";
-import { platformFeePercent } from "@/data/site";
-import { formatMoney } from "@/lib/utils/format";
+import { currency, payoutFeePercent, withdrawalFeePercent } from "@/data/site";
+import { formatCents, formatMoney } from "@/lib/utils/format";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -12,6 +12,11 @@ const RETURN = { min: -20, max: 30, step: 1 };
 const YEARS = { min: 1, max: 7, step: 1 };
 
 const fill = (value: number, { min, max }: { min: number; max: number }) => `${((value - min) / (max - min)) * 100}%`;
+
+/** Of $100 of profit: what reaches the wallet, and what reaches the investor if they withdraw it. */
+const keptInWallet = 100 - payoutFeePercent;
+const keptWithdrawn = keptInWallet * (1 - withdrawalFeePercent / 100);
+const dollars = (value: number) => formatCents(Math.floor(value * 100), currency.code);
 
 /**
  * Illustrative only: compounds a hypothetical annual return and shows what the
@@ -69,7 +74,7 @@ export function FeeCalculator() {
         aria-live="polite"
       >
         <div>
-          <p className="text-sm font-medium text-ink-500">You would receive</p>
+          <p className="text-sm font-medium text-ink-500">In your wallet after payout</p>
           <p className="mt-2 display text-5xl text-pine-900 tabular sm:text-5xl">
             {formatMoney(result.payout)}
           </p>
@@ -90,10 +95,18 @@ export function FeeCalculator() {
           />
           <Line
             swatch="bg-lime-500"
-            label={`Platform fee (${platformFeePercent}% of profit)`}
+            label={`Fee at payout (${payoutFeePercent}% of profit)`}
             value={result.fee > 0 ? `−${formatMoney(result.fee)}` : formatMoney(0)}
             valueClass="text-lime-700"
           />
+          <Line
+            className="border-t border-sand-200 pt-4"
+            swatch="bg-lime-300"
+            label={`Fee if you withdraw it all (${withdrawalFeePercent}% of profit)`}
+            value={result.withdrawalFee > 0 ? `−${formatMoney(result.withdrawalFee)}` : formatMoney(0)}
+            valueClass="text-lime-700"
+          />
+          <Line swatch="bg-pine-900" label="Reaches you, before the network fee" value={formatMoney(result.withdrawn)} />
         </dl>
 
         <p
@@ -104,8 +117,8 @@ export function FeeCalculator() {
         >
           <Icon name={isLoss ? "shield" : "coins"} className="mt-0.5 size-4 shrink-0" />
           {isLoss
-            ? "This investment lost money, so our fee is zero. We only earn when you do."
-            : `Of every ${formatMoney(100)} of profit, ${formatMoney(100 - platformFeePercent)} stays with you.`}
+            ? "This investment lost money, so both our fees are zero. We only earn when you do."
+            : `Of every ${formatMoney(100)} of profit, ${dollars(keptInWallet)} reaches your wallet, and ${dollars(keptWithdrawn)} reaches you if you withdraw it.`}
         </p>
       </div>
     </div>
@@ -172,19 +185,21 @@ function Line({
   label,
   value,
   valueClass = "text-ink-900",
+  className,
 }: {
   swatch: string;
   label: string;
   value: string;
   valueClass?: string;
+  className?: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className={cn("flex items-center justify-between gap-4", className)}>
       <dt className="flex items-center gap-2.5 text-ink-700">
         <span className={cn("size-2.5 shrink-0 rounded-sm", swatch)} aria-hidden="true" />
         {label}
       </dt>
-      <dd className={cn("font-semibold tabular", valueClass)}>{value}</dd>
+      <dd className={cn("font-semibold whitespace-nowrap tabular", valueClass)}>{value}</dd>
     </div>
   );
 }

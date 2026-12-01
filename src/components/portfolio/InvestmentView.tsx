@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { payoutFeePercent } from "@/data/site";
 import { useInvestmentPage } from "@/hooks/portfolio/usePortfolioScreens";
 import { changeText, investPath } from "@/lib/invest/invest";
 import {
@@ -189,7 +190,7 @@ export function InvestmentView({ initial, events }: { initial: Investment; event
                 : "None"
               : phase === "cancelled"
                 ? "None"
-                : "On profit only, at payout"}
+                : `${payoutFeePercent}% of any profit, at payout`}
           </Row>
           {inv.renewedFromId && (
             <Row label="Renewed from">

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { platformFeePercent } from "@/data/site";
+import { payoutFeePercent } from "@/data/site";
 import { formatMoney } from "@/lib/utils/format";
 import { Icon, Container, Index, Section, SectionHeading } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
@@ -8,7 +8,7 @@ export type FlowStep = { title: string; body: string };
 
 /** Worked example of the fee: the platform keeps a share of the profit, never of the money invested. */
 export function feeExample(invested = 1_000, profit = 200) {
-  const fee = (profit * platformFeePercent) / 100;
+  const fee = (profit * payoutFeePercent) / 100;
   return { invested, profit, fee, payout: invested + profit - fee };
 }
 
@@ -86,7 +86,7 @@ export function MoneyFlow({
             {[
               ["You invest", formatMoney(ex.invested), "text-ink-900"],
               ["The business pays profit", `+${formatMoney(ex.profit)}`, "text-ink-900"],
-              [`Our fee: ${platformFeePercent}% of the profit`, `−${formatMoney(ex.fee)}`, "text-ink-900"],
+              [`Our fee: ${payoutFeePercent}% of the profit`, `−${formatMoney(ex.fee)}`, "text-ink-900"],
               ["You receive", formatMoney(ex.payout), "text-pine-700"],
             ].map(([label, value, tone], i) => (
               <div key={label} className={cn("bg-white px-5 py-5", i === 3 && "bg-sand-50")}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { payoutFeePercent } from "@/data/site";
 import { RISK_BOX_ID, UNSURE_MESSAGE, useInvestFlow } from "@/hooks/invest/useInvestScreens";
 import { maxInvestCents } from "@/lib/invest/invest";
 import { formatCents } from "@/lib/utils/format";
@@ -78,7 +79,7 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
           {line("Amount", money(estimate.amountCents))}
           {line(low ? "Unlocks" : "Comes back", formatWhen(estimate.returnsAt))}
           {line("Fee to invest", `${money(0)}`)}
-          {line("Transaction fee", "On profit only, at payout")}
+          {line("Transaction fee", `${payoutFeePercent}% of any profit, at payout`)}
         </dl>
 
         <section aria-label="Estimate" className="rounded-2xl border border-sand-200 p-4">

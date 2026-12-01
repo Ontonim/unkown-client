@@ -1,4 +1,4 @@
-import { brand, platformFeePercent } from "@/data/site";
+import { brand, payoutFeePercent, withdrawalFeePercent } from "@/data/site";
 
 export type FaqCategory = "Investing" | "Fees" | "Safety" | "Companies" | "Account";
 
@@ -10,7 +10,7 @@ export const faqs: Faq[] = [
   {
     category: "Investing",
     q: "What exactly does Vestora do with my money?",
-    a: `We act as your broker. You choose a business; we invest your money in it, together with other investors' money, under one agreement. When the business pays profit, we keep ${platformFeePercent}% of that profit and pay the rest to you.`,
+    a: `We act as your broker. You choose a business; we invest your money in it, together with other investors' money, under one agreement. When the business pays profit, we keep ${payoutFeePercent}% of that profit and pay the rest to you.`,
   },
   {
     category: "Investing",
@@ -25,17 +25,17 @@ export const faqs: Faq[] = [
   {
     category: "Fees",
     q: "How exactly does the platform make money?",
-    a: `We keep ${platformFeePercent}% of the profit you realise on an investment, deducted when the money is paid out to you. There is no fee to sign up, browse or invest, and if an investment makes a loss you pay us nothing.`,
+    a: `Two fees, both only on profit. We keep ${payoutFeePercent}% of the profit when an investment pays out, and ${withdrawalFeePercent}% of the profit part when you withdraw it. There is no fee to sign up, browse, deposit or invest, withdrawing the money you put in is free, and if an investment makes a loss you pay us nothing.`,
   },
   {
     category: "Fees",
     q: "Are there any hidden charges?",
-    a: "No. There are no account, deposit, management or withdrawal fees for investors. Your crypto wallet or exchange may charge a network fee to send coins to us; we do not.",
+    a: "No. There are no account, deposit or management fees. When you withdraw, you pay the blockchain's network fee to send the coins; we show it, with every other fee, before you confirm. Your own wallet or exchange may also charge a network fee to send coins to us.",
   },
   {
     category: "Fees",
-    q: "When is the fee deducted?",
-    a: "Only at payout. When a company pays a return or an exit completes, we calculate your profit over what you invested, deduct our share of that profit and send you the rest.",
+    q: "When are the fees taken?",
+    a: `The transaction fee is taken at payout: we work out your profit over what you invested, keep ${payoutFeePercent}% of it and put the rest in your wallet. The withdrawal fee is taken when you withdraw. Withdrawals take profit first, and the fee is ${withdrawalFeePercent}% of that profit part only.`,
   },
   {
     category: "Investing",

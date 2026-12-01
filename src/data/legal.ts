@@ -1,4 +1,4 @@
-import { brand, platformFeePercent } from "@/data/site";
+import { brand, payoutFeePercent, withdrawalFeePercent } from "@/data/site";
 
 /**
  * DRAFT legal copy — structure only. Have qualified counsel write the final
@@ -68,7 +68,9 @@ export const legalDocs: LegalDoc[] = [
       { heading: "Your account", body: ["Keeping your account secure, and what happens if it is misused."] },
       {
         heading: "Fees",
-        body: [`Investors pay ${platformFeePercent}% of realised profit, deducted at payout. No other investor fees apply.`],
+        body: [
+          `Investors pay ${payoutFeePercent}% of realised profit, deducted at payout, and ${withdrawalFeePercent}% of the profit part of each withdrawal. Withdrawals take profit first. The blockchain network fee on a withdrawal is paid by the investor. No other investor fees apply.`,
+        ],
       },
       { heading: "Investments", body: ["How commitments, escrow, round closing and refunds work."] },
       { heading: "Liability", body: ["The limits of our responsibility."] },

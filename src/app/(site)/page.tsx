@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { getOpportunities } from "@/actions/public/opportunities";
 import { getStats } from "@/actions/public/stats";
 import { faqs } from "@/data/faqs";
-import { brand, platformFeePercent, siteUrl, trustFacts } from "@/data/site";
+import { brand, payoutFeePercent, siteUrl, trustFacts } from "@/data/site";
 import { formatNumber } from "@/lib/utils/format";
 import { FaqAccordion } from "@/components/shared/FaqList";
 import { FeaturedDeals } from "@/components/landing/FeaturedDeals";
@@ -20,7 +20,7 @@ const moneySteps = [
   { title: "You add money", body: "In USDT or USDC, into segregated escrow in your name, never into our own accounts." },
   { title: "We invest it abroad", body: "In a vetted business you choose, together with other investors, under one agreement." },
   { title: "The business pays profit", body: "As agreed up front: a share of profit or revenue, note repayments or dividends." },
-  { title: `We keep ${platformFeePercent}% of the profit`, body: "Only of the profit, never of your money. No profit means no fee." },
+  { title: `We keep ${payoutFeePercent}% of the profit`, body: "Only of the profit, never of your money. No profit means no fee." },
   { title: "You get the rest", body: "Paid to your crypto wallet in USDT or USDC, with a statement for every payout." },
 ];
 
@@ -29,7 +29,7 @@ const feeLines = [
   ["Monthly or custody fee", "None"],
   ["Commission when you invest", "None"],
   ["Fee if you make a loss", "None"],
-  ["Fee on realised profit", `${platformFeePercent}%`],
+  ["Fee on realised profit", `${payoutFeePercent}%`],
 ];
 
 const safeguards: { icon: IconName; title: string; body: string }[] = [
@@ -171,7 +171,7 @@ export default async function Home() {
               Fees
             </p>
             <p className="display mt-8 -mb-[0.1em] text-[7rem] sm:text-[10rem] lg:text-[14rem]">
-              {platformFeePercent}%
+              {payoutFeePercent}%
             </p>
           </div>
           <div className="reveal self-end lg:col-span-6">

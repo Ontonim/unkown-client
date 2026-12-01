@@ -57,7 +57,7 @@
 | Caution / risk | `#f8ecd6` | — | `#8c5200` |
 | Danger / loss | `#f8e5e1` | — | `#a52a1c` |
 
-Caution and danger appear only in risk badges and closing-soon notes.
+Caution and danger appear only in risk badges and closing-soon notes. The one other use is money in the signed-in app: a loss is `danger-700` with a minus sign and the word "loss", a gain is `success-700` with a plus sign. Colour is never the only signal.
 
 ---
 
@@ -103,6 +103,15 @@ Caution and danger appear only in risk badges and closing-soon notes.
 - **FAQ**: hairline accordion rows with a bordered `+` that rotates to `×`.
 - **Company mark**: `pine-900` square, mono initials in white.
 
+### The signed-in app (`/app`)
+
+The app uses the same tokens with a quieter layout:
+
+- **Headings**: page title `text-2xl`, section title `text-lg`. No `.display` sizes and no lime bands.
+- **Unit value chart** (`UnitValueChart`): the one candlestick allowed. It plots a product's **unit value**, worked out from real sales data, and is always labelled "Unit value", never "price". It loads only on the product page, with a text summary and a table for screen readers. Still no tickers.
+- **Gains and losses**: as in Semantic colours above.
+- **Fees**: two, both only on profit: the transaction fee at payout (`payoutFeePercent`) and the fee on the profit part of a withdrawal (`withdrawalFeePercent`), both in `data/site.ts`. The investor also pays the blockchain's network fee. Never write "one fee" or "our only fee", and show every fee before the investor confirms.
+
 ---
 
 ## 5. Layout Principles
@@ -110,7 +119,7 @@ Caution and danger appear only in risk badges and closing-soon notes.
 - **Container**: `max-w-[84rem] px-4 sm:px-6 lg:px-10`.
 - **Grid**: 12 columns on desktop. Home hero splits 6 / 6: headline and CTAs left, live panel right; the deal room preview sits full width below.
 - **Section rhythm**: `py-20 sm:py-28 lg:py-32`.
-- **Bands**: `canvas` (white) → `sand-50` → `pine-900/950`, separated by hairline borders. At most one lime band per page.
+- **Bands**: `canvas` (white) → `sand-50` → `pine-900/950`, separated by hairline borders. At most one lime band per public page; none in the app.
 - **Home order**: hero (live panel + deal room) → trust facts and stats → how it works → open rounds → after you invest → diligence (dark) → fees (lime) → before you invest (key risks) → protections → testimonials → FAQ → CTA (dark).
 - **Stats**: numbers sit directly on the canvas between hairlines, never in a card.
 
@@ -140,7 +149,7 @@ Caution and danger appear only in risk badges and closing-soon notes.
 ### DON'T
 - ❌ A third brand colour, cream or beige backgrounds, or tinted greys that read as colour.
 - ❌ Text below 4.5:1 contrast, or text faded below `/70`.
-- ❌ Price tickers, candlesticks or up/down arrows for private companies.
+- ❌ Price tickers or up/down arrows for private companies, or any candlestick other than the app's "Unit value" chart.
 - ❌ Counters that rise on their own without data behind them.
 - ❌ Pure black, gradients, radial glows or grid textures.
 - ❌ More than one lime band per page, or lime text on white (use `lime-700`).
@@ -163,4 +172,4 @@ Caution and danger appear only in risk badges and closing-soon notes.
 
 ## 9. Agent Prompt Guide
 
-> "Build this using the Vestora design system in `DESIGN.md`. White canvas, two colours only: pine (`pine-900` buttons and lines, `pine-500` accent word) and lime (live and current states, CTAs on dark). Text in `ink-900 / 700 / 500 / 400`, all at least 4.5:1. Headlines are `.display` in `ink-900`; metadata uses `.label-mono`; numbers use `.tabular`. Put 'Capital at risk' beside the main CTA. Live figures come from `useLiveFeed`, labelled 'Sample data' when simulated; charts plot money committed, never a price. One lime band per page at most. No black, no gradients, no glows, no numbered circles."
+> "Build this using the Vestora design system in `DESIGN.md`. White canvas, two colours only: pine (`pine-900` buttons and lines, `pine-500` accent word) and lime (live and current states, CTAs on dark). Text in `ink-900 / 700 / 500 / 400`, all at least 4.5:1. Headlines are `.display` in `ink-900`; metadata uses `.label-mono`; numbers use `.tabular`. Put 'Capital at risk' beside the main CTA. Live figures come from `useLiveFeed`, labelled 'Sample data' when simulated; charts plot money committed, never a price (the app's 'Unit value' candlestick is the one exception). One lime band per public page at most, none in the app. Two fees, both only on profit. No black, no gradients, no glows, no numbered circles."

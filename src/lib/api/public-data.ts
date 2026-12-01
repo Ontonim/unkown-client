@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { deals as sampleDeals, getDeal as getSampleDeal } from "@/data/deals";
 import type { Deal } from "@/types/opportunity";
-import { brand, companyStats as sampleCompanyStats, currency, declineReasons as sampleDeclineReasons, diligenceStages as sampleStages, platformFeePercent, stats as sampleStats, trustFacts } from "@/data/site";
+import { brand, companyStats as sampleCompanyStats, currency, declineReasons as sampleDeclineReasons, diligenceStages as sampleStages, payoutFeePercent, stats as sampleStats, trustFacts } from "@/data/site";
 import type { LiveSnapshot, LiveResponse } from "@/types/live";
 import { universalApi, type ApiResult } from "@/actions/universal-api";
 import { isApiConfigured } from "@/lib/api/config";
@@ -192,7 +192,7 @@ export async function fetchPlatform(): Promise<PlatformResponse & { sample: bool
   if (!isApiConfigured()) {
     return {
       sample: true,
-      feePercentOfProfit: platformFeePercent,
+      feePercentOfProfit: payoutFeePercent,
       currency: currency.code,
       legalName: brand.legalName,
       regulator: brand.regulator,

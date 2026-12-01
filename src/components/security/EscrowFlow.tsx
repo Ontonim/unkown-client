@@ -1,4 +1,4 @@
-import { platformFeePercent } from "@/data/site";
+import { payoutFeePercent } from "@/data/site";
 import { Icon, type IconName } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -33,7 +33,7 @@ export function EscrowFlow() {
         <ol className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
           {[
             ["1", "Company pays the return into escrow"],
-            ["2", `Escrow deducts ${platformFeePercent}% of your profit only`],
+            ["2", `Escrow deducts ${payoutFeePercent}% of your profit only`],
             ["3", "The rest lands in your account"],
           ].map(([n, t]) => (
             <li key={n} className="flex items-start gap-3">

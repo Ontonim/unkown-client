@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { platformFeePercent } from "@/data/site";
+import { payoutFeePercent } from "@/data/site";
 import { JourneyTabs, type Journey } from "@/components/how-it-works/JourneyTabs";
 import { CtaBand } from "@/components/shared/CtaBand";
 import { PageHero } from "@/components/shared/PageHero";
@@ -39,7 +39,7 @@ const journeys: Journey[] = [
       {
         title: "Track and get paid",
         time: "Term length",
-        body: `We collect what the business pays and follow its reports. From any profit we keep ${platformFeePercent}% and pay you the rest.`,
+        body: `We collect what the business pays and follow its reports. From any profit we keep ${payoutFeePercent}% and pay you the rest.`,
         detail: ["Quarterly company reports", "Payout statement for every return", "Tax summary each year"],
       },
     ],
@@ -60,7 +60,7 @@ const lifecycle = [
   { label: "Funds in escrow", body: "Commitments held in segregated custody by [Custodian]." },
   { label: "Round closes", body: "Target met; we invest the total in the business." },
   { label: "Holding period", body: "The business reports and pays us as agreed." },
-  { label: "Payout", body: `We pay you, minus ${platformFeePercent}% of the profit.` },
+  { label: "Payout", body: `We pay you, minus ${payoutFeePercent}% of the profit.` },
 ];
 
 export default function HowItWorksPage() {
