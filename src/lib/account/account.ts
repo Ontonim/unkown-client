@@ -53,3 +53,41 @@ export function forgetKycProduct() {
     // Nothing to forget.
   }
 }
+
+/**
+ * "Chrome on Windows", "Safari on iPhone" from a browser's user agent, for the
+ * current device when the API couldn't name it. Null when it can't tell.
+ */
+export function describeUserAgent(ua: string): string | null {
+  const browser = /Edg\//.test(ua)
+    ? "Edge"
+    : /OPR\/|Opera/.test(ua)
+      ? "Opera"
+      : /Firefox\//.test(ua)
+        ? "Firefox"
+        : /Chrome\/|CriOS\//.test(ua)
+          ? "Chrome"
+          : /Safari\//.test(ua)
+            ? "Safari"
+            : null;
+  const os = /iPhone/.test(ua)
+    ? "iPhone"
+    : /iPad/.test(ua)
+      ? "iPad"
+      : /Android/.test(ua)
+        ? "Android"
+        : /Windows/.test(ua)
+          ? "Windows"
+          : /Mac OS X|Macintosh/.test(ua)
+            ? "Mac"
+            : /Linux/.test(ua)
+              ? "Linux"
+              : null;
+  if (!browser && !os) return null;
+  if (!browser) return os;
+  if (!os) return browser;
+  return `${browser} on ${os}`;
+}
+
+/** Whether the API gave a device no real name. */
+export const isUnnamedDevice = (name: string) => /^unknown( device)?$/i.test(name.trim());

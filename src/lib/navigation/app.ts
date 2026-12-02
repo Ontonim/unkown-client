@@ -1,26 +1,32 @@
 import type { IconName } from "@/components/ui/Icon";
 
 /**
- * Navigation for the signed-in investor app (/app). The same five items are
- * the bottom tab bar on phones and the side nav on desktop.
+ * Navigation for the signed-in investor app (/app). Phones get these five as
+ * bottom tabs; desktop gets links in the top bar (no side nav: this is an
+ * investor's app, not a back-office dashboard).
  */
 
 export type AppNavItem = { label: string; href: string; icon: IconName };
 
 export const APP_HOME = "/app";
+export const APP_ACCOUNT = "/app/account";
 
 export const appNav: AppNavItem[] = [
   { label: "Home", href: APP_HOME, icon: "home" },
   { label: "Explore", href: "/app/explore", icon: "compass" },
   { label: "Portfolio", href: "/app/portfolio", icon: "chart" },
   { label: "Wallet", href: "/app/wallet", icon: "wallet" },
-  { label: "Account", href: "/app/account", icon: "user" },
+  { label: "Account", href: APP_ACCOUNT, icon: "user" },
 ];
 
-/** Extra items shown only in the desktop side nav. */
-export const appSecondaryNav: AppNavItem[] = [
+/**
+ * Desktop (lg and up): the links in the top bar. Account moves to the avatar
+ * button on the right and Notifications to the bell, so they are not here;
+ * Watchlist, which has no tab on phones, is.
+ */
+export const appTopNav: AppNavItem[] = [
+  ...appNav.filter((item) => item.href !== APP_ACCOUNT),
   { label: "Watchlist", href: "/app/watchlist", icon: "bookmark" },
-  { label: "Notifications", href: "/app/notifications", icon: "bell" },
 ];
 
 /** Home is current only on /app itself; every other item also covers its sub-pages. */
@@ -38,14 +44,15 @@ const titles: Array<[prefix: string, title: string]> = [
   ["/app/wallet/deposit", "Deposit"],
   ["/app/wallet/withdraw", "Withdraw"],
   ["/app/wallet/history", "History"],
-  ["/app/wallet/addresses", "Withdrawal addresses"],
+  // Short: the phone top bar has room for about 14 characters beside the bell and balance.
+  ["/app/wallet/addresses", "Addresses"],
   ["/app/wallet", "Wallet"],
   ["/app/watchlist", "Watchlist"],
   ["/app/notifications", "Notifications"],
-  ["/app/account/identity", "Identity check"],
+  ["/app/account/identity", "Identity"],
   ["/app/account/security", "Security"],
   ["/app/account/statements", "Statements"],
-  ["/app/account/notifications", "Email notifications"],
+  ["/app/account/notifications", "Emails"],
   ["/app/account", "Account"],
 ];
 

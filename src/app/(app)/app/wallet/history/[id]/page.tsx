@@ -2,13 +2,20 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTransaction } from "@/lib/api/wallet-data";
+import { transactionLabel } from "@/lib/wallet/format";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { ErrorState, Skeleton } from "@/components/ui";
 import { TransactionDetail } from "@/components/wallet/TransactionDetail";
 
-export const metadata: Metadata = { title: "Transaction · Wallet" };
+/** "Withdrawal · Wallet", "Payout · Wallet": the kind of movement, not a generic "Transaction". */
+export async function generateMetadata({ params }: PageProps<"/app/wallet/history/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  if (!ID.test(id)) return { title: "Transaction · Wallet" };
+  const res = await getTransaction(id);
+  return { title: res.ok ? `${transactionLabel(res.data.type)} · Wallet` : "Transaction · Wallet" };
+}
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 

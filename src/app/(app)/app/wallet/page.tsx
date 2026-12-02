@@ -21,10 +21,10 @@ export default function WalletPage() {
             </Suspense>
             <Link
               href="/app/wallet/addresses"
-              className="flex min-h-14 items-center justify-between gap-4 rounded-2xl border border-sand-200 px-5 text-sm font-medium text-ink-900 hover:bg-sand-50/60"
+              className="flex min-h-14 items-center justify-between gap-4 rounded-2xl border border-sand-200 px-5 text-sm font-medium text-ink-900 transition-colors hover:border-pine-300 hover:bg-pine-50/60"
             >
               Withdrawal addresses
-              <Icon name="arrowRight" className="size-4 text-ink-400" />
+              <Icon name="arrowRight" className="size-4 text-pine-500" />
             </Link>
           </div>
           <Suspense fallback={<RecentActivitySkeleton />}>

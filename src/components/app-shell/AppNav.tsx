@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { brand } from "@/data/site";
-import { appNav, appSecondaryNav, appTitleFor, isAppNavActive, showsKycBanner, showsTabBar, APP_HOME, type AppNavItem } from "@/lib/navigation/app";
-import { Icon, Monogram } from "@/components/ui";
+import { appNav, appTopNav, appTitleFor, isAppNavActive, showsKycBanner, showsTabBar, APP_ACCOUNT, type AppNavItem } from "@/lib/navigation/app";
+import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 /*
@@ -39,11 +38,19 @@ function TabLink({ item, active }: { item: AppNavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
-        active ? "text-pine-900" : "text-ink-400 hover:text-ink-900",
+        "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] transition-colors",
+        active ? "font-semibold text-pine-900" : "font-medium text-ink-400 hover:text-ink-900",
       )}
     >
-      <Icon name={item.icon} className="size-6" strokeWidth={active ? 2 : 1.6} />
+      {/* The current tab sits in a lime pill: the app's one bright "you are here". */}
+      <span
+        className={cn(
+          "flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-300 ease-luxe",
+          active ? "bg-lime-400 text-pine-950" : "bg-transparent",
+        )}
+      >
+        <Icon name={item.icon} className="size-[22px]" strokeWidth={active ? 2 : 1.6} />
+      </span>
       {item.label}
     </Link>
   );
@@ -53,49 +60,56 @@ export function BottomTabBarWithPath() {
   return <BottomTabBar pathname={usePathname()} />;
 }
 
-/** Desktop: the same five items plus Watchlist and Notifications, in a column on the left. */
-export function SideNav({ pathname }: { pathname: string | null }) {
+/**
+ * Desktop: the app's links in the top bar, like any consumer site. The
+ * current one is a pine pill; the rest are plain text.
+ */
+export function TopNav({ pathname }: { pathname: string | null }) {
   return (
-    <div className="sticky top-0 flex h-dvh flex-col border-r border-sand-200 bg-white px-4 py-6">
-      <Link href={APP_HOME} className="flex min-h-11 items-center gap-2.5 px-3 text-lg font-semibold tracking-[-0.02em] text-ink-900">
-        <Monogram className="size-7" />
-        {brand.name}
-      </Link>
-      <nav aria-label="Main" className="mt-8 flex flex-1 flex-col gap-6">
-        <SideNavList items={appNav} pathname={pathname} />
-        <SideNavList items={appSecondaryNav} pathname={pathname} />
-      </nav>
-    </div>
+    <nav aria-label="Main" className="hidden lg:block">
+      <ul className="flex items-center gap-1">
+        {appTopNav.map((item) => {
+          const active = isAppNavActive(pathname, item.href);
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors",
+                  active ? "bg-pine-900 text-white" : "text-ink-500 hover:bg-pine-50 hover:text-pine-900",
+                )}
+              >
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
-function SideNavList({ items, pathname }: { items: AppNavItem[]; pathname: string | null }) {
-  return (
-    <ul className="flex flex-col gap-1">
-      {items.map((item) => {
-        const active = isAppNavActive(pathname, item.href);
-        return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-                active ? "bg-pine-50 text-pine-900" : "text-ink-500 hover:bg-sand-50 hover:text-ink-900",
-              )}
-            >
-              <Icon name={item.icon} className="size-5" strokeWidth={active ? 2 : 1.6} />
-              {item.label}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
+export function TopNavWithPath() {
+  return <TopNav pathname={usePathname()} />;
 }
 
-export function SideNavWithPath() {
-  return <SideNav pathname={usePathname()} />;
+/** Desktop: the avatar's place-holder while the account menu loads (a plain link to Account). */
+export function AccountButton({ pathname }: { pathname: string | null }) {
+  const active = isAppNavActive(pathname, APP_ACCOUNT);
+  return (
+    <Link
+      href={APP_ACCOUNT}
+      aria-label="Account"
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "hidden size-11 items-center justify-center rounded-full bg-lime-400 text-pine-950 transition-shadow hover:ring-4 hover:ring-lime-400/30 lg:flex",
+        active && "ring-2 ring-pine-900 ring-offset-2",
+      )}
+    >
+      <Icon name="user" className="size-5" strokeWidth={1.8} />
+    </Link>
+  );
 }
 
 /** The page title in the top bar, on phones and tablets. From lg the page's own h1 shows instead. */

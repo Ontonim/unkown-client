@@ -1,76 +1,97 @@
-import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 import { getHome } from "@/lib/api/browse-data";
 import { getWalletSummary } from "@/lib/api/investor-data";
-import { IDENTITY_PATH } from "@/lib/kyc/steps";
+import { getInvestments, getPortfolioSummary } from "@/lib/api/portfolio-data";
 import type { User } from "@/types/auth";
-import { ProductGrid } from "@/components/products/ProductCard";
-import { ButtonLink, ErrorState, Icon } from "@/components/ui";
+import { BrandPanel } from "@/components/app-shell/BrandPanel";
 import { AccountSummary } from "./AccountSummary";
+import { CategoryChips } from "./CategoryChips";
+import { HomeSection } from "./HomeSection";
+import { LearnSection } from "./LearnSection";
+import { LiveStrip } from "./LiveStrip";
+import { ProductRail, ProductRailSkeleton, ProductRow } from "./ProductRail";
+import { QuickActions } from "./QuickActions";
 import { ReturningSoon } from "./ReturningSoon";
+import { StartChecklist } from "./StartChecklist";
 
-function NextStep({ icon, title, children, href, action }: { icon: "fingerprint" | "wallet" | "coins"; title: string; children: string; href: string; action: string }) {
+/** Home's top panel: the greeting, then either the get-started steps or the balance. */
+function HomePanel({ username, children }: { username: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-sand-200 p-5">
-      <span className="flex size-10 items-center justify-center rounded-xl bg-pine-50 text-pine-900">
-        <Icon name={icon} className="size-5" />
-      </span>
-      <h2 className="mt-3 text-lg font-semibold text-ink-900">{title}</h2>
-      <p className="mt-1 text-sm text-ink-500">{children}</p>
-      <ButtonLink href={href} className="mt-4 w-full sm:w-auto">
-        {action}
-      </ButtonLink>
-    </section>
+    <BrandPanel className="rounded-3xl">
+      <section className="p-6 sm:p-8">
+        <h1 className="text-xl font-semibold text-white sm:text-2xl">Hello, {username}</h1>
+        <div className="mt-6">{children}</div>
+      </section>
+    </BrandPanel>
   );
 }
 
 /**
- * Home changes with where the investor is (docs/investor-app-plan.md, Home):
- * identity check first, then money in, then their investments. Products to
- * explore are always below.
+ * Home is the investor's hub (docs/investor-app-plan.md, Home):
+ * 1. the panel: the three get-started steps until the first investment, then the balance;
+ * 2. four quick money actions;
+ * 3. what is happening on Vestora today and what is paying out soon;
+ * 4. many ways in to products, in mixed layouts: card rows, category chips, ranked lists;
+ * 5. a short reading list and how to reach support.
+ * Each data section has its own Suspense boundary and hides itself if its read fails.
  */
 export async function HomeView({ user }: { user: User }) {
-  const [wallet, home] = await Promise.all([getWalletSummary(), getHome()]);
-  const verified = user.kycStatus === "approved";
+  const [wallet, home, summary, completed] = await Promise.all([
+    getWalletSummary(),
+    getHome(),
+    getPortfolioSummary(),
+    getInvestments("completed"),
+  ]);
   const hasMoney = wallet.ok && wallet.data.totalCents > 0;
+  const hasInvested = (summary.ok && summary.data.investedNowCents > 0) || (completed.ok && completed.data.data.length > 0);
+  const started = user.kycStatus === "approved" && hasInvested;
   const returning = home.ok ? home.data.returningSoon : [];
+  const suggested = home.ok ? home.data.suggested : [];
 
   return (
-    <div className="space-y-8">
-      <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-900">Hello, {user.username}</h1>
+    <div className="space-y-10">
+      <div className="space-y-6">
+        <HomePanel username={user.username}>
+          {started ? <AccountSummary /> : <StartChecklist kycStatus={user.kycStatus} hasMoney={hasMoney} hasInvested={hasInvested} />}
+        </HomePanel>
+        <QuickActions />
+      </div>
 
-      {!verified ? (
-        <NextStep icon="fingerprint" title="Verify your identity to start" href={IDENTITY_PATH} action={user.kycStatus === "not_started" ? "Start identity check" : "See your identity check"}>
-          {user.kycStatus === "pending"
-            ? "We're checking your details. You can look around while you wait."
-            : "It takes about 3 minutes. Then you can add money and invest."}
-        </NextStep>
-      ) : wallet.ok && !hasMoney ? (
-        <NextStep icon="wallet" title="Add money to start" href="/app/wallet" action="Open wallet">
-          Add money to your wallet, then pick a product to invest in.
-        </NextStep>
-      ) : (
-        <AccountSummary />
-      )}
+      <Suspense fallback={null}>
+        <LiveStrip />
+      </Suspense>
 
       {returning.length > 0 && <ReturningSoon investments={returning} />}
 
-      <section aria-labelledby="suggested-title" className="space-y-3">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id="suggested-title" className="text-lg font-semibold text-ink-900">
-            Open for investment
-          </h2>
-          <Link href="/app/explore" className="inline-flex h-11 items-center text-sm font-semibold text-pine-700 underline-offset-4 hover:underline">
-            See all
-          </Link>
-        </div>
-        {!home.ok ? (
-          <ErrorState title="Products didn't load" message={home.error.message} className="rounded-2xl border border-sand-200" />
-        ) : home.data.suggested.length === 0 ? (
-          <p className="rounded-xl bg-sand-50 px-4 py-3 text-sm text-ink-700">Nothing is open right now. New products are added every week.</p>
-        ) : (
-          <ProductGrid products={home.data.suggested} />
-        )}
-      </section>
+      {suggested.length > 0 && (
+        <HomeSection id="suggested-title" title="Picked for you" href="/app/explore">
+          <ProductRow products={suggested} />
+        </HomeSection>
+      )}
+
+      <Suspense fallback={null}>
+        <CategoryChips />
+      </Suspense>
+
+      <Suspense fallback={<ProductRailSkeleton />}>
+        <ProductRail id="closing-title" title="Closing soon" sort="ending_soon" />
+      </Suspense>
+
+      {/* Two short ranked lists side by side on desktop: a change of pace from the card rows. */}
+      <div className="grid gap-10 lg:grid-cols-2">
+        <Suspense fallback={null}>
+          <ProductRail id="funded-title" title="Most popular" subtitle="by money raised" sort="most_funded" as="rows" />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ProductRail id="estimate-title" title="Highest estimates" subtitle="not guaranteed" sort="highest_estimate" as="rows" />
+        </Suspense>
+      </div>
+
+      <Suspense fallback={<ProductRailSkeleton />}>
+        <ProductRail id="newest-title" title="Just added" sort="newest" />
+      </Suspense>
+
+      <LearnSection />
     </div>
   );
 }

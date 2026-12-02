@@ -30,11 +30,12 @@ const audiences = {
 } satisfies Record<string, { home: string; items: NavItem[]; cta: { label: string; href: string } }>;
 
 /** Reads the current path; rendered inside a Suspense boundary in the root layout. */
-export function SiteHeaderWithPath() {
-  return <SiteHeader pathname={usePathname()} />;
+export function SiteHeaderWithPath({ signedIn }: { signedIn: boolean }) {
+  return <SiteHeader pathname={usePathname()} signedIn={signedIn} />;
 }
 
-export function SiteHeader({ pathname }: { pathname: string | null }) {
+/** Signed in, the header offers the app instead of "Sign in" and "Open an account". */
+export function SiteHeader({ pathname, signedIn }: { pathname: string | null; signedIn: boolean }) {
   const { open, scrolled, menuButton, closeButton, openMenu, closeMenu } = useSiteHeader(pathname);
 
   const audience = audienceOf(pathname);
@@ -83,12 +84,27 @@ export function SiteHeader({ pathname }: { pathname: string | null }) {
           </nav>
 
           <div className="hidden shrink-0 items-center gap-1 xl:flex">
-            <Link href="/login" className="inline-flex h-9 items-center px-3 text-[13.5px] text-ink-700 hover:text-ink-900">
-              Sign in
-            </Link>
-            <ButtonLink href={cta.href} size="sm">
-              {cta.label}
-            </ButtonLink>
+            {signedIn ? (
+              <>
+                {audience === "companies" && (
+                  <Link href={cta.href} className="inline-flex h-9 items-center px-3 text-[13.5px] text-ink-700 hover:text-ink-900">
+                    {cta.label}
+                  </Link>
+                )}
+                <ButtonLink href="/app" size="sm" arrow>
+                  My account
+                </ButtonLink>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="inline-flex h-9 items-center px-3 text-[13.5px] text-ink-700 hover:text-ink-900">
+                  Sign in
+                </Link>
+                <ButtonLink href={cta.href} size="sm">
+                  {cta.label}
+                </ButtonLink>
+              </>
+            )}
           </div>
 
           <button
@@ -171,12 +187,27 @@ export function SiteHeader({ pathname }: { pathname: string | null }) {
         </nav>
 
         <div className="grid shrink-0 gap-3 border-t border-ink-900/10 p-5">
-          <ButtonLink href={cta.href} size="lg" onClick={closeMenu}>
-            {cta.label}
-          </ButtonLink>
-          <ButtonLink href="/login" variant="secondary" size="lg" onClick={closeMenu}>
-            Sign in
-          </ButtonLink>
+          {signedIn ? (
+            <>
+              <ButtonLink href="/app" size="lg" arrow onClick={closeMenu}>
+                My account
+              </ButtonLink>
+              {audience === "companies" && (
+                <ButtonLink href={cta.href} variant="secondary" size="lg" onClick={closeMenu}>
+                  {cta.label}
+                </ButtonLink>
+              )}
+            </>
+          ) : (
+            <>
+              <ButtonLink href={cta.href} size="lg" onClick={closeMenu}>
+                {cta.label}
+              </ButtonLink>
+              <ButtonLink href="/login" variant="secondary" size="lg" onClick={closeMenu}>
+                Sign in
+              </ButtonLink>
+            </>
+          )}
         </div>
       </div>
     </>

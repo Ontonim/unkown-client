@@ -19,7 +19,7 @@ address has a QR code, and DESIGN.md has the section 11 changes.
 
 | Step | Status | What the investor can do | Backend file |
 | --- | --- | --- | --- |
-| 1. App shell | ✅ Done | Sign in, land on `/app`, move between the five tabs (phone) or the side nav (desktop), see their balance and unread count, sign out | [02-app-shell.md](backend-docs/02-app-shell.md) |
+| 1. App shell | ✅ Done | Sign in, land on `/app`, move between the five tabs (phone) or the top bar links (desktop), see their balance and unread count, sign out | [02-app-shell.md](backend-docs/02-app-shell.md) |
 | 2. Identity check | ✅ Done | Start, save each of the four steps, take ID and selfie photos, check answers, send; see pending, slow, rejected (with the step to redo) and approved | [03-identity-check.md](backend-docs/03-identity-check.md) |
 | 3. Browse | ✅ Done | Home by journey state, Explore with search, chips, filter sheet and Load more, product page with candlestick chart and tabs, company profile with track record, watchlist | [04-browse.md](backend-docs/04-browse.md) |
 | 4. Wallet | ✅ Done | Deposit USDT or USDC (coin, network, own address with Copy, live "on its way" and "received"), withdraw (address, amount, review with every fee, SMS code), save and remove withdrawal addresses (SMS code, 24-hour cooling-off), history with filters and a page per transaction | [05-wallet.md](backend-docs/05-wallet.md) |
@@ -226,7 +226,7 @@ flowchart LR
 | Width | Navigation |
 | --- | --- |
 | Phone and tablet (below `lg`) | Top bar: page title, notification bell, balance chip. Bottom tab bar: **Home, Explore, Portfolio, Wallet, Account** |
-| Desktop (`lg` and up) | Left side nav with the same five, plus Watchlist and Notifications. No bottom bar |
+| Desktop (`lg` and up) | One top bar: Home, Explore, Portfolio, Wallet and Watchlist as links, then the bell, balance and an Account button. No side nav, no bottom bar |
 
 - Detail screens (product, company, investment, transaction) hide the bottom
   tabs and show a back arrow. The bottom of the screen belongs to that screen's
@@ -826,7 +826,7 @@ Folders follow `docs/structure.md`: one name per feature across
 | Folder | Components |
 | --- | --- |
 | `components/ui` (new) | `Sheet`, `SegmentedControl`, `Tabs`, `StickyActionBar`, `Skeleton`, `EmptyState`, `ErrorState`, `Countdown`, `MoneyInput`, `StatusBadge`, `Toast`, `CopyButton`, `Stepper`, `Timeline` |
-| `components/app-shell` | `AppShell`, `TopBar`, `BottomTabBar`, `SideNav`, `BalanceChip`, `KycBanner` |
+| `components/app-shell` | `AppShell`, `TopBar`, `TopNav`, `BottomTabBar`, `BalanceChip`, `KycBanner` |
 | `components/kyc` | `KycIntro`, `KycStep`, `DocumentCapture`, `SelfieCapture`, `KycStatus` |
 | `components/products` | `ProductCard`, `MetricGrid`, `UnitValueChart`, `SalesChart`, `ProductTabs`, `FundingSummary` |
 | `components/invest` | `InvestSheet`, `PlanPicker`, `EstimateTable`, `InvestReview`, `InvestSuccess`, `CancelInvestment` |
@@ -871,7 +871,7 @@ empty and error states, and its hooks and `lib/` helpers have tests.
 
 | Step | Status | Work | Flows | Done when |
 | --- | --- | --- | --- | --- |
-| 1 | ✅ Done | Route groups, `AppShell`, tabs and side nav, `proxy.ts`, KYC banner, new `ui` pieces | F1, F12 | `/app` loads for signed-in users, others go to `/login?redirect=`, public pages unchanged |
+| 1 | ✅ Done | Route groups, `AppShell`, tabs and top nav, `proxy.ts`, KYC banner, new `ui` pieces | F1, F12 | `/app` loads for signed-in users, others go to `/login?redirect=`, public pages unchanged |
 | 2 | ✅ Done | KYC | F2 | KYC can be finished with a phone camera. (Returning to where they started moved to Step 7: approval comes later, by notification) |
 | 3 | ✅ Done | Home, Explore, product, company, watchlist. No sample data: real API only | F3 | Every product and company can be browsed and saved on a phone |
 | 4 | ✅ Done | Wallet, crypto deposit and withdraw, withdrawal addresses, history | F6, F9, F10 | Deposits and withdrawals show in all four balance parts, with fees |

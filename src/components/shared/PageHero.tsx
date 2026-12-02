@@ -54,7 +54,7 @@ export function PageHero({
                     </span>
                   ) : (
                     <>
-                      <Link href={c.href} className="transition-colors hover:text-white">
+                      <Link href={c.href} className="inline-flex min-h-6 items-center transition-colors hover:text-white">
                         {c.label}
                       </Link>
                       <span aria-hidden="true">/</span>

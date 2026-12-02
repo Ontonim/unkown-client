@@ -26,7 +26,10 @@ export function EstimateTable({ estimate, showWhen = true }: { estimate: InvestE
         {rows.map(([label, cents]) => {
           const diff = cents - estimate.amountCents;
           return (
-            <div key={label} className="flex items-baseline justify-between gap-4 py-2.5">
+            <div
+              key={label}
+              className={cn("flex items-baseline justify-between gap-4 py-2.5", label === "Expected" && "-mx-2 rounded-lg border-transparent bg-pine-50 px-2")}
+            >
               <dt className={cn("text-sm", label === "Expected" ? "font-semibold text-ink-900" : "text-ink-500")}>{label}</dt>
               <dd className="tabular text-right">
                 <span className={cn("text-[15px] text-ink-900", label === "Expected" && "font-semibold")}>{money(cents)}</span>

@@ -4,6 +4,7 @@ import { formatShortDate } from "@/lib/utils/format";
 import type { KycState } from "@/types/kyc";
 import { ButtonLink, Icon, StickyActionBar, type IconName } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
+import { BackLink } from "@/components/app-shell/BackLink";
 import { KycStepList } from "./KycStepList";
 
 function Header({ icon, tone, title, children }: { icon: IconName; tone: "neutral" | "good" | "bad"; title: string; children: ReactNode }) {
@@ -29,12 +30,21 @@ function Header({ icon, tone, title, children }: { icon: IconName; tone: "neutra
 export function KycStatusView({ state }: { state: KycState }) {
   if (state.status === "approved") {
     return (
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-xl space-y-6">
+        <BackLink fallback="/app/account" />
         <Header icon="check" tone="good" title="You're verified">
-          <p>You can now add money and invest.</p>
+          <p>
+            {state.reviewedAt ? `Approved on ${formatShortDate(state.reviewedAt)}. ` : ""}
+            You can add money, invest and withdraw. If your name, address or ID changes, contact support and we&apos;ll update it.
+          </p>
         </Header>
+        {/* What was checked, read-only, so the screen says more than one line. */}
+        <KycStepList state={state} editable={false} />
         <StickyActionBar>
-          <ButtonLink href="/app/explore" size="lg">
+          <ButtonLink href="/app/wallet/deposit" size="lg" arrow>
+            Add money
+          </ButtonLink>
+          <ButtonLink href="/app/explore" variant="secondary" size="lg">
             Explore products
           </ButtonLink>
         </StickyActionBar>

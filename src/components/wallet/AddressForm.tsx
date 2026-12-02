@@ -4,28 +4,8 @@ import { useNewAddressForm } from "@/hooks/wallet/useWalletScreens";
 import { addressHint, assetsIn, networkName } from "@/lib/wallet/crypto";
 import { formatWhen } from "@/lib/wallet/format";
 import type { DepositOption } from "@/types/wallet";
-import { ButtonLink, Field, FormError, Icon, StickyActionBar, SubmitButton, TextInput, errorProps } from "@/components/ui";
-import { cn } from "@/lib/utils/cn";
+import { ButtonLink, ChoiceCard, Field, FormError, Icon, StickyActionBar, SubmitButton, TextInput, errorProps } from "@/components/ui";
 import { SmsCodeStep } from "./SmsCodeStep";
-
-function Pill({ on, disabled, onClick, children }: { on: boolean; disabled?: boolean; onClick: () => void; children: string }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={on}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors",
-        on ? "border-pine-900 bg-pine-900 text-white" : "border-ink-900/15 text-ink-900 hover:border-ink-900/40",
-        disabled && "cursor-not-allowed opacity-50 hover:border-ink-900/15",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 /**
  * Add a withdrawal address (flow F10): a name, coin, network and the address,
@@ -113,11 +93,9 @@ export function AddressForm({ options, doneHref, doneLabel }: { options: Deposit
         <p id="address-asset-label" className="text-[13px] font-medium text-ink-900">
           Coin
         </p>
-        <div role="radiogroup" aria-labelledby="address-asset-label" className="mt-2 flex flex-wrap gap-2">
+        <div role="radiogroup" aria-labelledby="address-asset-label" className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {assetsIn(open).map((a) => (
-            <Pill key={a} on={asset === a} onClick={() => pickAsset(a)}>
-              {a}
-            </Pill>
+            <ChoiceCard key={a} name="address-asset" checked={asset === a} onChange={() => pickAsset(a)} title={a} detail={a === "USDT" ? "Tether" : "USD Coin"} />
           ))}
         </div>
         {fields.asset && <p className="mt-2 text-[13px] font-medium text-danger-700">{fields.asset}</p>}
@@ -128,11 +106,9 @@ export function AddressForm({ options, doneHref, doneLabel }: { options: Deposit
           Network
         </p>
         <p className="mt-1 text-xs text-ink-500">The network your wallet receives {asset ?? "coins"} on. It must match, or the coins may be lost.</p>
-        <div role="radiogroup" aria-labelledby="address-network-label" className="mt-2 flex flex-wrap gap-2">
+        <div role="radiogroup" aria-labelledby="address-network-label" className="mt-2 space-y-2">
           {networks.map((o) => (
-            <Pill key={o.network} on={network === o.network} onClick={() => pickNetwork(o.network)}>
-              {networkName(o.network)}
-            </Pill>
+            <ChoiceCard key={o.network} name="address-network" checked={network === o.network} onChange={() => pickNetwork(o.network)} title={networkName(o.network)} />
           ))}
         </div>
         {fields.network && <p className="mt-2 text-[13px] font-medium text-danger-700">{fields.network}</p>}

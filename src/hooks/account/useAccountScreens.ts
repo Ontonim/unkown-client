@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   useChangePassword,
@@ -10,7 +10,7 @@ import {
   useStartTwoFactorChange,
   useStatementLink,
 } from "@/hooks/account/useAccount";
-import { isReturnSlug, KYC_RETURN_KEY, sortDevices } from "@/lib/account/account";
+import { describeUserAgent, isReturnSlug, isUnnamedDevice, KYC_RETURN_KEY, sortDevices } from "@/lib/account/account";
 import { passwordRules } from "@/lib/utils/validation";
 import type { SignedInDevice } from "@/types/account";
 import type { EmailGroup, NotificationSettings } from "@/types/notifications";
@@ -85,11 +85,22 @@ export function useStatementDownload() {
  * ------------------------------------------------------------------------- */
 
 /** The devices list, and the one waiting for "Sign out" to be confirmed. */
+/** The user agent never changes while the page is open: nothing to subscribe to. */
+const noSubscribe = () => () => {};
+
 export function useDeviceList(initial: SignedInDevice[]) {
   const { remove, pending } = useRemoveDevice();
   const [devices, setDevices] = useState(() => sortDevices(initial));
   const [removing, setRemoving] = useState<SignedInDevice | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The API sometimes can't name the device making the request; the browser can.
+  // Read on the client only (the server has no browser to describe): null on the server, then the name.
+  const thisDevice = useSyncExternalStore(
+    noSubscribe,
+    () => describeUserAgent(navigator.userAgent),
+    () => null,
+  );
+  const named = devices.map((d) => (d.current && isUnnamedDevice(d.name) && thisDevice ? { ...d, name: thisDevice } : d));
 
   async function confirmRemove() {
     if (!removing) return;
@@ -102,7 +113,7 @@ export function useDeviceList(initial: SignedInDevice[]) {
   }
 
   return {
-    devices,
+    devices: named,
     removing,
     pending,
     error,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useUnitValueChart } from "@/hooks/browse/useBrowseScreens";
+import { useNow } from "@/hooks/shared/useNow";
 import { candleTime, unitValueSummary } from "@/lib/browse/format";
 import { UNIT_VALUE_RANGES } from "@/lib/browse/query";
 import type { Candle, UnitValueSeries } from "@/types/browse";
@@ -8,6 +9,31 @@ import { ErrorState, SegmentedControl, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 const value = (n: number) => n.toFixed(2);
+
+/** "just now", "42s ago", "3m ago", "2h ago". */
+function ago(ms: number) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 5) return "just now";
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  return `${Math.floor(s / 3600)}h ago`;
+}
+
+/**
+ * Time until the next candle opens: the latest candle's start plus one interval.
+ * From the data, not a guess; null once it is due (the next read brings it).
+ */
+function nextCandleIn(series: UnitValueSeries, now: number) {
+  const last = series.candles.at(-1);
+  if (!last) return null;
+  const ms = Date.parse(last.t) + (series.interval === "1h" ? 3_600_000 : 86_400_000) - now;
+  if (ms <= 0) return null;
+  const h = Math.floor(ms / 3_600_000);
+  const m = Math.floor((ms % 3_600_000) / 60_000);
+  const sec = Math.floor((ms % 60_000) / 1000);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${two(m)}:${two(sec)}` : `${two(m)}:${two(sec)}`;
+}
 
 function change(candles: Candle[]) {
   const first = candles.at(0);
@@ -22,7 +48,8 @@ function change(candles: Candle[]) {
  * Tapping or hovering a candle shows its open, high, low and close.
  */
 export function UnitValueChart({ slug, initial, live }: { slug: string; initial: UnitValueSeries | null; live: boolean }) {
-  const { box, pending, range, series, error, picked, pick } = useUnitValueChart(slug, initial);
+  const { box, pending, range, series, error, picked, pick, changed } = useUnitValueChart(slug, initial);
+  const now = useNow(1_000);
 
   const shown = picked ?? series?.candles.at(-1) ?? null;
   const pctChange = series ? change(series.candles) : null;
@@ -41,7 +68,10 @@ export function UnitValueChart({ slug, initial, live }: { slug: string; initial:
           </h2>
           {shown && (
             <p className="tabular mt-1 text-2xl font-semibold tracking-[-0.02em] text-ink-900">
-              {value(shown.c)}
+              {/* Keyed on each change, so the flash replays when a new close arrives. */}
+              <span key={changed} className={cn("-mx-1 rounded-md px-1", changed > 0 && !picked && "motion-safe:animate-flash")}>
+                {value(shown.c)}
+              </span>
               {pctChange !== null && !picked && (
                 <span className={cn("ml-2 text-sm font-semibold", pctChange >= 0 ? "text-success-700" : "text-danger-700")}>
                   {pctChange >= 0 ? "+" : "−"}
@@ -58,6 +88,14 @@ export function UnitValueChart({ slug, initial, live }: { slug: string; initial:
           onChange={pick}
         />
       </div>
+
+      {series && !picked && now !== null && (
+        <p className="tabular mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-ink-500" aria-live="off">
+          {/* The data's own time, not when we last asked: a re-read of stale data must not say "just now". */}
+          <span>Last data {ago(now - Date.parse(series.updatedAt))}</span>
+          {nextCandleIn(series, now) && <span>Next candle in {nextCandleIn(series, now)}</span>}
+        </p>
+      )}
 
       {picked && (
         <p className="tabular mt-2 text-xs text-ink-500">

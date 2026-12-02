@@ -17,7 +17,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       onClick={onClick}
       className={cn(
         "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
-        on ? "border-pine-900 bg-pine-900 text-white" : "border-ink-900/15 text-ink-900 hover:border-ink-900/40",
+        on ? "border-pine-900 bg-pine-900 text-white" : "border-ink-900/15 bg-white text-ink-900 hover:border-pine-300 hover:bg-pine-50",
       )}
     >
       {children}
@@ -27,7 +27,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 
 function Choice({ name, checked, onChange, label, count }: { name: string; checked: boolean; onChange: () => void; label: string; count?: number }) {
   return (
-    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-sand-50">
+    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-pine-50/60">
       <input type="radio" name={name} checked={checked} onChange={onChange} className="size-4 accent-pine-900" />
       <span className="flex-1 text-sm text-ink-900">{label}</span>
       {count !== undefined && <span className="tabular text-xs text-ink-500">{count}</span>}
@@ -47,25 +47,63 @@ export function ExploreView({ initial, query }: { initial: ProductList; query: P
   const filters = activeFilterCount(query);
   const { categories, countries } = initial.facets;
 
-  return (
-    <div className={cn("space-y-4 transition-opacity", navigating && "opacity-60")}>
-      <form role="search" onSubmit={onSearch} className="relative">
-        <label htmlFor="explore-q" className="sr-only">
-          Search products or companies
-        </label>
-        <Icon name="search" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-400" />
-        <input
-          id="explore-q"
-          type="search"
-          enterKeyHint="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Tea, Dhaka Tea Co, food"
-          className={cn(inputClass, "pl-11")}
-        />
-      </form>
+  const sort = query.sort ?? DEFAULT_SORT;
+  const countryCount = countries.length;
+  const total = categories.reduce((n, c) => n + c.count, 0);
+  // What is narrowing the list, each removable in one tap.
+  const pills = [
+    query.q && { key: "q", label: `“${query.q}”`, clear: { ...query, q: undefined } },
+    query.category && { key: "category", label: categories.find((c) => c.id === query.category)?.label ?? query.category, clear: { ...query, category: undefined } },
+    query.country && { key: "country", label: countryName(query.country), clear: { ...query, country: undefined } },
+    query.plan && { key: "plan", label: PLANS.find((p) => p.id === query.plan)?.label ?? query.plan, clear: { ...query, plan: undefined } },
+  ].filter(Boolean) as Array<{ key: string; label: string; clear: ProductQuery }>;
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
+  return (
+    <div className={cn("space-y-5 transition-opacity", navigating && "opacity-60")}>
+      <div>
+        <form role="search" onSubmit={onSearch} className="flex gap-2">
+          <label htmlFor="explore-q" className="sr-only">
+            Search products or companies
+          </label>
+          <div className="relative min-w-0 flex-1">
+            <Icon name="search" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-400" />
+            <input
+              id="explore-q"
+              type="search"
+              enterKeyHint="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search a product, company or sector"
+              className={cn(inputClass, "h-12 pl-11")}
+            />
+          </div>
+          <button type="submit" className="hidden h-12 shrink-0 rounded-full bg-pine-900 px-6 text-sm font-semibold text-white transition-colors hover:bg-pine-700 sm:block">
+            Search
+          </button>
+        </form>
+        {total > 0 && (
+          <p className="tabular mt-2 text-sm text-ink-500">
+            {total} open from {countryCount} {countryCount === 1 ? "country" : "countries"}
+          </p>
+        )}
+      </div>
+
+      {/* Categories, always visible: the quickest way to narrow the list. */}
+      {categories.length > 0 && (
+        <nav aria-label="Categories" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          <Chip on={!query.category} onClick={() => go({ ...query, category: undefined })}>
+            All
+          </Chip>
+          {categories.map((c) => (
+            <Chip key={c.id} on={query.category === c.id} onClick={() => go({ ...query, category: query.category === c.id ? undefined : c.id })}>
+              {c.label}
+              <span className={cn("tabular", query.category === c.id ? "text-pine-200" : "text-ink-400")}>{c.count}</span>
+            </Chip>
+          ))}
+        </nav>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
         <Chip
           on={filters > 0}
           onClick={() => {
@@ -78,21 +116,49 @@ export function ExploreView({ initial, query }: { initial: ProductList; query: P
         </Chip>
         {PLANS.map((p) => (
           <Chip key={p.id} on={query.plan === p.id} onClick={() => go({ ...query, plan: query.plan === p.id ? undefined : p.id })}>
+            <span aria-hidden="true" className={cn("size-2 rounded-full", p.id === "high_risk" ? "bg-caution-400" : "bg-pine-300")} />
             {p.label}
           </Chip>
         ))}
-        <Chip on={query.sort === "ending_soon" || !query.sort} onClick={() => go({ ...query, sort: DEFAULT_SORT })}>
-          Ending soon
-        </Chip>
-        <Chip on={query.sort === "newest"} onClick={() => go({ ...query, sort: "newest" })}>
-          Newest
-        </Chip>
+        <label className="relative ml-auto inline-flex h-11 items-center">
+          <span className="sr-only">Sort by</span>
+          <Icon name="chevronDown" className="pointer-events-none absolute right-3.5 size-4 text-pine-700" />
+          <select
+            value={sort}
+            onChange={(e) => go({ ...query, sort: e.target.value as typeof sort })}
+            className="h-11 appearance-none rounded-full border border-ink-900/15 bg-white pr-10 pl-4 text-sm font-medium text-ink-900 transition-colors hover:border-pine-300 focus:border-pine-500"
+          >
+            {SORTS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
-      <p className="text-sm text-ink-500" aria-live="polite">
-        {products.length === 0 ? "No products" : `${products.length}${cursor ? "+" : ""} products`}
-        {query.q && <> for &ldquo;{query.q}&rdquo;</>}
-      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="mr-1 text-sm font-medium text-ink-700" aria-live="polite">
+          {products.length === 0 ? "No products" : `${products.length}${cursor ? "+" : ""} products`}
+        </p>
+        {pills.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => go(f.clear)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-pine-50 pr-2 pl-3 text-xs font-semibold text-pine-900 transition-colors hover:bg-pine-100"
+          >
+            {f.label}
+            <Icon name="x" className="size-3.5" />
+            <span className="sr-only">Remove filter</span>
+          </button>
+        ))}
+        {pills.length > 1 && (
+          <button type="button" onClick={() => go({ sort: query.sort })} className="h-8 px-2 text-xs font-semibold text-pine-700 underline-offset-4 hover:underline">
+            Clear all
+          </button>
+        )}
+      </div>
 
       {products.length === 0 ? (
         <EmptyState

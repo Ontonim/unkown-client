@@ -36,7 +36,7 @@ export function CompanyLogo({
   return (
     <span
       aria-hidden="true"
-      className={cn("label-mono flex shrink-0 items-center justify-center rounded-lg bg-pine-900 text-white", box)}
+      className={cn("label-mono flex shrink-0 items-center justify-center rounded-lg bg-pine-900 text-lime-400", box)}
     >
       {initialsOf(name)}
     </span>
@@ -56,7 +56,7 @@ export function ProductImage({ src, className }: { src: string | null; className
 }
 
 /** Raised so far against the target cap, as a bar with the numbers under it. */
-export function FundingBar({ campaign, compact = false }: { campaign: ProductSummary["campaign"]; compact?: boolean }) {
+export function FundingBar({ campaign, compact = false, dark = false }: { campaign: ProductSummary["campaign"]; compact?: boolean; dark?: boolean }) {
   const pct = fundedPercent(campaign);
   return (
     <div>
@@ -66,12 +66,19 @@ export function FundingBar({ campaign, compact = false }: { campaign: ProductSum
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        className="h-1.5 overflow-hidden rounded-full bg-sand-100"
+        className={cn("h-2 overflow-hidden rounded-full", dark ? "bg-white/10" : "bg-pine-50")}
       >
-        <div className={cn("h-full rounded-full", pct >= 100 ? "bg-pine-500" : "bg-pine-900")} style={{ width: `${pct}%` }} />
+        {/* Pine while it fills, with a lime leading edge; all lime once fully funded. */}
+        <div
+          className={cn(
+            "h-full rounded-full transition-[width] duration-700 ease-luxe",
+            pct >= 100 ? "bg-lime-500" : dark ? "bg-lime-400" : "bg-pine-500 shadow-[inset_-6px_0_0_var(--color-lime-400)]",
+          )}
+          style={{ width: `${pct}%` }}
+        />
       </div>
-      <p className={cn("tabular mt-1.5 text-ink-500", compact ? "text-xs" : "text-sm")}>
-        <span className="font-semibold text-ink-900">{pct}%</span> of{" "}
+      <p className={cn("tabular mt-1.5", dark ? "text-pine-100" : "text-ink-500", compact ? "text-xs" : "text-sm")}>
+        <span className={cn("font-semibold", dark ? "text-white" : "text-ink-900")}>{pct}%</span> of{" "}
         {formatCents(campaign.targetCapCents, campaign.currency)}
         {!compact && <> · {campaign.investorCount.toLocaleString(currency.locale)} investors</>}
       </p>

@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils/cn";
 
 function Figure({ label, value }: { label: string; value: string | null }) {
   return (
-    <div className="rounded-xl bg-sand-50 p-3">
+    <div className="py-1">
       <dt className="text-xs text-ink-500">{label}</dt>
-      <dd className={value ? "tabular mt-1 text-[17px] font-semibold text-ink-900" : "mt-1 text-sm text-ink-400"}>{value ?? "Not reported"}</dd>
+      <dd className={value ? "tabular mt-0.5 text-lg font-semibold text-ink-900" : "mt-0.5 text-sm text-ink-400"}>{value ?? "Not reported"}</dd>
     </div>
   );
 }
@@ -77,15 +77,16 @@ export function CompanyView({ company }: { company: CompanyDetail }) {
         <header className="mt-2 flex items-start gap-4">
           <CompanyLogo name={company.name} logoUrl={company.logoUrl} size="lg" />
           <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-[-0.02em] text-ink-900">
-              {company.name}
+            {/* The badge sits beside the heading, not inside it, so the heading reads as just the name. */}
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-900">{company.name}</h1>
               {company.verified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-xs font-semibold text-success-700">
                   <Icon name="shield" className="size-3.5" />
                   Verified
                 </span>
               )}
-            </h1>
+            </div>
             <p className="mt-1 text-sm text-ink-500">
               {categoryLabel(company.category)}
               {company.foundedYear && <> · Founded {company.foundedYear}</>}
@@ -95,7 +96,7 @@ export function CompanyView({ company }: { company: CompanyDetail }) {
         </header>
       </div>
 
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-sand-200 py-4 sm:grid-cols-4">
         <Figure label="Valuation" value={money(company.valuationCents)} />
         <Figure label="Daily revenue" value={money(company.dailyRevenueCents)} />
         <Figure label="Paid to investors" value={money(company.paidToInvestorsCents)} />

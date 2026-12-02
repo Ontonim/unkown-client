@@ -1,7 +1,10 @@
+import { connection } from "next/server";
 import { withdrawalFeePercent } from "@/data/site";
 import { getWalletSummary } from "@/lib/api/investor-data";
 import { formatCents, formatShortDate } from "@/lib/utils/format";
 import { ButtonLink, ErrorState, Skeleton } from "@/components/ui";
+import { BrandPanel, PanelEyebrow } from "@/components/app-shell/BrandPanel";
+import { cn } from "@/lib/utils/cn";
 import { BalanceRowButton } from "./BalanceRowButton";
 
 /**
@@ -14,10 +17,14 @@ export async function BalanceRows() {
   if (!res.ok) return <ErrorState title="Your wallet didn't load" message={res.error.message} className="rounded-2xl border border-sand-200" />;
 
   const w = res.data;
+  // The unlock and payout dates show the year only when it isn't this year, which reads
+  // the clock: render per request, not at prerender.
+  await connection();
   const money = (cents: number) => formatCents(cents, w.currency);
   const rows = [
     {
       label: "Available",
+      dot: "bg-lime-400",
       value: w.availableCents,
       note: "Ready to invest or withdraw",
       explain: `Money you can invest or withdraw now.${
@@ -26,18 +33,21 @@ export async function BalanceRows() {
     },
     {
       label: "Locked, low risk",
+      dot: "bg-pine-300",
       value: w.lockedLowRiskCents,
       note: w.nextUnlockAt ? `Next unlock ${formatShortDate(w.nextUnlockAt)}` : null,
       explain: "Money in Low risk investments. It comes back to Available, with any profit, when each one unlocks after 7 or 15 days.",
     },
     {
       label: "In high risk",
+      dot: "bg-caution-400",
       value: w.inHighRiskCents,
       note: w.nextPayoutAt ? `Next payout ${formatShortDate(w.nextPayoutAt)}` : null,
       explain: "Money in High risk investments. Each one pays out to Available 24 hours after it starts, with a profit or a loss.",
     },
     {
       label: "Pending",
+      dot: "bg-sand-300",
       value: w.pendingCents,
       note: "Deposits and withdrawals on their way",
       explain: "Deposits the blockchain hasn't confirmed yet, and withdrawals we haven't sent yet. Open History to see each one.",
@@ -45,23 +55,31 @@ export async function BalanceRows() {
   ];
 
   return (
-    <section aria-labelledby="wallet-total" className="rounded-2xl border border-sand-200">
-      <div className="px-5 pt-5 pb-5">
-        <p id="wallet-total" className="label-mono text-ink-400">
-          Total
-        </p>
-        <p className="tabular mt-1 text-3xl font-semibold tracking-[-0.02em] text-ink-900">{money(w.totalCents)}</p>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
-          <ButtonLink href="/app/wallet/deposit">Deposit</ButtonLink>
-          <ButtonLink href="/app/wallet/withdraw" variant="secondary">
+    <section aria-labelledby="wallet-total" className="overflow-hidden rounded-3xl border border-sand-200">
+      <BrandPanel className="p-6 sm:p-7">
+        <PanelEyebrow id="wallet-total">Total balance</PanelEyebrow>
+        <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">{money(w.totalCents)}</p>
+        {/* Where the money is, as one bar in the same colours as the rows below. Decorative: the rows say it in words. */}
+        {w.totalCents > 0 && (
+          <div aria-hidden="true" className="mt-5 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/10">
+            {rows.map((r) =>
+              r.value > 0 ? <span key={r.label} className={cn("h-full", r.dot)} style={{ width: `${(r.value / w.totalCents) * 100}%` }} /> : null,
+            )}
+          </div>
+        )}
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:flex">
+          <ButtonLink href="/app/wallet/deposit" variant="accent">
+            Deposit
+          </ButtonLink>
+          <ButtonLink href="/app/wallet/withdraw" variant="light">
             Withdraw
           </ButtonLink>
         </div>
-      </div>
-      <ul className="divide-y divide-sand-200 border-t border-sand-200">
+      </BrandPanel>
+      <ul className="divide-y divide-sand-200 bg-white">
         {rows.map((r) => (
           <li key={r.label}>
-            <BalanceRowButton label={r.label} value={money(r.value)} note={r.note} explain={r.explain} />
+            <BalanceRowButton label={r.label} value={money(r.value)} note={r.note} explain={r.explain} dot={r.dot} />
           </li>
         ))}
       </ul>
@@ -71,14 +89,17 @@ export async function BalanceRows() {
 
 export function BalanceRowsSkeleton() {
   return (
-    <div className="rounded-2xl border border-sand-200 p-5">
-      <Skeleton className="h-3 w-16" />
-      <Skeleton className="mt-3 h-8 w-40" />
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
-        <Skeleton className="h-11 rounded-full sm:w-28" />
-        <Skeleton className="h-11 rounded-full sm:w-28" />
+    <div className="overflow-hidden rounded-3xl border border-sand-200">
+      <div className="bg-pine-900 p-6 sm:p-7">
+        <Skeleton className="h-3 w-24 bg-white/10!" />
+        <Skeleton className="mt-3 h-10 w-44 bg-white/10!" />
+        <Skeleton className="mt-5 h-2 w-full rounded-full bg-white/10!" />
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:flex">
+          <Skeleton className="h-11 rounded-full bg-white/10! sm:w-28" />
+          <Skeleton className="h-11 rounded-full bg-white/10! sm:w-28" />
+        </div>
       </div>
-      <div className="mt-6 space-y-4">
+      <div className="space-y-4 p-5">
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-10 w-full" />
         ))}

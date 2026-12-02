@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -8,7 +9,13 @@ import { SignedIn } from "@/components/app-shell/SignedIn";
 import { CompanyView } from "@/components/companies/CompanyView";
 import { ErrorState, Skeleton } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Company" };
+/** The company's name in the browser tab and history. */
+export async function generateMetadata({ params }: PageProps<"/app/companies/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  if (!isSlug(slug)) return { title: "Company" };
+  const res = await getCompany(slug);
+  return { title: res.ok ? res.data.name : "Company" };
+}
 
 export default function CompanyPage({ params }: PageProps<"/app/companies/[slug]">) {
   return (
@@ -36,6 +43,8 @@ async function CompanyData({ slug }: { slug: string }) {
     if (res.status === 404) notFound();
     return <ErrorState title="This company didn't load" message={res.error.message} />;
   }
+  // Closed-round dates read the clock (the year shows only when it isn't this one): render per request.
+  await connection();
   return <CompanyView company={res.data} />;
 }
 

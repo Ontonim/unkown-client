@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getUnreadCount, getViewer, getWalletSummary } from "@/lib/api/investor-data";
 import { formatCents } from "@/lib/utils/format";
 import { Icon, Skeleton } from "@/components/ui";
+import { AccountMenu, NotificationMenu } from "./TopBarMenus";
 
 /*
  * The data-driven parts of the top bar. Each reads the API on its own and
@@ -10,32 +11,22 @@ import { Icon, Skeleton } from "@/components/ui";
  */
 
 const chipClass =
-  "inline-flex h-11 items-center gap-2 rounded-full border border-sand-200 px-3.5 text-sm font-semibold text-ink-900 transition-colors hover:border-ink-900/30";
+  "inline-flex h-11 items-center gap-2 rounded-full bg-pine-900 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-pine-700 [&_svg]:text-lime-400";
 
-/** The bell, with a dot showing how many notifications are unread. */
-export function NotificationBellLink({ unread }: { unread: number | null }) {
-  const label = unread ? `Notifications, ${unread} unread` : "Notifications";
-  return (
-    <Link
-      href="/app/notifications"
-      aria-label={label}
-      className="relative flex size-11 items-center justify-center rounded-full text-ink-900 transition-colors hover:bg-sand-50"
-    >
-      <Icon name="bell" className="size-6" />
-      {unread ? (
-        <span className="tabular absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-pine-900 px-1 text-[10px] font-semibold text-white">
-          {unread > 9 ? "9+" : unread}
-        </span>
-      ) : null}
-    </Link>
-  );
-}
-
+/** The bell: its unread count comes from the API; the panel itself loads when opened. */
 export async function NotificationBell() {
   const viewer = await getViewer();
-  if (viewer.state !== "signed_in") return <NotificationBellLink unread={null} />;
+  if (viewer.state !== "signed_in") return <NotificationMenu unread={null} />;
   const res = await getUnreadCount();
-  return <NotificationBellLink unread={res.ok ? res.data.count : null} />;
+  return <NotificationMenu unread={res.ok ? res.data.count : null} />;
+}
+
+/** The avatar and its menu (desktop). Phones reach Account from the bottom tabs. */
+export async function AccountMenuSlot() {
+  const viewer = await getViewer();
+  if (viewer.state !== "signed_in") return null;
+  const u = viewer.user;
+  return <AccountMenu username={u.username} publicId={u.publicId ?? null} kycStatus={u.kycStatus} />;
 }
 
 /** The available balance; opens the Wallet from any screen. */

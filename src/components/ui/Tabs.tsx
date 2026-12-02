@@ -59,7 +59,7 @@ export function Tabs<T extends string>({
               onClick={() => onChange(t.id)}
               className={cn(
                 "min-h-11 shrink-0 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors",
-                on ? "border-pine-900 text-ink-900" : "border-transparent text-ink-500 hover:text-ink-900",
+                on ? "border-pine-500 font-semibold text-pine-900" : "border-transparent text-ink-500 hover:text-pine-900",
               )}
             >
               {t.label}

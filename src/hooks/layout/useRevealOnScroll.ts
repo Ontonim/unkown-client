@@ -6,13 +6,11 @@ import { useEffect } from "react";
  * Adds `is-in` to every `.reveal` element as it scrolls into view, staggering
  * elements that arrive together (e.g. a row of cards). Each element animates
  * once, then is no longer observed. A MutationObserver picks up elements added
- * by client-side navigation. Does nothing unless <html> has the `motion` class.
+ * by client-side navigation. The hiding itself is CSS, gated on
+ * `(scripting: enabled)` and `(prefers-reduced-motion: no-preference)`.
  */
 export function useRevealOnScroll() {
   useEffect(() => {
-    const root = document.documentElement;
-    if (!root.classList.contains("motion")) return;
-
     const seen = new WeakSet<Element>();
     const started = performance.now();
 

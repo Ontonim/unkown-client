@@ -8,7 +8,7 @@ import { coinOn, networkName, shortAddress } from "@/lib/wallet/crypto";
 import { formatWhen } from "@/lib/wallet/format";
 import { addressUse, newAddressHref } from "@/lib/wallet/withdraw";
 import type { DepositOption, WalletSummary, WithdrawalAddress } from "@/types/wallet";
-import { ButtonLink, Field, FormError, Icon, StickyActionBar, SubmitButton, errorProps, inputClass } from "@/components/ui";
+import { ButtonLink, ChoiceCard, errorProps, Field, FormError, Icon, inputClass, StickyActionBar, SubmitButton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { SmsCodeStep } from "./SmsCodeStep";
 import { transactionHref } from "./TransactionRow";
@@ -138,27 +138,25 @@ export function WithdrawFlow({ summary, addresses, options }: { summary: WalletS
             const u = addressUse(a, options);
             const on = a.id === addressId;
             return (
-              <label
+              <ChoiceCard
                 key={a.id}
-                className={cn(
-                  "flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors",
-                  on ? "border-pine-900 bg-pine-50" : "border-ink-900/15 hover:border-ink-900/40",
-                  !u.usable && "cursor-not-allowed opacity-70 hover:border-ink-900/15",
-                )}
-              >
-                <input type="radio" name="withdraw-address" checked={on} disabled={!u.usable} onChange={() => pickAddress(a.id)} className="size-5 accent-pine-900" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-medium text-ink-900">{a.label}</span>
-                  <span className="mt-0.5 block truncate text-xs text-ink-500">
+                name="withdraw-address"
+                checked={on}
+                disabled={!u.usable}
+                onChange={() => pickAddress(a.id)}
+                title={<span className="block truncate">{a.label}</span>}
+                detail={
+                  <span className="block truncate">
                     {coinOn(a.asset, a.network)} · <span className="tabular">{shortAddress(a.address)}</span>
                   </span>
-                  {!u.usable && (
-                    <span className="mt-0.5 block text-xs font-medium text-caution-700" suppressHydrationWarning>
-                      {u.reason}
-                    </span>
-                  )}
-                </span>
-              </label>
+                }
+              >
+                {!u.usable && (
+                  <span className="mt-0.5 block text-xs font-medium text-caution-700" suppressHydrationWarning>
+                    {u.reason}
+                  </span>
+                )}
+              </ChoiceCard>
             );
           })}
         </div>

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useInvestmentPhase } from "@/hooks/portfolio/usePortfolioScreens";
 import { investmentHref, profitText, termText } from "@/lib/portfolio/portfolio";
 import { formatCents } from "@/lib/utils/format";
+import { formatStamp } from "@/lib/wallet/format";
 import type { Investment } from "@/types/investment";
 import { Icon } from "@/components/ui";
 import { planLabels } from "@/components/products/planLabels";
@@ -43,9 +44,25 @@ export function InvestmentRow({ investment: inv }: { investment: Investment }) {
 
   return (
     <li>
-      <Link href={investmentHref(inv.id)} className="flex min-h-[72px] items-center gap-3 px-4 py-3 hover:bg-sand-50">
+      <Link href={investmentHref(inv.id)} className="flex min-h-[72px] items-center gap-3 px-4 py-3 transition-colors hover:bg-pine-50/60">
+        {/* The plan's colour at a glance: pine for Low risk, amber for High risk. */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-xl",
+            phase === "cancelled" ? "bg-sand-100 text-ink-400" : low ? "bg-pine-50 text-pine-700" : "bg-caution-50 text-caution-700",
+          )}
+        >
+          <Icon name={low ? "shield" : "chart"} className="size-5" />
+        </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-medium text-ink-900">{inv.product.name}</span>
+          {/* The start date and time tell two investments in the same product apart, even on the same day. */}
+          <span className="flex items-baseline gap-2">
+            <span className="min-w-0 truncate text-[15px] font-medium text-ink-900">{inv.product.name}</span>
+            <span className="tabular shrink-0 text-xs text-ink-400" suppressHydrationWarning>
+              {formatStamp(inv.createdAt)}
+            </span>
+          </span>
           <span className="block text-xs text-ink-500">
             {planLabels[inv.plan]} · {termText(inv)} · <span className="tabular">{money(inv.amountCents)}</span> in
           </span>

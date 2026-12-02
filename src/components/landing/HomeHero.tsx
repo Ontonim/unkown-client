@@ -52,11 +52,11 @@ export function HomeHero({ deal, stages }: { deal?: Deal; stages: Stage[] }) {
             <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-500">
               <span>Free to open</span>
               <span aria-hidden="true" className="size-1 rounded-full bg-ink-400/60" />
-              <Link href="/legal/risk-warning" className="underline-offset-4 hover:text-ink-900 hover:underline">
+              <Link href="/legal/risk-warning" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-ink-900 hover:underline">
                 Capital at risk
               </Link>
               <span aria-hidden="true" className="size-1 rounded-full bg-ink-400/60" />
-              <Link href="/fees" className="underline-offset-4 hover:text-ink-900 hover:underline">
+              <Link href="/fees" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-ink-900 hover:underline">
                 How we make money
               </Link>
             </p>
@@ -68,8 +68,9 @@ export function HomeHero({ deal, stages }: { deal?: Deal; stages: Stage[] }) {
         </div>
       </Container>
 
-      {/* The product itself: the deal room an investor sees. */}
-      <Container className="pb-4">
+      {/* The product itself: the deal room an investor sees. A mock-up, so phones skip it
+          (the real open rounds follow right after) and the page stays a sensible length. */}
+      <Container className="hidden pb-4 md:block">
         {deal && <DealRoomPreview deal={deal} stages={stages} />}
       </Container>
     </section>

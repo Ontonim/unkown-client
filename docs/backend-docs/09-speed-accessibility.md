@@ -205,10 +205,23 @@ screen readers.
 
 ## Still to agree
 
-1. **Live unit value**. The plan wants new candles to slide in while the
-   product page is open. Today the app reads the chart again when the range
-   changes. A stream (Server-Sent Events or WebSocket) is a later step; say
-   which you prefer.
+1. **Live updates (proposal: Server-Sent Events)**. The app is ready for
+   streams and polls until they exist: the unit value chart every 60 seconds,
+   a product's funding every 15 seconds, Home's live activity every 10
+   seconds. To switch to push, serve these as `text/event-stream`, each event's
+   `data` being the full JSON the matching GET already returns:
+
+   | Stream | Same body as | Send when |
+   |---|---|---|
+   | `GET /stream/products/{slug}/unit-value?range=` | 26 | a candle is added or the open candle changes |
+   | `GET /stream/products/{slug}/funding` | 25 | pool, investors or space left change |
+   | `GET /stream/live` (no sign-in) | 12 | the live snapshot changes |
+   | `GET /stream/me/events` | `{ type, … }` | a deposit, payout, notification or balance change for this investor |
+
+   Signed-in streams take the same `Authorization: Bearer` header; the website
+   passes them through `/api/live/…` so the token stays in its cookie. Send a
+   comment line (`: ping`) every 20 seconds so proxies keep the connection
+   open. Then set `NEXT_PUBLIC_LIVE_STREAM=1` on the website.
 2. **The rate limits** in [section 3](#3-pull-to-refresh-and-caching): tell
    the frontend the real numbers once you set them.
 3. **Hosting**: whether production can run without sleeping when idle

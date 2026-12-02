@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { getKyc } from "@/lib/api/investor-data";
@@ -18,6 +19,8 @@ export function KycScreen({ path, children }: { path: string; children: (state: 
 async function KycLoader({ children }: { children: (state: KycState) => ReactNode }) {
   const res = await getKyc();
   if (!res.ok) return <ErrorState title="Your identity check didn't load" message={res.error.message} />;
+  // The status screen reads the clock ("Sent on 3 Dec", "taking longer than a day"): render per request.
+  await connection();
   return children(res.data);
 }
 

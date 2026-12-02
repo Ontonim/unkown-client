@@ -18,7 +18,7 @@ export function SiteFooter() {
               <div>
                 <dt className="label-mono text-pine-300">Investor relations</dt>
                 <dd className="mt-1.5">
-                  <a href={`mailto:${brand.email}`} className="text-white hover:text-lime-200">
+                  <a href={`mailto:${brand.email}`} className="inline-flex min-h-6 items-center text-white hover:text-lime-200">
                     {brand.email}
                   </a>
                 </dd>

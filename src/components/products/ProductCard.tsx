@@ -1,5 +1,6 @@
 import { currency } from "@/data/site";
 import Link from "next/link";
+import { cn } from "@/lib/utils/cn";
 import { categoryLabel, countriesText, estimateText } from "@/lib/browse/format";
 import type { ProductSummary } from "@/types/browse";
 import { planLabels } from "./planLabels";
@@ -13,7 +14,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
   const href = `/app/products/${product.slug}`;
 
   return (
-    <article className="relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-sand-200 bg-surface transition-colors hover:border-ink-900/25">
+    <article className="relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-sand-200 bg-surface transition-colors hover:border-pine-300">
       {/* No picture, no grey box: on a phone the space is better spent on the numbers. */}
       {product.imageUrl && <ProductImage src={product.imageUrl} className="aspect-[16/9] w-full" />}
       <div className="flex flex-1 flex-col p-4">
@@ -60,7 +61,13 @@ export function ProductCard({ product }: { product: ProductSummary }) {
           <span aria-hidden="true">·</span>
           <span>{categoryLabel(product.category)}</span>
           {product.plans.map((p) => (
-            <span key={p} className="rounded-full bg-sand-100 px-2 py-0.5 font-medium text-ink-700">
+            <span
+              key={p}
+              className={cn(
+                "rounded-full px-2 py-0.5 font-medium",
+                p === "high_risk" ? "bg-caution-50 text-caution-700" : "bg-pine-50 text-pine-700",
+              )}
+            >
               {planLabels[p]}
             </span>
           ))}

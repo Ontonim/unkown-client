@@ -38,13 +38,19 @@ const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 
 /** "6 days left", "5h 12m left", "12m left", "Closed"; `urgent` under 24 hours. */
-export function timeLeft(endsAt: string, now: number): { text: string; urgent: boolean; closed: boolean } {
+export function timeLeft(endsAt: string, now: number, seconds = false): { text: string; urgent: boolean; closed: boolean } {
   const ms = Date.parse(endsAt) - now;
   if (ms <= 0) return { text: "Closed", urgent: false, closed: true };
   if (ms >= 2 * DAY) return { text: `${Math.floor(ms / DAY)} days left`, urgent: false, closed: false };
   if (ms >= DAY) return { text: "1 day left", urgent: false, closed: false };
   const h = Math.floor(ms / HOUR);
   const m = Math.floor((ms % HOUR) / MIN);
+  if (seconds) {
+    // The last day as a running clock: "4h 07m 32s left".
+    const s = Math.floor((ms % MIN) / 1000);
+    const two = (n: number) => String(n).padStart(2, "0");
+    return { text: h > 0 ? `${h}h ${two(m)}m ${two(s)}s left` : `${m}m ${two(s)}s left`, urgent: true, closed: false };
+  }
   return { text: h > 0 ? `${h}h ${m}m left` : `${Math.max(1, m)}m left`, urgent: true, closed: false };
 }
 

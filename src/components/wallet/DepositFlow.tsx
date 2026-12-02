@@ -10,48 +10,12 @@ import { assetsIn, coinOn, networkName, networksFor } from "@/lib/wallet/crypto"
 import { NOTHING_ARRIVED_AFTER_MS, depositUpdates, type DepositQuery } from "@/lib/wallet/deposit";
 import { confirmationsText } from "@/lib/wallet/format";
 import type { DepositAddress, DepositOption } from "@/types/wallet";
-import { ButtonLink, CopyButton, EmptyState, FormError, Icon, StickyActionBar } from "@/components/ui";
-import { cn } from "@/lib/utils/cn";
+import { ButtonLink, ChoiceCard, CopyButton, EmptyState, FormError, Icon, StickyActionBar } from "@/components/ui";
 import { AddressQr } from "./AddressQr";
 
 /** A whole number of coins with cents only when needed: "10 USDT", "350.50 USDT". */
 const coins = (cents: number, asset: string) =>
   `${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })} ${asset}`;
-
-function Choice({
-  name,
-  checked,
-  disabled,
-  onChange,
-  title,
-  detail,
-  aside,
-}: {
-  name: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: () => void;
-  title: string;
-  detail?: string;
-  aside?: string;
-}) {
-  return (
-    <label
-      className={cn(
-        "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors",
-        checked ? "border-pine-900 bg-pine-50" : "border-ink-900/15 hover:border-ink-900/40",
-        disabled && "cursor-not-allowed opacity-60 hover:border-ink-900/15",
-      )}
-    >
-      <input type="radio" name={name} checked={checked} disabled={disabled} onChange={onChange} className="size-5 accent-pine-900" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-ink-900">{title}</span>
-        {detail && <span className="mt-0.5 block text-xs text-ink-500">{detail}</span>}
-      </span>
-      {aside && <span className="shrink-0 text-xs font-semibold text-ink-500">{aside}</span>}
-    </label>
-  );
-}
 
 /**
  * Deposit (flow F6): pick the coin and network, then the investor's own
@@ -98,7 +62,7 @@ export function DepositFlow({ currency, options, query }: { currency: string; op
           {assetsIn(options).map((a) => {
             const open = networksFor(options, a).some((o) => o.depositsOpen);
             return (
-              <Choice
+              <ChoiceCard
                 key={a}
                 name="deposit-asset"
                 checked={asset === a}
@@ -118,7 +82,7 @@ export function DepositFlow({ currency, options, query }: { currency: string; op
         <p className="mt-1 text-xs text-ink-500">Pick the network your wallet or exchange will send on.</p>
         <div className="mt-2 space-y-2">
           {networksFor(options, asset).map((o) => (
-            <Choice
+            <ChoiceCard
               key={o.network}
               name="deposit-network"
               checked={network === o.network}
