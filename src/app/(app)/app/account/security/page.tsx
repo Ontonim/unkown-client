@@ -8,7 +8,8 @@ import { SignedIn } from "@/components/app-shell/SignedIn";
 import { DeviceList } from "@/components/account/DeviceList";
 import { PasswordForm } from "@/components/account/PasswordForm";
 import { TwoFactorSection } from "@/components/account/TwoFactorSection";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
+import { SecuritySkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 export const metadata: Metadata = { title: "Security · Account" };
 
@@ -50,17 +51,6 @@ async function SecurityData({ user }: { user: User }) {
       <Section id="password-title" title="Change password">
         <PasswordForm />
       </Section>
-    </div>
-  );
-}
-
-function SecuritySkeleton() {
-  return (
-    <div className="max-w-xl space-y-6">
-      <Skeleton className="h-6 w-48" />
-      <Skeleton className="h-24 w-full rounded-2xl" />
-      <Skeleton className="h-6 w-40" />
-      <Skeleton className="h-32 w-full rounded-2xl" />
     </div>
   );
 }

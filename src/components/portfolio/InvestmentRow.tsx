@@ -3,11 +3,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useInvestmentPhase } from "@/hooks/portfolio/usePortfolioScreens";
+import { useCountdown } from "@/hooks/shared/useCountdown";
 import { investmentHref, profitText, termText } from "@/lib/portfolio/portfolio";
 import { formatCents } from "@/lib/utils/format";
 import { formatStamp } from "@/lib/wallet/format";
 import type { Investment } from "@/types/investment";
-import { Icon } from "@/components/ui";
+import { Icon, LinkPendingChevron } from "@/components/ui";
 import { planLabels } from "@/components/products/planLabels";
 import { Countdown } from "@/components/invest/Countdown";
 import { cn } from "@/lib/utils/cn";
@@ -18,15 +19,23 @@ import { cn } from "@/lib/utils/cn";
  */
 export function InvestmentRow({ investment: inv }: { investment: Investment }) {
   const phase = useInvestmentPhase(inv);
+  // Amber in the last hour, so what's about to pay out stands out in the list.
+  const msLeft = useCountdown(inv.maturesAt);
+  const soon = phase === "counting" && msLeft !== null && msLeft < 3_600_000;
   const money = (cents: number) => formatCents(cents, inv.currency);
   const low = inv.plan === "low_risk";
 
   let main = money(inv.currentValueCents);
-  let sub: ReactNode = <span className="text-ink-500">Calculating</span>;
+  let sub: ReactNode = (
+    <span className="inline-flex items-center gap-1.5 text-ink-500">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-lime-500 motion-safe:animate-pulse" />
+      Working out your result
+    </span>
+  );
   if (phase === "counting") {
     sub = (
       <span className="text-ink-500">
-        {low ? "Unlocks in" : "Returns in"} <Countdown to={inv.maturesAt} announce={false} className="font-medium text-ink-900" />
+        {low ? "Unlocks in" : "Returns in"} <Countdown to={inv.maturesAt} announce={false} className={cn("font-medium", soon ? "text-caution-700" : "text-ink-900")} />
       </span>
     );
   } else if (phase === "paid_out" && inv.result) {
@@ -71,7 +80,7 @@ export function InvestmentRow({ investment: inv }: { investment: Investment }) {
           <span className="tabular block text-[15px] font-semibold text-ink-900">{main}</span>
           <span className="tabular block text-xs">{sub}</span>
         </span>
-        <Icon name="chevronRight" className="size-4 shrink-0 text-ink-500" />
+        <LinkPendingChevron />
       </Link>
     </li>
   );

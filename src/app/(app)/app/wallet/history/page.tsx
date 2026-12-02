@@ -6,8 +6,9 @@ import type { TransactionFilter } from "@/types/wallet";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
 import { HistoryView } from "@/components/wallet/HistoryView";
+import { HistorySkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 export const metadata: Metadata = { title: "History · Wallet" };
 
@@ -41,19 +42,4 @@ async function HistoryData({ filter }: { filter: TransactionFilter }) {
   if (!res.ok) return <ErrorState title="Your history didn't load" message={res.error.message} />;
   // A new filter is a new list: the key resets Show more.
   return <HistoryView key={filter} filter={filter} initial={res.data} />;
-}
-
-function HistorySkeleton() {
-  return (
-    <div className="space-y-4">
-      <div className="flex gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-10 w-24 rounded-full" />
-        ))}
-      </div>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <Skeleton key={i} className="h-14 w-full" />
-      ))}
-    </div>
-  );
 }

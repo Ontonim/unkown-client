@@ -6,8 +6,9 @@ import { newAddressHref, WITHDRAW_PATH } from "@/lib/wallet/withdraw";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { ButtonLink, EmptyState, ErrorState, Skeleton } from "@/components/ui";
+import { ButtonLink, EmptyState, ErrorState } from "@/components/ui";
 import { WithdrawFlow } from "@/components/wallet/WithdrawFlow";
+import { WithdrawSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 export const metadata: Metadata = { title: "Withdraw · Wallet" };
 
@@ -49,17 +50,4 @@ async function WithdrawData() {
     );
   }
   return <WithdrawFlow summary={summary.data} addresses={addresses.data} options={options.data.options} />;
-}
-
-function WithdrawSkeleton() {
-  return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        {[0, 1].map((i) => (
-          <Skeleton key={i} className="h-16" />
-        ))}
-      </div>
-      <Skeleton className="h-12 w-full" />
-    </div>
-  );
 }

@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { AccountSummarySkeleton } from "@/components/home/AccountSummary";
 import { HomeView } from "@/components/home/HomeView";
-import { PullToRefresh, Skeleton } from "@/components/ui";
+import { PullToRefresh } from "@/components/ui";
+import { HomeSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 export default function HomePage() {
   return (
@@ -14,18 +14,5 @@ export default function HomePage() {
         </Suspense>
       </PullToRefresh>
     </AppPage>
-  );
-}
-
-function HomeSkeleton() {
-  return (
-    <div className="space-y-8">
-      <AccountSummarySkeleton />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-80 rounded-2xl" />
-        ))}
-      </div>
-    </div>
   );
 }

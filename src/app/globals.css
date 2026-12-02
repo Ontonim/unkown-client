@@ -269,6 +269,17 @@
     animation-delay: calc(var(--i, 0) * 70ms + 650ms);
   }
 
+  /* App screens: blocks settle in one after another when the screen opens, once. */
+  .stagger > * {
+    animation: fade-in 0.7s var(--ease-luxe) both;
+  }
+  .stagger > :nth-child(2) { animation-delay: 60ms; }
+  .stagger > :nth-child(3) { animation-delay: 120ms; }
+  .stagger > :nth-child(4) { animation-delay: 180ms; }
+  .stagger > :nth-child(5) { animation-delay: 240ms; }
+  .stagger > :nth-child(6) { animation-delay: 300ms; }
+  .stagger > :nth-child(n + 7) { animation-delay: 360ms; }
+
 }
 
 /* Scroll reveal. Only hides content when JavaScript runs (the reveal hook

@@ -5,8 +5,9 @@ import { ADDRESSES_PATH, NEW_ADDRESS_PATH, WITHDRAW_PATH, newAddressHref } from 
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
 import { AddressForm } from "@/components/wallet/AddressForm";
+import { AddressFormSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 export const metadata: Metadata = { title: "Add a withdrawal address · Wallet" };
 
@@ -20,7 +21,7 @@ export default function NewAddressPage({ searchParams }: PageProps<"/app/wallet/
         <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-900">Add a withdrawal address</h1>
         <p className="mt-1.5 text-[15px] text-ink-500">The wallet we send your money to. We&apos;ll text you a code to confirm it.</p>
         <div className="mt-6">
-          <Suspense fallback={<FormSkeleton />}>
+          <Suspense fallback={<AddressFormSkeleton />}>
             <NewAddressLoader searchParams={searchParams} />
           </Suspense>
         </div>
@@ -53,16 +54,5 @@ async function NewAddressData({ withdraw }: { withdraw: boolean }) {
       doneHref={withdraw ? WITHDRAW_PATH : ADDRESSES_PATH}
       doneLabel={withdraw ? "Back to withdraw" : "See your addresses"}
     />
-  );
-}
-
-function FormSkeleton() {
-  return (
-    <div className="space-y-6">
-      <Skeleton className="h-14 w-full" />
-      <Skeleton className="h-12 w-full" />
-      <Skeleton className="h-11 w-48 rounded-full" />
-      <Skeleton className="h-12 w-full" />
-    </div>
   );
 }

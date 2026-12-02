@@ -172,3 +172,49 @@ export function usePopover(pathname: string | null) {
 
   return { open, setOpen, toggle: () => setOpen((o) => !o), close: () => setOpen(false), root, button };
 }
+
+/**
+ * A number that glides from its last value to a new one when it changes
+ * (the balance after a deposit or an investment). The first value shows as
+ * is; reduced motion jumps straight to the new value. `changed` counts the
+ * changes, to key a one-off flash.
+ */
+export function useTween(value: number, durationMs = 900) {
+  const [display, setDisplay] = useState(value);
+  const [changed, setChanged] = useState(0);
+  // A new value: count it during render (React's "adjust state on prop change"), animate in the effect.
+  const [target, setTarget] = useState(value);
+  if (target !== value) {
+    setTarget(value);
+    setChanged((c) => c + 1);
+  }
+  const from = useRef(value);
+
+  useEffect(() => {
+    const start = from.current;
+    if (start === value) return;
+    from.current = value;
+    const ms = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : durationMs;
+    let frame = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const t = ms === 0 ? 1 : Math.min((now - t0) / ms, 1);
+      setDisplay(start + (value - start) * easeOutExpo(t));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, durationMs]);
+
+  return { display, changed };
+}
+
+/** One short buzz when a screen opens, on phones that support it (a confirmed investment). */
+export function useVibrateOnce(pattern: number | number[] = 30) {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    navigator.vibrate?.(pattern);
+    // Once per mount, whatever the pattern.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}

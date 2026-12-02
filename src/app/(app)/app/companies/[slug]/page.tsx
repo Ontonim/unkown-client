@@ -7,7 +7,8 @@ import { isSlug } from "@/lib/browse/query";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { CompanyView } from "@/components/companies/CompanyView";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
+import { CompanySkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 /** The company's name in the browser tab and history. */
 export async function generateMetadata({ params }: PageProps<"/app/companies/[slug]">): Promise<Metadata> {
@@ -46,25 +47,4 @@ async function CompanyData({ slug }: { slug: string }) {
   // Closed-round dates read the clock (the year shows only when it isn't this one): render per request.
   await connection();
   return <CompanyView company={res.data} />;
-}
-
-function CompanySkeleton() {
-  return (
-    <div className="space-y-5">
-      <Skeleton className="h-11 w-20" />
-      <div className="flex gap-4">
-        <Skeleton className="size-16 rounded-lg" />
-        <div className="flex-1 space-y-2">
-          <Skeleton className="h-7 w-48" />
-          <Skeleton className="h-4 w-40" />
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-16" />
-        ))}
-      </div>
-      <Skeleton className="h-40 w-full rounded-2xl" />
-    </div>
-  );
 }

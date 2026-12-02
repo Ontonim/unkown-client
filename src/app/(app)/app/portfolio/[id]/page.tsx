@@ -7,7 +7,8 @@ import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { InvestmentView } from "@/components/portfolio/InvestmentView";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
+import { InvestmentSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 /** "Premium tea blend · Portfolio" rather than a generic "Investment". */
 export async function generateMetadata({ params }: PageProps<"/app/portfolio/[id]">): Promise<Metadata> {
@@ -44,22 +45,4 @@ async function InvestmentData({ id }: { id: string }) {
   }
   // The timeline is extra: if only it fails, the rest of the page still shows.
   return <InvestmentView initial={investment.data} events={events.ok ? events.data : null} />;
-}
-
-function InvestmentSkeleton() {
-  return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <Skeleton className="h-6 w-16 rounded-full" />
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-4 w-40" />
-      </div>
-      <Skeleton className="h-44 w-full rounded-2xl" />
-      <div className="space-y-2">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-10 w-full" />
-        ))}
-      </div>
-    </div>
-  );
 }

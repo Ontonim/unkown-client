@@ -21,7 +21,7 @@ export function QuickActions() {
             <Link href={a.href} className="group flex w-[72px] flex-col items-center gap-1.5 text-center">
               <span
                 className={cn(
-                  "flex size-14 items-center justify-center rounded-full transition-colors",
+                  "flex size-14 items-center justify-center rounded-full transition-[background-color,transform] duration-150 group-active:scale-90",
                   a.primary ? "bg-lime-400 text-pine-950 group-hover:bg-lime-300" : "bg-sand-100 text-ink-900 group-hover:bg-pine-100",
                 )}
               >

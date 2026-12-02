@@ -3,7 +3,7 @@ import { formatCents } from "@/lib/utils/format";
 import { signedCents } from "@/lib/wallet/format";
 import type { PortfolioSummary } from "@/types/investment";
 import { BrandPanel, PanelEyebrow, onDarkTone } from "@/components/app-shell/BrandPanel";
-import { Skeleton } from "@/components/ui";
+import { CountUpMoney, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -21,7 +21,9 @@ export function PortfolioSummaryCard({ summary }: { summary: PortfolioSummary })
         <h2 id="portfolio-value">
           <PanelEyebrow>Current value</PanelEyebrow>
         </h2>
-        <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">{money(summary.currentValueCents)}</p>
+        <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+          <CountUpMoney cents={summary.currentValueCents} currency={summary.currency} />
+        </p>
         {summary.investedNowCents > 0 && (
           <p className="mt-3 inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-sm">
             <span className={cn("tabular font-semibold", onDarkTone(change))}>

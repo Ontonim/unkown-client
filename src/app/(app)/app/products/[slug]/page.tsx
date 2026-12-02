@@ -8,7 +8,8 @@ import { AppPage } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { ProductView } from "@/components/products/ProductView";
 import { SimilarProducts } from "@/components/products/SimilarProducts";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
+import { ProductSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 /** The product's name in the browser tab, history and for screen readers ("Premium tea blend · Vestora"). */
 export async function generateMetadata({ params }: PageProps<"/app/products/[slug]">): Promise<Metadata> {
@@ -59,26 +60,5 @@ async function ProductData({ slug, kycStatus, tab }: { slug: string; kycStatus: 
         <SimilarProducts slug={slug} category={product.data.category} />
       </Suspense>
     </>
-  );
-}
-
-function ProductSkeleton() {
-  return (
-    <div className="space-y-5">
-      <Skeleton className="h-11 w-20" />
-      <div className="flex gap-4">
-        <Skeleton className="size-20 rounded-2xl" />
-        <div className="flex-1 space-y-2">
-          <Skeleton className="h-7 w-48" />
-          <Skeleton className="h-4 w-32" />
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-16" />
-        ))}
-      </div>
-      <Skeleton className="h-72 w-full rounded-2xl" />
-    </div>
   );
 }

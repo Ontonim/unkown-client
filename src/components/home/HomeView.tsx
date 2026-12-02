@@ -6,12 +6,13 @@ import type { User } from "@/types/auth";
 import { BrandPanel } from "@/components/app-shell/BrandPanel";
 import { AccountSummary } from "./AccountSummary";
 import { CategoryChips } from "./CategoryChips";
+import { Greeting } from "./Greeting";
 import { HomeSection } from "./HomeSection";
 import { LearnSection } from "./LearnSection";
 import { LiveStrip } from "./LiveStrip";
 import { ProductRail, ProductRailSkeleton, ProductRow } from "./ProductRail";
 import { QuickActions } from "./QuickActions";
-import { ReturningSoon } from "./ReturningSoon";
+import { AutoRenewNudge, ReturningSoon } from "./ReturningSoon";
 import { StartChecklist } from "./StartChecklist";
 
 /** Home's top panel: the greeting, then either the get-started steps or the balance. */
@@ -19,7 +20,7 @@ function HomePanel({ username, children }: { username: string; children: ReactNo
   return (
     <BrandPanel className="rounded-3xl">
       <section className="p-6 sm:p-8">
-        <h1 className="text-xl font-semibold text-white sm:text-2xl">Hello, {username}</h1>
+        <Greeting username={username} />
         <div className="mt-6">{children}</div>
       </section>
     </BrandPanel>
@@ -47,12 +48,17 @@ export async function HomeView({ user }: { user: User }) {
   const started = user.kycStatus === "approved" && hasInvested;
   const returning = home.ok ? home.data.returningSoon : [];
   const suggested = home.ok ? home.data.suggested : [];
+  // The investor's own next payout, for one line in the panel.
+  const nextPayout =
+    returning
+      .filter((i) => i.status === "active")
+      .sort((a, b) => Date.parse(a.maturesAt) - Date.parse(b.maturesAt))[0] ?? null;
 
   return (
-    <div className="space-y-10">
+    <div className="stagger space-y-10">
       <div className="space-y-6">
         <HomePanel username={user.username}>
-          {started ? <AccountSummary /> : <StartChecklist kycStatus={user.kycStatus} hasMoney={hasMoney} hasInvested={hasInvested} />}
+          {started ? <AccountSummary userKey={user.username} nextPayout={nextPayout} /> : <StartChecklist kycStatus={user.kycStatus} hasMoney={hasMoney} hasInvested={hasInvested} />}
         </HomePanel>
         <QuickActions />
       </div>
@@ -62,6 +68,7 @@ export async function HomeView({ user }: { user: User }) {
       </Suspense>
 
       {returning.length > 0 && <ReturningSoon investments={returning} />}
+      <AutoRenewNudge investments={returning} />
 
       {suggested.length > 0 && (
         <HomeSection id="suggested-title" title="Picked for you" href="/app/explore">

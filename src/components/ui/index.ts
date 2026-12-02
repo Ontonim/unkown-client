@@ -25,6 +25,8 @@ export { Icon, Monogram, type IconName } from "./Icon";
 export { IconTile } from "./IconTile";
 export { CheckItem } from "./CheckItem";
 export { CountUp } from "./CountUp";
+export { CountUpMoney } from "./CountUpMoney";
+export { LinkPendingChevron } from "./LinkPendingChevron";
 
 // States
 export { Skeleton } from "./Skeleton";

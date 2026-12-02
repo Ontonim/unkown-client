@@ -90,7 +90,7 @@ export function ProductView({
         </div>
 
         <header className="mt-2 flex items-start gap-4">
-          <ProductImage src={product.imageUrl} className="size-20 shrink-0 rounded-2xl sm:size-24" />
+          <ProductImage src={product.imageUrl} name={product.name} className="size-20 shrink-0 rounded-2xl sm:size-24" />
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-900">{product.name}</h1>
             <Link

@@ -7,8 +7,9 @@ import type { KycStatus } from "@/types/auth";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { ButtonLink, EmptyState, ErrorState, Skeleton } from "@/components/ui";
+import { ButtonLink, EmptyState, ErrorState } from "@/components/ui";
 import { DepositFlow } from "@/components/wallet/DepositFlow";
+import { DepositSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 export const metadata: Metadata = { title: "Deposit · Wallet" };
 
@@ -53,20 +54,4 @@ async function DepositData({ kycStatus, query }: { kycStatus: KycStatus; query: 
   const res = await getDepositOptions();
   if (!res.ok) return <ErrorState title="Deposits didn't load" message={res.error.message} />;
   return <DepositFlow currency={res.data.currency} options={res.data.options} query={query} />;
-}
-
-function DepositSkeleton() {
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Skeleton className="h-14" />
-        <Skeleton className="h-14" />
-      </div>
-      <div className="space-y-2">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-16" />
-        ))}
-      </div>
-    </div>
-  );
 }

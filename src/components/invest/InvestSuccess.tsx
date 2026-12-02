@@ -1,6 +1,7 @@
 "use client";
 
 import { useCancelFlow } from "@/hooks/invest/useInvestScreens";
+import { useVibrateOnce } from "@/hooks/ui/useUi";
 import { formatCents } from "@/lib/utils/format";
 import { formatWhen } from "@/lib/wallet/format";
 import type { Investment } from "@/types/investment";
@@ -18,6 +19,8 @@ import { Countdown } from "./Countdown";
  */
 export function InvestSuccess({ initial }: { initial: Investment }) {
   const { investment, cancelled, canCancel, msLeft, open, error, pending, askCancel, keep, confirmCancel } = useCancelFlow(initial);
+  // A short buzz on phones as the check pops in: the money has really gone in.
+  useVibrateOnce([20, 40, 30]);
   const money = (cents: number) => formatCents(cents, investment.currency);
   const low = investment.plan === "low_risk";
   const productHref = `/app/products/${encodeURIComponent(investment.product.slug)}`;
