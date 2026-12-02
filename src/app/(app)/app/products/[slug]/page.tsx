@@ -7,9 +7,16 @@ import { isSlug } from "@/lib/browse/query";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { ProductView } from "@/components/products/ProductView";
+import { SimilarProducts } from "@/components/products/SimilarProducts";
 import { ErrorState, Skeleton } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Product" };
+/** The product's name in the browser tab, history and for screen readers ("Premium tea blend · Vestora"). */
+export async function generateMetadata({ params }: PageProps<"/app/products/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  if (!isSlug(slug)) return { title: "Product" };
+  const res = await getProduct(slug);
+  return { title: res.ok ? res.data.name : "Product" };
+}
 
 export default function ProductPage({ params, searchParams }: PageProps<"/app/products/[slug]">) {
   return (
@@ -45,7 +52,14 @@ async function ProductData({ slug, kycStatus, tab }: { slug: string; kycStatus: 
     if (product.status === 404) notFound();
     return <ErrorState title="This product didn't load" message={product.error.message} />;
   }
-  return <ProductView product={product.data} unitValue={unitValue.ok ? unitValue.data : null} kycStatus={kycStatus} initialTab={tab} />;
+  return (
+    <>
+      <ProductView product={product.data} unitValue={unitValue.ok ? unitValue.data : null} kycStatus={kycStatus} initialTab={tab} />
+      <Suspense fallback={null}>
+        <SimilarProducts slug={slug} category={product.data.category} />
+      </Suspense>
+    </>
+  );
 }
 
 function ProductSkeleton() {

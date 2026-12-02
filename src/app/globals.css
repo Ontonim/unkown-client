@@ -46,8 +46,12 @@
   --color-success-500: #2d7258;
   --color-success-700: #174b39;
   --color-caution-50: #f8ecd6;
+  /* Amber fills and dots only (charts, the Wallet bar), never text. */
+  --color-caution-400: #e9a23b;
   --color-caution-700: #8c5200;
   --color-danger-50: #f8e5e1;
+  /* Loss text on pine panels only: 7.4:1 on pine-900. */
+  --color-danger-300: #ffb3a6;
   --color-danger-700: #a52a1c;
 
   --radius-xl: 0.625rem;
@@ -203,6 +207,20 @@
   }
 }
 
+/* A figure that just changed: a short lime wash behind it, then nothing. */
+@keyframes flash {
+  from {
+    background-color: var(--color-lime-200);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@utility animate-flash {
+  animation: flash 1.6s ease-out both;
+}
+
 @utility animate-pop {
   animation: pop 0.3s var(--ease-luxe) both;
 }
@@ -251,9 +269,13 @@
     animation-delay: calc(var(--i, 0) * 70ms + 650ms);
   }
 
-  /* Scroll reveal. `html.motion` is set by an inline script before first
-     paint, so without JavaScript nothing is ever hidden. */
-  html.motion .reveal {
+}
+
+/* Scroll reveal. Only hides content when JavaScript runs (the reveal hook
+   then shows it), so without JS, or in browsers that don't know the
+   `scripting` feature, nothing is ever hidden. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .reveal {
     opacity: 0;
     transform: translateY(22px);
     transition:
@@ -262,19 +284,19 @@
     transition-delay: var(--stagger, 0ms);
   }
 
-  html.motion .reveal.is-in {
+  .reveal.is-in {
     opacity: 1;
     transform: none;
   }
 
   /* Progress bars inside a revealed block fill from the left. */
-  html.motion .reveal .grow-x {
+  .reveal .grow-x {
     transform: scaleX(0);
     transition: transform 1.3s var(--ease-luxe);
     transition-delay: calc(var(--stagger, 0ms) + 250ms + var(--i, 0) * 90ms);
   }
 
-  html.motion .reveal.is-in .grow-x {
+  .reveal.is-in .grow-x {
     transform: none;
   }
 }

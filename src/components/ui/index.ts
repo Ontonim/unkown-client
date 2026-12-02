@@ -35,6 +35,7 @@ export { PullToRefresh } from "./PullToRefresh";
 export { Stepper } from "./Stepper";
 export { StickyActionBar } from "./StickyActionBar";
 export { SegmentedControl } from "./SegmentedControl";
+export { ChoiceCard } from "./ChoiceCard";
 export { Switch } from "./Switch";
 export { Tabs } from "./Tabs";
 export { Sheet } from "./Sheet";

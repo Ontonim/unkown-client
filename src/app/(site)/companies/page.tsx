@@ -125,7 +125,7 @@ export default async function CompaniesPage() {
                 <span aria-hidden="true" className="size-1 rounded-full bg-ink-400/60" />
                 <span>Decision in 3–6 weeks</span>
                 <span aria-hidden="true" className="size-1 rounded-full bg-ink-400/60" />
-                <Link href="/companies#eligibility" className="underline-offset-4 hover:text-ink-900 hover:underline">
+                <Link href="/companies#eligibility" className="inline-flex min-h-6 items-center underline-offset-4 hover:text-ink-900 hover:underline">
                   Who can apply
                 </Link>
               </p>

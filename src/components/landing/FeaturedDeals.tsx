@@ -41,8 +41,9 @@ export function FeaturedDeals({ deals, count = 3 }: { deals: Deal[]; count?: num
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" aria-live="polite">
-        {shown.map((deal) => (
-          <DealCard key={`${view}-${deal.slug}`} deal={deal} className="reveal" />
+        {/* Phones show two cards (the button below opens the full list); larger screens show all. */}
+        {shown.map((deal, i) => (
+          <DealCard key={`${view}-${deal.slug}`} deal={deal} className={cn("reveal", i >= 2 && "max-md:hidden")} />
         ))}
       </div>
     </div>

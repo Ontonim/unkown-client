@@ -15,7 +15,13 @@ import { SignedIn } from "@/components/app-shell/SignedIn";
 import { InvestFlow } from "@/components/invest/InvestFlow";
 import { ButtonLink, EmptyState, ErrorState, Skeleton } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Invest" };
+/** "Invest in Premium tea blend". */
+export async function generateMetadata({ params }: PageProps<"/app/products/[slug]/invest">): Promise<Metadata> {
+  const { slug } = await params;
+  if (!isSlug(slug)) return { title: "Invest" };
+  const res = await getProduct(slug);
+  return { title: res.ok ? `Invest in ${res.data.name}` : "Invest" };
+}
 
 /**
  * Invest (flows F4, F5 and F7 in docs/investor-app-plan.md). A page rather
@@ -83,7 +89,7 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
   }
 
   const p = product.data;
-  const header = <Header slug={slug} title={`Invest in ${p.name}`} subtitle={p.company.name} />;
+  const header = <Header slug={slug} title={`Invest in ${p.name}`} />;
   const reason = closedReason(p);
   if (reason || !firstPlan(p.plans)) {
     return (

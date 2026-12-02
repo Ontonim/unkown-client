@@ -2,6 +2,7 @@
 
 import { universalApi, type ApiResult } from "@/actions/universal-api";
 import {
+  getProduct,
   getQuestions,
   getSales,
   getUnitValue,
@@ -17,6 +18,7 @@ import { isSlug, parseProductQuery, SALES_RANGES, toSearch, UNIT_VALUE_RANGES } 
 import type {
   DocumentLink,
   Page,
+  ProductDetail,
   ProductQuery,
   ProductSummary,
   ProductUpdate,
@@ -51,6 +53,12 @@ export async function loadMoreProducts(query: ProductQuery, cursor: string): Pro
 export async function loadMoreWatchlist(cursor: string): Promise<ActionResult<Page<ProductSummary>>> {
   if (!isCursor(cursor)) return bad("cursor", "Missing page.");
   return toAction(await getWatchlist(cursor));
+}
+
+/** The product again, for its live funding figures (the product page re-reads it every 15 seconds). */
+export async function loadProduct(slug: string): Promise<ActionResult<ProductDetail>> {
+  if (!isSlug(slug)) return bad("slug", "Unknown product.");
+  return toAction(await getProduct(slug));
 }
 
 export async function loadUnitValue(slug: string, range: UnitValueRange): Promise<ActionResult<UnitValueSeries>> {

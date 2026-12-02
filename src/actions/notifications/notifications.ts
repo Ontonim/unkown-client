@@ -38,3 +38,8 @@ export async function markNotificationsRead(which: string[] | "all"): Promise<Ac
   });
   return res.ok ? { ok: true, data: null } : { ok: false, error: res.error };
 }
+
+/** 51. The newest page of notifications, for the bell's panel (opened from any screen). */
+export async function loadLatestNotifications(): Promise<ActionResult<Page<AppNotification>>> {
+  return toAction(await getNotifications());
+}

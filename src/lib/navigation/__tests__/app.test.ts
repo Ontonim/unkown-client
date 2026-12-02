@@ -34,12 +34,12 @@ describe("appTitleFor", () => {
     ["/app/wallet/withdraw", "Withdraw"],
     ["/app/wallet/deposit", "Deposit"],
     ["/app/wallet/history/txn_1", "History"],
-    ["/app/wallet/addresses/new", "Withdrawal addresses"],
+    ["/app/wallet/addresses/new", "Addresses"],
     ["/app/account/security", "Security"],
     ["/app/account/statements", "Statements"],
-    ["/app/account/notifications", "Email notifications"],
+    ["/app/account/notifications", "Emails"],
     ["/app/account", "Account"],
-    ["/app/account/identity/selfie", "Identity check"],
+    ["/app/account/identity/selfie", "Identity"],
     ["/app/unknown", "Home"],
   ])("titles %p as %p", (path, title) => {
     expect(appTitleFor(path)).toBe(title);

@@ -18,7 +18,7 @@ export function TextLink({
     <Link
       href={href}
       className={cn(
-        "group inline-flex items-center gap-1.5 border-b pb-0.5 text-sm font-medium transition-colors",
+        "group inline-flex min-h-6 items-center gap-1.5 border-b pb-0.5 text-sm font-medium transition-colors",
         tone === "dark"
           ? "border-ink-900/20 text-ink-900 hover:border-ink-900"
           : "border-white/30 text-white hover:border-white",

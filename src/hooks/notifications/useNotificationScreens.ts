@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useLoadNotifications, useMarkRead } from "@/hooks/notifications/useNotifications";
+import { useLatestNotifications, useLoadNotifications, useMarkRead } from "@/hooks/notifications/useNotifications";
+import { usePopover } from "@/hooks/ui/useUi";
 import { useNow } from "@/hooks/shared/useNow";
 import { groupByDay, notificationHref } from "@/lib/notifications/notifications";
 import type { Page } from "@/types/browse";
@@ -58,4 +59,53 @@ export function useNotificationList(initial: Page<AppNotification>, serverNow: s
   }
 
   return { items, groups, unread, cursor, error, pending, marking, more, markAllRead, open };
+}
+
+/**
+ * The bell's panel: opens over the current screen, loads the newest
+ * notifications the first time it opens (and again on later opens, so it is
+ * never stale), and opens one the same way the full list does.
+ */
+export function useBellPanel(pathname: string | null) {
+  const router = useRouter();
+  const popover = usePopover(pathname);
+  const { loadLatest, pending } = useLatestNotifications();
+  const { markRead, pending: marking } = useMarkRead();
+  const [items, setItems] = useState<AppNotification[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function toggle() {
+    const opening = !popover.open;
+    popover.toggle();
+    if (!opening) return;
+    const res = await loadLatest();
+    if (!res.ok) return setError(res.error.message);
+    setError(null);
+    setItems(res.data.data.slice(0, 6));
+  }
+
+  const markLocal = (ids: string[] | "all") => {
+    const at = new Date().toISOString();
+    setItems((prev) => prev && prev.map((n) => (n.readAt === null && (ids === "all" || ids.includes(n.id)) ? { ...n, readAt: at } : n)));
+  };
+
+  async function markAllRead() {
+    const res = await markRead("all");
+    if (!res.ok) return setError(res.error.message);
+    markLocal("all");
+    router.refresh();
+  }
+
+  function openNotification(n: AppNotification) {
+    if (n.readAt === null) {
+      markLocal([n.id]);
+      void markRead([n.id]).then((res) => res.ok && router.refresh());
+    }
+    const href = notificationHref(n);
+    popover.close();
+    if (href) router.push(href);
+  }
+
+  const unreadHere = items ? items.filter((n) => n.readAt === null).length : 0;
+  return { ...popover, toggle, items, error, loading: pending && items === null, marking, markAllRead, openNotification, unreadHere };
 }

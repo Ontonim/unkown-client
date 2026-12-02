@@ -9,7 +9,13 @@ import { SignedIn } from "@/components/app-shell/SignedIn";
 import { InvestmentView } from "@/components/portfolio/InvestmentView";
 import { ErrorState, Skeleton } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Investment · Portfolio" };
+/** "Premium tea blend · Portfolio" rather than a generic "Investment". */
+export async function generateMetadata({ params }: PageProps<"/app/portfolio/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  if (!isInvestmentId(id)) return { title: "Investment · Portfolio" };
+  const res = await getInvestment(id);
+  return { title: res.ok ? `${res.data.product.name} · Portfolio` : "Investment · Portfolio" };
+}
 
 export default function InvestmentPage({ params }: PageProps<"/app/portfolio/[id]">) {
   return (

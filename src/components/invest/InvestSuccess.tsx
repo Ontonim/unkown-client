@@ -5,6 +5,8 @@ import { formatCents } from "@/lib/utils/format";
 import { formatWhen } from "@/lib/wallet/format";
 import type { Investment } from "@/types/investment";
 import { investmentHref } from "@/lib/portfolio/portfolio";
+import Link from "next/link";
+import { BrandPanel, PanelEyebrow } from "@/components/app-shell/BrandPanel";
 import { ButtonLink, Icon } from "@/components/ui";
 import { planLabels } from "@/components/products/planLabels";
 import { CancelSheet } from "./CancelSheet";
@@ -43,30 +45,33 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
   return (
     <div className="flex flex-col items-center px-2 py-8 text-center">
       <div role="status" className="flex flex-col items-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-success-50 text-success-700 motion-safe:animate-pop">
-          <Icon name="check" className="size-7" />
+        <span className="flex size-16 items-center justify-center rounded-full bg-lime-400 text-pine-950 ring-8 ring-lime-400/25 motion-safe:animate-pop">
+          <Icon name="check" className="size-8" strokeWidth={2.4} />
         </span>
-        <h2 className="mt-4 text-xl font-semibold text-ink-900">Your investment has started</h2>
+        <h2 className="mt-5 text-2xl font-semibold tracking-[-0.02em] text-ink-900">Your investment has started</h2>
         <p className="mt-1.5 max-w-sm text-[15px] text-ink-700">
           <span className="tabular font-semibold">{money(investment.amountCents)}</span> in {investment.product.name}, {planLabels[investment.plan]}.
         </p>
       </div>
 
-      <div className="mt-6 w-full max-w-sm rounded-2xl border border-sand-200 p-5">
-        <p className="text-sm text-ink-500">{low ? "Unlocks in" : "Returns in"}</p>
-        <p className="mt-1 text-3xl font-semibold text-ink-900">
-          <Countdown to={investment.maturesAt} />
-        </p>
-        <p className="mt-1 text-sm text-ink-700">at {formatWhen(investment.maturesAt)}</p>
-        <p className="mt-3 text-xs text-ink-500">
-          Auto-renew is {investment.autoRenew ? "on" : "off"}.
-          {low ? " You can't withdraw this money before it unlocks." : ""}
-        </p>
-      </div>
+      <BrandPanel className="mt-6 w-full max-w-sm rounded-3xl">
+        <div className="p-6">
+          <PanelEyebrow>{low ? "Unlocks in" : "Returns in"}</PanelEyebrow>
+          <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white">
+            <Countdown to={investment.maturesAt} />
+          </p>
+          <p className="mt-1 text-sm text-pine-100">at {formatWhen(investment.maturesAt)}</p>
+          <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
+            <Icon name="refresh" className="size-3.5 text-lime-400" />
+            Auto-renew is {investment.autoRenew ? "on" : "off"}
+          </p>
+          {low && <p className="mt-3 text-xs text-pine-100">You can&apos;t withdraw this money before it unlocks.</p>}
+        </div>
+      </BrandPanel>
 
       <div className="mt-4 w-full max-w-sm text-sm">
         {canCancel ? (
-          <div className="rounded-xl bg-sand-50 px-4 py-3 text-ink-700">
+          <div className="rounded-2xl border border-sand-200 bg-white px-4 py-3 text-ink-700">
             <p>
               Changed your mind? You can cancel for <Countdown to={investment.cancellableUntil} className="font-semibold text-ink-900" /> more and get back{" "}
               {money(investment.amountCents)}.
@@ -85,11 +90,21 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
       </div>
 
       <div className="mt-6 flex w-full max-w-sm flex-col gap-2">
-        <ButtonLink href={investmentHref(investment.id)}>View in portfolio</ButtonLink>
+        <ButtonLink href={investmentHref(investment.id)} arrow>
+          View in portfolio
+        </ButtonLink>
         <ButtonLink href={productHref} variant="secondary">
           Back to product
         </ButtonLink>
       </div>
+
+      <p className="mt-8 text-sm text-ink-500">
+        Or{" "}
+        <Link href="/app/explore" className="font-medium text-pine-700 underline underline-offset-4">
+          look at other products
+        </Link>
+        .
+      </p>
 
       <CancelSheet
         open={open}

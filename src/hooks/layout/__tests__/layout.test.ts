@@ -9,7 +9,6 @@ describe("useRevealOnScroll", () => {
   beforeEach(() => {
     jest.useFakeTimers();
     document.body.innerHTML = "";
-    document.documentElement.classList.add("motion");
     window.IntersectionObserver = jest.fn((callback: IntersectionObserverCallback) => {
       io = { callback, observe: jest.fn(), unobserve: jest.fn(), disconnect: jest.fn() };
       return io;
@@ -17,7 +16,6 @@ describe("useRevealOnScroll", () => {
   });
   afterEach(() => {
     jest.useRealTimers();
-    document.documentElement.classList.remove("motion");
   });
 
   const reveal = (hydrated: boolean) => {
@@ -63,12 +61,6 @@ describe("useRevealOnScroll", () => {
     await Promise.resolve();
     jest.advanceTimersByTime(50);
     expect(io.observe).toHaveBeenCalledTimes(1);
-  });
-
-  it("does nothing without the motion class", () => {
-    document.documentElement.classList.remove("motion");
-    renderHook(() => useRevealOnScroll());
-    expect(window.IntersectionObserver).not.toHaveBeenCalled();
   });
 });
 

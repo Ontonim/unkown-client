@@ -2,10 +2,9 @@ import { changeText } from "@/lib/invest/invest";
 import { formatCents } from "@/lib/utils/format";
 import { signedCents } from "@/lib/wallet/format";
 import type { PortfolioSummary } from "@/types/investment";
+import { BrandPanel, PanelEyebrow, onDarkTone } from "@/components/app-shell/BrandPanel";
 import { Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
-
-const tone = (cents: number) => (cents > 0 ? "text-success-700" : cents < 0 ? "text-danger-700" : "text-ink-500");
 
 /**
  * The top of Portfolio: what the running investments are worth now, what
@@ -17,45 +16,47 @@ export function PortfolioSummaryCard({ summary }: { summary: PortfolioSummary })
   const change = summary.currentValueCents - summary.investedNowCents;
   const profit = summary.allTimeProfitCents;
   return (
-    <section aria-labelledby="portfolio-value" className="rounded-2xl border border-sand-200 p-5">
-      <h2 id="portfolio-value" className="text-sm font-normal text-ink-500">
-        Current value
-      </h2>
-      <p className="tabular mt-1 text-3xl font-semibold tracking-[-0.02em] text-ink-900">{money(summary.currentValueCents)}</p>
-      {summary.investedNowCents > 0 && (
-        <p className="mt-1 text-sm">
-          <span className={cn("tabular font-medium", tone(change))}>
-            {change === 0 ? "No change" : `${changeText(summary.currentValueCents, summary.investedNowCents, money)} ${change > 0 ? "profit" : "loss"}`}
-          </span>{" "}
-          <span className="text-ink-500">so far, not paid out yet</span>
-        </p>
-      )}
-      <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-sand-200 pt-4">
-        <div className="min-w-0">
-          <dt className="text-xs text-ink-500">Invested now</dt>
-          <dd className="tabular mt-0.5 text-[15px] font-semibold text-ink-900">{money(summary.investedNowCents)}</dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="text-xs text-ink-500">All-time profit, after fees</dt>
-          <dd className={cn("tabular mt-0.5 text-[15px] font-semibold", profit === 0 ? "text-ink-900" : tone(profit))}>
-            {signedCents(profit, summary.currency)}
-            {profit < 0 && " loss"}
-          </dd>
-        </div>
-      </dl>
-    </section>
+    <BrandPanel className="rounded-3xl">
+      <section aria-labelledby="portfolio-value" className="p-6 sm:p-8">
+        <h2 id="portfolio-value">
+          <PanelEyebrow>Current value</PanelEyebrow>
+        </h2>
+        <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">{money(summary.currentValueCents)}</p>
+        {summary.investedNowCents > 0 && (
+          <p className="mt-3 inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-sm">
+            <span className={cn("tabular font-semibold", onDarkTone(change))}>
+              {change === 0 ? "No change" : `${changeText(summary.currentValueCents, summary.investedNowCents, money)} ${change > 0 ? "profit" : "loss"}`}
+            </span>
+            <span className="text-pine-100">so far, not paid out yet</span>
+          </p>
+        )}
+        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
+          <div className="min-w-0">
+            <dt className="text-xs text-pine-200">Invested now</dt>
+            <dd className="tabular mt-0.5 text-lg font-semibold text-white">{money(summary.investedNowCents)}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-xs text-pine-200">All-time profit, after fees</dt>
+            <dd className={cn("tabular mt-0.5 text-lg font-semibold", profit === 0 ? "text-white" : onDarkTone(profit))}>
+              {signedCents(profit, summary.currency)}
+              {profit < 0 && " loss"}
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </BrandPanel>
   );
 }
 
 export function PortfolioSummarySkeleton() {
   return (
-    <div className="rounded-2xl border border-sand-200 p-5">
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="mt-2 h-9 w-40" />
-      <Skeleton className="mt-2 h-4 w-48" />
-      <div className="mt-4 grid grid-cols-2 gap-4 border-t border-sand-200 pt-4">
-        <Skeleton className="h-10" />
-        <Skeleton className="h-10" />
+    <div className="rounded-3xl bg-pine-900 p-6 sm:p-8">
+      <Skeleton className="h-3 w-24 bg-white/10!" />
+      <Skeleton className="mt-3 h-10 w-48 bg-white/10!" />
+      <Skeleton className="mt-3 h-6 w-56 rounded-full bg-white/10!" />
+      <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
+        <Skeleton className="h-11 bg-white/10!" />
+        <Skeleton className="h-11 bg-white/10!" />
       </div>
     </div>
   );

@@ -26,7 +26,7 @@ export async function KycBanner() {
   const { text, action, tone } = copy[viewer.user.kycStatus];
   return (
     <div className={cn("border-b border-sand-200 px-4 py-3 text-sm sm:px-6 lg:px-10", tones[tone])}>
-      <p className="mx-auto flex max-w-5xl items-start gap-2.5">
+      <p className="mx-auto flex max-w-6xl items-start gap-2.5">
         <Icon name={tone === "neutral" ? "clock" : "fingerprint"} className="mt-0.5 size-4 shrink-0" />
         <span className="min-w-0 flex-1">
           {text}

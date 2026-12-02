@@ -98,16 +98,29 @@ Caution and danger appear only in risk badges and closing-soon notes. The one ot
 - **TextLink**: underlined with a 1px rule (`border-b`), arrow nudges on hover. `tone="light"` on dark.
 - **Cards**: `rounded-2xl border border-ink-900/10 bg-surface`, hover darkens the border only (no lift).
 - **Lists / steps**: rows separated by hairlines, each starting with a mono index `01`. No numbered circles.
-- **Icons**: 1.4px line icons, `ink-900`, either bare or in a 40px hairline square (`IconTile`). Never in coloured tiles.
+- **Icons**: 1.4px line icons, `ink-900`, either bare or in a 40px hairline square (`IconTile`). Never in coloured tiles on the public site; the app tints them (see below).
 - **Badges**: `.label-mono` text with a 6px status dot; risk badges keep a tinted ring plus text.
 - **FAQ**: hairline accordion rows with a bordered `+` that rotates to `×`.
-- **Company mark**: `pine-900` square, mono initials in white.
+- **Company mark**: `pine-900` square, mono initials in `lime-400`.
 
 ### The signed-in app (`/app`)
 
-The app uses the same tokens with a quieter layout:
+The app uses the same tokens with a quieter layout, but it must still read as Vestora at a glance, not as a white form:
 
-- **Headings**: page title `text-2xl`, section title `text-lg`. No `.display` sizes and no lime bands.
+- **Headings**: page title `text-2xl`, section title `text-lg` with a 4px `lime-500` bar before it. No `.display` sizes and no lime bands.
+- **Brand panel** (`BrandPanel`): Home, Portfolio, Wallet and Account each open with one plain `pine-900` panel (`rounded-3xl`): no rings, grids or glows, and a plain-text label (not a mono eyebrow) above the figure. It holds the greeting and either the next step (a `lime-400` icon tile and an `accent` button) or the account value in white with an `accent` "Add money" button.
+- **Panel contents**: Portfolio shows current value in white with the change in a pill; Wallet shows the total, a stacked bar of where the money is (Available `lime-400`, Locked `pine-300`, High risk `caution-400`, Pending `sand-300`, matching dots on the rows below), and `accent` Deposit / `light` Withdraw; Account shows a `lime-400` initials tile. Gains on pine are `lime-400`, losses `danger-300`, always with a sign and the word.
+- **Home is a hub, not a single card**: panel (three get-started steps until the first investment, then the balance) → four round quick actions (Add money, Invest, Withdraw, History) → today on Vestora, as one sentence plus the two latest events (hidden without real data) → Returning soon → Picked for you (cards) → Browse by category (chips with counts) → Closing soon (cards) → Most popular and Highest estimates (ranked rows, side by side on desktop) → Just added (cards) → "New to this? Start here" reading list with the support email. Every data section hides itself if its data fails or is empty.
+- **Make it feel made by a person, not generated**: don't repeat one device on every block. No lime bars before headings, no subtitle under every heading, no mono eyebrows with dots inside the app, no icons in coloured tiles on lists, settings or guides (bare `pine-700` icons instead), no hover lift on cards. Vary layouts: card rows, ranked rows, chips, plain text lists, a sentence for live activity. Write copy like a person would say it ("Three steps to your first investment", "New to this? Start here"), and don't put the same action twice on one screen.
+- **Icon tiles in the app**: settings rows and empty states use `pine-50` tiles with `pine-700` icons. Portfolio rows tint by plan (Low risk `pine-50`, High risk `caution-50`). Wallet rows tint by type: money in `lime-200`/`lime-700`, investing `pine-50`, withdrawals `pine-900`/`lime-400`, fees `sand-100`.
+- **Controls**: the selected segment is `pine-900` with white text on a `pine-50` track; the selected tab has a `pine-500` underline and `pine-900` text.
+- **Choose one** (`ChoiceCard`): every single choice in the app (coin, network, withdrawal address, plan) is a whole-card radio with a check circle on the right: `pine-900` border and `pine-50` fill when chosen, `sand-200` border otherwise, lime focus ring. No bare radio buttons, no pill chips for choices.
+- **No dead ends**: a detail screen links to what it belongs to (a transaction to its investment) and a finished state offers the next step (verified → Add money).
+- **Signed in on public pages**: the public header shows "My account"; `/login` and `/register` send a signed-in visitor to the app.
+- **Tap targets**: every link and button is at least 24×24 px (WCAG 2.2), "See all" and row actions 44 px tall.
+- **Navigation**: no side nav (it made the app feel like an admin dashboard). Desktop has one white top bar: logo and wordmark, the links (Home, Explore, Portfolio, Wallet, Watchlist) centred with the current one as a `pine-900` pill, then the bell, the balance chip and a round `lime-400` avatar with the investor's initials. The avatar and the bell open menus over the screen, never a new page: the avatar shows who is signed in, the account pages (with the identity status) and Sign out; the bell shows the six newest notifications with "Mark all as read" and "See all notifications". Both close on a click outside, Esc or a route change. On phones the bell's panel spans the width under the top bar. On phones the current tab's icon sits in a `lime-400` pill in the bottom bar. Content is `max-w-6xl`.
+- **Top bar**: the balance chip is `pine-900` with a lime wallet icon; the unread count is `lime-400` on `pine-950`.
+- **Cards**: product cards lift on hover (`pine-300` border, `shadow-lift`). Funding bars are `pine-500` on `pine-50` with a lime leading edge, and all `lime-500` once fully funded. The "High risk" tag is caution; "Low risk" is `pine-50`/`pine-700`. Company initials are `lime-400` on `pine-900`.
 - **Unit value chart** (`UnitValueChart`): the one candlestick allowed. It plots a product's **unit value**, worked out from real sales data, and is always labelled "Unit value", never "price". It loads only on the product page, with a text summary and a table for screen readers. Still no tickers.
 - **Gains and losses**: as in Semantic colours above.
 - **Fees**: two, both only on profit: the transaction fee at payout (`payoutFeePercent`) and the fee on the profit part of a withdrawal (`withdrawalFeePercent`), both in `data/site.ts`. The investor also pays the blockchain's network fee. Never write "one fee" or "our only fee", and show every fee before the investor confirms.

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { IChartApi, ISeriesApi, UTCTimestamp } from "lightweight-charts";
+import { loadProduct, loadUnitValue } from "@/actions/browse/browse";
+import { useLive } from "@/hooks/shared/useLive";
 import {
   useAskQuestion,
   useLoadMoreProducts,
@@ -25,6 +27,7 @@ import type {
   Question,
   SalesRange,
   SalesSeries,
+  ProductDetail,
   UnitValueRange,
   UnitValueSeries,
 } from "@/types/browse";
@@ -278,7 +281,9 @@ export function useUnitValueChart(slug: string, initial: UnitValueSeries | null)
     };
   }, []);
 
-  // Draw the candles whenever they change (or once the chart is ready).
+  // Draw the candles whenever they change (or once the chart is ready). Only a new
+  // range refits the view, so a live update doesn't jump the chart around.
+  const fitted = useRef<string | null>(null);
   useEffect(() => {
     if (!candleSeries.current || !series) return;
     candleSeries.current.setData(
@@ -290,8 +295,29 @@ export function useUnitValueChart(slug: string, initial: UnitValueSeries | null)
         close: k.c,
       })),
     );
-    chart.current?.timeScale().fitContent();
+    if (fitted.current !== series.range) {
+      chart.current?.timeScale().fitContent();
+      fitted.current = series.range;
+    }
   }, [series, ready]);
+
+  // Live: re-read the open range every minute (or listen to the stream once the API has one).
+  // Real candles only; nothing is drawn between updates. `changed` bumps when the latest close moves.
+  const [changed, setChanged] = useState(0);
+  const { updatedAt } = useLive<UnitValueSeries>({
+    poll: () => loadUnitValue(slug, range),
+    everyMs: 60_000,
+    stream: `products/${encodeURIComponent(slug)}/unit-value?range=${range}`,
+    enabled: !pending,
+    onData: (next) => {
+      if (next.range !== range) return;
+      setSeries((prev) => {
+        if (prev && prev.candles.at(-1)?.c !== next.candles.at(-1)?.c) setChanged((n) => n + 1);
+        return next;
+      });
+      setError(null);
+    },
+  });
 
   async function pick(next: UnitValueRange) {
     setRange(next);
@@ -305,5 +331,35 @@ export function useUnitValueChart(slug: string, initial: UnitValueSeries | null)
     }
   }
 
-  return { box, pending, range, series, error, picked, pick };
+  return { box, pending, range, series, error, picked, pick, updatedAt, changed };
+}
+
+/** The media query each copy of the product page's funding panel polls under, so only the one on screen reads the API. */
+const FUNDING_MEDIA = { phone: "(max-width: 1023.98px)", desktop: "(min-width: 1024px)" } as const;
+
+/**
+ * The product page's funding figures, kept live: re-read every 15 seconds (or
+ * streamed once the API has it) while this copy of the panel is on screen.
+ */
+export function useLiveFunding(initial: ProductDetail, where: keyof typeof FUNDING_MEDIA) {
+  const [product, setProduct] = useState(initial);
+  const [onScreen, setOnScreen] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(FUNDING_MEDIA[where]);
+    const sync = () => setOnScreen(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [where]);
+
+  const { updatedAt } = useLive<ProductDetail>({
+    poll: () => loadProduct(initial.slug),
+    everyMs: 15_000,
+    stream: `products/${encodeURIComponent(initial.slug)}/funding`,
+    enabled: onScreen,
+    onData: setProduct,
+  });
+
+  return { product, updatedAt };
 }

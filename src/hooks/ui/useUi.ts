@@ -134,3 +134,41 @@ export function useTabs(keys: string[], initial?: string) {
 
   return { active, select: setActive, onKeyDown, tabRef };
 }
+
+/**
+ * A menu or panel that drops from a button (the account menu, the
+ * notifications panel). Closes on a click outside, on Esc (focus goes back to
+ * the button) and when the route changes.
+ */
+export function usePopover(pathname: string | null) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const [lastPath, setLastPath] = useState(pathname);
+
+  // A new screen closes the popover (adjusting state during render, not in an effect).
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    if (open) setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return { open, setOpen, toggle: () => setOpen((o) => !o), close: () => setOpen(false), root, button };
+}

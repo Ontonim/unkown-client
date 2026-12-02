@@ -1,24 +1,28 @@
 import { currency } from "@/data/site";
 import Link from "next/link";
-import { categoryLabel, closedReason, countriesText, estimateText, type ProductTabId } from "@/lib/browse/format";
+import { categoryLabel, closedReason, countriesText, type ProductTabId } from "@/lib/browse/format";
 import { identityPathFor } from "@/lib/account/account";
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
 import { formatCents } from "@/lib/utils/format";
 import type { KycStatus } from "@/types/auth";
 import type { ProductDetail, UnitValueSeries } from "@/types/browse";
 import { BackLink } from "@/components/app-shell/BackLink";
-import { ButtonLink, Icon, StickyActionBar } from "@/components/ui";
+import { BrandPanel, PanelEyebrow } from "@/components/app-shell/BrandPanel";
+import { ButtonLink, StickyActionBar } from "@/components/ui";
+import { cn } from "@/lib/utils/cn";
+import type { Plan } from "@/types/investment";
+import { planLabels } from "./planLabels";
+import { LiveFunding } from "./LiveFunding";
 import { ProductTabs } from "./ProductTabs";
-import { TimeLeft } from "./TimeLeft";
 import { UnitValueChart } from "./UnitValueChart";
-import { CompanyLogo, FundingBar, ProductImage } from "./Visuals";
+import { CompanyLogo, ProductImage } from "./Visuals";
 import { WatchButton } from "./WatchButton";
 
 function Metric({ label, value }: { label: string; value: string | null }) {
   return (
-    <div className="rounded-xl bg-sand-50 p-3">
+    <div className="py-1">
       <dt className="text-xs text-ink-500">{label}</dt>
-      <dd className={value ? "tabular mt-1 text-[17px] font-semibold text-ink-900" : "mt-1 text-sm text-ink-400"}>
+      <dd className={value ? "tabular mt-0.5 text-lg font-semibold text-ink-900" : "mt-0.5 text-sm text-ink-400"}>
         {value ?? "Not reported"}
       </dd>
     </div>
@@ -26,25 +30,29 @@ function Metric({ label, value }: { label: string; value: string | null }) {
 }
 
 /** The main action, or why there is none: closed, full, or identity check first. */
-function InvestAction({ product, kycStatus }: { product: ProductDetail; kycStatus: KycStatus }) {
+function InvestAction({ product, kycStatus, dark = false }: { product: ProductDetail; kycStatus: KycStatus; dark?: boolean }) {
   const reason = closedReason(product);
-  if (reason) return <p className="rounded-full bg-sand-100 px-5 py-3 text-center text-sm font-medium text-ink-700">{reason}</p>;
+  const note = dark ? "text-center text-xs text-pine-100" : "text-center text-xs text-ink-500";
+  if (reason)
+    return (
+      <p className={cn("rounded-full px-5 py-3 text-center text-sm font-medium", dark ? "bg-white/10 text-white" : "bg-sand-100 text-ink-700")}>{reason}</p>
+    );
   if (kycStatus !== "approved") {
     return (
       <>
-        <ButtonLink href={kycStatus === "pending" ? IDENTITY_PATH : identityPathFor(product.slug)} size="lg">
+        <ButtonLink href={kycStatus === "pending" ? IDENTITY_PATH : identityPathFor(product.slug)} size="lg" variant={dark ? "accent" : "primary"}>
           {kycStatus === "pending" ? "Identity check in progress" : "Verify your identity to invest"}
         </ButtonLink>
-        <p className="text-center text-xs text-ink-500">Capital at risk</p>
+        <p className={note}>Capital at risk</p>
       </>
     );
   }
   return (
     <>
-      <ButtonLink href={`/app/products/${product.slug}/invest`} size="lg">
-        Invest
+      <ButtonLink href={`/app/products/${product.slug}/invest`} size="lg" variant={dark ? "accent" : "primary"} arrow>
+        Invest now
       </ButtonLink>
-      <p className="text-center text-xs text-ink-500">
+      <p className={note}>
         From {formatCents(product.limits.minInvestmentCents, product.campaign.currency)} · Capital at risk
       </p>
     </>
@@ -72,7 +80,6 @@ export function ProductView({
   const m = product.metrics;
   const money = (c: number | null) => (c === null ? null : formatCents(c, m.currency));
   const count = (n: number | null) => (n === null ? null : n.toLocaleString(currency.locale));
-  const estimate = estimateText(product.estimate);
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
@@ -99,7 +106,7 @@ export function ProductView({
           </div>
         </header>
 
-        <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-sand-200 py-4 sm:grid-cols-4">
           <Metric label="Sold in 30 days" value={count(m.unitsSold30d)} />
           <Metric label="Revenue in 30 days" value={money(m.revenue30dCents)} />
           <Metric label="Stock in market" value={m.stockInMarket === null ? null : `${count(m.stockInMarket)} pcs`} />
@@ -111,46 +118,68 @@ export function ProductView({
         </div>
 
         {/* Funding on phones; on desktop it sits in the right column. */}
-        <section aria-label="Funding" className="mt-5 rounded-2xl border border-sand-200 p-4 lg:hidden">
-          <FundingSummary product={product} estimate={estimate} />
-        </section>
+        <BrandPanel className="mt-5 rounded-3xl lg:hidden">
+          <section aria-label="Funding" className="p-5">
+            <LiveFunding initial={product} where="phone" />
+          </section>
+        </BrandPanel>
+
+        <PlanOptions product={product} />
 
         <div className="mt-6">
           <ProductTabs product={product} canAsk={kycStatus === "approved"} initialTab={initialTab} />
         </div>
       </div>
 
-      <aside className="lg:sticky lg:top-24 lg:self-start">
-        <section aria-label="Funding" className="hidden rounded-2xl border border-sand-200 p-5 lg:block">
-          <FundingSummary product={product} estimate={estimate} />
-        </section>
-        <StickyActionBar>
-          <InvestAction product={product} kycStatus={kycStatus} />
-        </StickyActionBar>
+      <aside className="lg:sticky lg:top-28 lg:self-start">
+        <BrandPanel className="hidden rounded-3xl lg:block">
+          <section aria-label="Funding" className="space-y-5 p-6">
+            <PanelEyebrow>Invest in this product</PanelEyebrow>
+            <LiveFunding initial={product} where="desktop" />
+            <div className="flex flex-col gap-2">
+              <InvestAction product={product} kycStatus={kycStatus} dark />
+            </div>
+          </section>
+        </BrandPanel>
+        {/* Phones: the action stays in the thumb zone at the bottom of the screen. */}
+        <div className="lg:hidden">
+          <StickyActionBar>
+            <InvestAction product={product} kycStatus={kycStatus} />
+          </StickyActionBar>
+        </div>
       </aside>
     </div>
   );
 }
 
-function FundingSummary({ product, estimate }: { product: ProductDetail; estimate: string | null }) {
+const planInfo: Record<Plan, { points: string[] }> = {
+  low_risk: {
+    points: ["Your money is locked for 7 or 15 days", "It comes back to your wallet with any profit when it unlocks", "You choose the lock when you invest"],
+  },
+  high_risk: {
+    points: ["Runs for 24 hours", "Pays out to your wallet with a profit or a loss", "Higher possible return, and a real chance of loss"],
+  },
+};
+
+/** The plans this product offers, side by side, so the investor knows the choice before tapping Invest. */
+function PlanOptions({ product }: { product: ProductDetail }) {
+  if (product.plans.length === 0) return null;
   return (
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs text-ink-500">Estimated return</p>
-          <p className="tabular mt-0.5 text-lg font-semibold text-ink-900">{estimate ?? "Not yet"}</p>
-          {product.estimate && (
-            <p className="text-xs text-ink-500">
-              {product.estimate.basis === "history_90d" ? "Based on the last 90 days." : "Company forecast."} Not guaranteed.
-            </p>
-          )}
-        </div>
-        <p className="flex items-center gap-1.5 text-xs text-ink-500">
-          <Icon name="clock" className="size-4" />
-          <TimeLeft endsAt={product.campaign.endsAt} />
-        </p>
-      </div>
-      <FundingBar campaign={product.campaign} />
-    </div>
+    <section aria-labelledby="plans-title" className="mt-8">
+      <h2 id="plans-title" className="text-lg font-semibold text-ink-900">
+        {product.plans.length > 1 ? "Two ways to invest" : "How this investment works"}
+      </h2>
+      <ul className={cn("mt-3 grid gap-5", product.plans.length > 1 && "sm:grid-cols-2")}>
+        {product.plans.map((p) => {
+          const high = p === "high_risk";
+          return (
+            <li key={p} className={cn("border-l-2 pl-4", high ? "border-caution-400" : "border-pine-500")}>
+              <p className="text-[15px] font-semibold text-ink-900">{planLabels[p]}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-700">{planInfo[p].points.join(". ")}.</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

@@ -51,11 +51,11 @@ export default async function DealPage({ params }: PageProps<"/opportunities/[sl
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-500">
               <li className="flex items-center gap-1.5">
-                <Link href="/" className="hover:text-pine-700">Home</Link>
+                <Link href="/" className="inline-flex min-h-6 items-center hover:text-pine-700">Home</Link>
                 <Icon name="chevronRight" className="size-3.5 text-ink-400" />
               </li>
               <li className="flex items-center gap-1.5">
-                <Link href="/opportunities" className="hover:text-pine-700">Opportunities</Link>
+                <Link href="/opportunities" className="inline-flex min-h-6 items-center hover:text-pine-700">Opportunities</Link>
                 <Icon name="chevronRight" className="size-3.5 text-ink-400" />
               </li>
               <li aria-current="page" className="font-medium text-ink-900">{deal.name}</li>

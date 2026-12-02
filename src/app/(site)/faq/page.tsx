@@ -45,7 +45,7 @@ export default function FaqPage() {
               <p className="mt-2 text-sm leading-relaxed">Talk to our investor relations team. {brand.hours}.</p>
               <ul className="mt-6 space-y-3 text-sm">
                 <li>
-                  <a href={`mailto:${brand.email}`} className="flex items-center gap-2.5 text-white hover:text-lime-200">
+                  <a href={`mailto:${brand.email}`} className="flex min-h-6 items-center gap-2.5 text-white hover:text-lime-200">
                     <Icon name="mail" className="size-4 text-lime-400" />
                     {brand.email}
                   </a>

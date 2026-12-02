@@ -1,7 +1,7 @@
 "use client";
 
 import { useNotificationList } from "@/hooks/notifications/useNotificationScreens";
-import { notificationHref, notificationIcon, timeOfDay } from "@/lib/notifications/notifications";
+import { notificationHref, timeOfDay } from "@/lib/notifications/notifications";
 import type { Page } from "@/types/browse";
 import type { AppNotification } from "@/types/notifications";
 import { ButtonLink, EmptyState, FormError, Icon } from "@/components/ui";
@@ -12,9 +12,8 @@ function Row({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
   const opens = notificationHref(n) !== null;
   const inner = (
     <>
-      <span className={cn("mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl", unread ? "bg-pine-50 text-pine-900" : "bg-sand-100 text-ink-500")}>
-        <Icon name={notificationIcon[n.type]} className="size-[18px]" />
-      </span>
+      {/* Same as the bell's panel: a lime dot marks unread, no icon tile. */}
+      <span aria-hidden="true" className={cn("mt-2 size-2 shrink-0 rounded-full", unread ? "bg-lime-500" : "bg-transparent")} />
       <span className="min-w-0 flex-1">
         <span className={cn("block text-[15px]", unread ? "font-semibold text-ink-900" : "text-ink-700")}>
           {unread && <span className="sr-only">Unread: </span>}
@@ -23,7 +22,6 @@ function Row({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
         {n.body && <span className="mt-0.5 block text-sm text-ink-500">{n.body}</span>}
         <span className="tabular mt-1 block text-xs text-ink-500">{timeOfDay(n.createdAt)}</span>
       </span>
-      {unread && <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-pine-700" />}
       {opens && <Icon name="chevronRight" className="mt-2 size-4 shrink-0 text-ink-500" />}
     </>
   );
@@ -31,7 +29,7 @@ function Row({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
   return (
     <li>
       {opens || unread ? (
-        <button type="button" onClick={onOpen} className={cn(box, "min-h-16 hover:bg-sand-50")}>
+        <button type="button" onClick={onOpen} className={cn(box, "min-h-16 transition-colors hover:bg-pine-50/60")}>
           {inner}
         </button>
       ) : (

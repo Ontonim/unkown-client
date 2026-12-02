@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { investmentHref } from "@/lib/portfolio/portfolio";
 import { formatCents } from "@/lib/utils/format";
 import { coinOn, shortAddress } from "@/lib/wallet/crypto";
 import { confirmationsText, formatStamp, signedCents, transactionLabel } from "@/lib/wallet/format";
@@ -80,6 +82,20 @@ export function TransactionDetail({ tx }: { tx: WalletTransaction }) {
           <Icon name="arrowRight" className="size-4 -rotate-45" />
           <span className="sr-only">(opens in a new tab)</span>
         </a>
+      )}
+
+      {/* An investment, payout or cancel belongs to an investment: open it, so this page isn't a dead end. */}
+      {tx.investmentId && (
+        <Link
+          href={investmentHref(tx.investmentId)}
+          className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-sand-200 px-4 py-3 text-sm font-semibold text-ink-900 transition-colors hover:border-pine-300 hover:bg-pine-50/60"
+        >
+          <span className="flex items-center gap-3">
+            <Icon name="chart" className="size-5 text-pine-700" />
+            View the investment
+          </span>
+          <Icon name="chevronRight" className="size-4 text-pine-500" />
+        </Link>
       )}
     </div>
   );

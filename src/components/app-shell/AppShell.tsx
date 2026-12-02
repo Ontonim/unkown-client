@@ -3,56 +3,70 @@ import { Suspense, type ReactNode } from "react";
 import { brand } from "@/data/site";
 import { APP_HOME } from "@/lib/navigation/app";
 import { Monogram } from "@/components/ui";
-import { AppTitle, AppTitleWithPath, BottomTabBar, BottomTabBarWithPath, KycBannerSlot, SideNav, SideNavWithPath } from "./AppNav";
+import {
+  AccountButton,
+  AppTitle,
+  AppTitleWithPath,
+  BottomTabBar,
+  BottomTabBarWithPath,
+  KycBannerSlot,
+  TopNav,
+  TopNavWithPath,
+} from "./AppNav";
 import { KycBanner } from "./KycBanner";
-import { BalanceChip, BalanceChipSkeleton, NotificationBell, NotificationBellLink } from "./TopBarParts";
+import { AccountMenuSlot, BalanceChip, BalanceChipSkeleton, NotificationBell } from "./TopBarParts";
+import { BellPlaceholder } from "./TopBarMenus";
 
 /**
  * The signed-in app's frame. Phones get a top bar and five bottom tabs;
- * desktop (lg and up) gets a side nav instead of the tabs. Every part that
+ * desktop (lg and up) gets one top bar with the links in it, like a normal
+ * site. There is deliberately no side nav: it made the app feel like an
+ * admin dashboard. Every part that
  * reads the path or the API has its own Suspense boundary, so the frame
  * paints at once and fills in.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
-        <Suspense fallback={<SideNav pathname={null} />}>
-          <SideNavWithPath />
-        </Suspense>
-      </aside>
-
-      <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className="sticky top-0 z-30 border-b border-sand-200 bg-white/95 backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:px-6 lg:px-10">
-            <Link href={APP_HOME} aria-label={`${brand.name} home`} className="-ml-1.5 flex size-11 shrink-0 items-center justify-center lg:hidden">
-              <Monogram className="size-8" />
-            </Link>
-            <div className="min-w-0 flex-1">
-              <Suspense fallback={<AppTitle pathname={null} />}>
-                <AppTitleWithPath />
-              </Suspense>
-            </div>
-            <Suspense fallback={<NotificationBellLink unread={null} />}>
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-30 border-b border-sand-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:gap-6 lg:px-10">
+          <Link href={APP_HOME} aria-label={`${brand.name} home`} className="-ml-1.5 flex min-h-11 shrink-0 items-center gap-2.5 px-1.5">
+            <Monogram className="size-8" />
+            <span className="hidden text-lg font-bold tracking-[-0.03em] text-ink-900 lg:inline">{brand.name}</span>
+          </Link>
+          {/* Phones: the screen's title. Desktop: the links, centred in the bar. */}
+          <div className="min-w-0 flex-1 lg:flex lg:justify-center">
+            <Suspense fallback={<AppTitle pathname={null} />}>
+              <AppTitleWithPath />
+            </Suspense>
+            <Suspense fallback={<TopNav pathname={null} />}>
+              <TopNavWithPath />
+            </Suspense>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
+            <Suspense fallback={<BellPlaceholder />}>
               <NotificationBell />
             </Suspense>
             <Suspense fallback={<BalanceChipSkeleton />}>
               <BalanceChip />
             </Suspense>
+            <Suspense fallback={<AccountButton pathname={null} />}>
+              <AccountMenuSlot />
+            </Suspense>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <Suspense fallback={null}>
-          <KycBannerSlot>
-            <KycBanner />
-          </KycBannerSlot>
-        </Suspense>
+      <Suspense fallback={null}>
+        <KycBannerSlot>
+          <KycBanner />
+        </KycBannerSlot>
+      </Suspense>
 
-        {/* Bottom padding keeps the last content clear of the tab bar on phones. */}
-        <main id="main" className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-12">
-          {children}
-        </main>
-      </div>
+      {/* Bottom padding keeps the last content clear of the tab bar on phones. */}
+      <main id="main" className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-16">
+        {children}
+      </main>
 
       <Suspense fallback={<BottomTabBar pathname={null} />}>
         <BottomTabBarWithPath />
@@ -63,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 /** The width and side padding every app screen uses. */
 export function AppPage({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-5xl px-4 pt-5 sm:px-6 lg:px-10 lg:pt-10">{children}</div>;
+  return <div className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 lg:px-10 lg:pt-10">{children}</div>;
 }
 
 /**

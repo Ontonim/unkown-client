@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Noto_Sans, Noto_Sans_Mono } from "next/font/google";
 import { brand, siteUrl } from "@/data/site";
 import "./globals.css";
@@ -41,13 +40,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // The motion-flag script adds `motion` to <html> before first paint, hence
-    // suppressHydrationWarning. Without JavaScript nothing is ever hidden.
-    <html lang="en" className={`${noto.variable} ${notoMono.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${noto.variable} ${notoMono.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
-        <Script id="motion-flag" strategy="beforeInteractive">
-          {"document.documentElement.classList.add('motion')"}
-        </Script>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-pine-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white"

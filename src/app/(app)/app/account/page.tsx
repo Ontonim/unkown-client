@@ -12,7 +12,7 @@ export default function AccountPage() {
     <AppPage>
       <AppPageTitle>Account</AppPageTitle>
       <div className="mt-0 lg:mt-6">
-        <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+        <Suspense fallback={<Skeleton className="h-28 w-full rounded-3xl bg-pine-900!" />}>
           <SignedIn path="/app/account">{(user) => <AccountOverview user={user} />}</SignedIn>
         </Suspense>
       </div>
