@@ -29,8 +29,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   if (!token && path !== "live") return new Response(null, { status: 401 });
 
   const search = new URL(request.url).search;
+  // On a reconnect the browser says which event it saw last, so the API can send what was missed.
+  const lastEventId = request.headers.get("last-event-id");
   const upstream = await fetch(`${base}/stream/${path}${search}`, {
-    headers: { Accept: "text/event-stream", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: {
+      Accept: "text/event-stream",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(lastEventId ? { "Last-Event-ID": lastEventId.slice(0, 128) } : {}),
+    },
     signal: request.signal,
     cache: "no-store",
   }).catch(() => null);

@@ -5,7 +5,8 @@ and writes everything through the API. These files say exactly what each
 endpoint must answer. **Every endpoint the website calls is in this folder**:
 sign-up, sign-in and the public site (1 to 15) in
 [10-auth-public.md](10-auth-public.md), the signed-in app (16 to 59) in the
-feature files.
+feature files, and live streams and push notifications (60 to 64) in
+[11-live-and-push.md](11-live-and-push.md).
 
 The admin and company app has its own files, with endpoints A1 to A124:
 [../admin/backend-docs/](../admin/backend-docs/README.md). Several of its
@@ -30,6 +31,7 @@ endpoint in every file.
 | [08-notifications-account.md](08-notifications-account.md) | Notifications, settings, statements, security, two-step sign-in | 51 to 59 | **Needed now** · frontend built |
 | [09-speed-accessibility.md](09-speed-accessibility.md) | Response times, compression, caching, pull to refresh, Watchlist Load more, images, wording, statement PDFs | No new ones (6, 16, 17, 26, 32a, 55 and every text field) | **Needed now** · frontend built |
 | [10-auth-public.md](10-auth-public.md) | Register, phone code, sign-in, refresh, sign-out, password reset, public listings, live panel, stats, platform, company applications | 1 to 15 | **In use now** · frontend built |
+| [11-live-and-push.md](11-live-and-push.md) | Live updates (Server-Sent Events), portfolio history, push notifications, data fixes | 60 to 64, 53 (changed) | **Needed next** · frontend polls until the streams exist |
 
 "Needed now" means the screens are built and waiting for these endpoints.
 "Later" files are drafts: the shapes may still change before that step is
