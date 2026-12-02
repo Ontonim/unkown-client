@@ -43,11 +43,15 @@ export function CompanyLogo({
   );
 }
 
-export function ProductImage({ src, className }: { src: string | null; className?: string }) {
+export function ProductImage({ src, name, className }: { src: string | null; name?: string; className?: string }) {
   if (!src) {
+    // No photo yet: the product's initials on pine, like a company mark, rather than an empty grey box.
     return (
-      <span aria-hidden="true" className={cn("flex items-center justify-center bg-sand-100 text-ink-400", className)}>
-        <Icon name="layers" className="size-8" />
+      <span
+        aria-hidden="true"
+        className={cn("flex items-center justify-center bg-pine-900 text-lime-400", name ? "text-2xl font-semibold tracking-[-0.02em]" : "", className)}
+      >
+        {name ? initialsOf(name) : <Icon name="layers" className="size-8" />}
       </span>
     );
   }
@@ -71,7 +75,7 @@ export function FundingBar({ campaign, compact = false, dark = false }: { campai
         {/* Pine while it fills, with a lime leading edge; all lime once fully funded. */}
         <div
           className={cn(
-            "h-full rounded-full transition-[width] duration-700 ease-luxe",
+            "grow-x-in h-full rounded-full transition-[width] duration-700 ease-luxe [--d:150ms]",
             pct >= 100 ? "bg-lime-500" : dark ? "bg-lime-400" : "bg-pine-500 shadow-[inset_-6px_0_0_var(--color-lime-400)]",
           )}
           style={{ width: `${pct}%` }}

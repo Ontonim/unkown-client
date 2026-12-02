@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { BalanceAmount } from "./BalanceAmount";
 import { getUnreadCount, getViewer, getWalletSummary } from "@/lib/api/investor-data";
-import { formatCents } from "@/lib/utils/format";
 import { Icon, Skeleton } from "@/components/ui";
 import { AccountMenu, NotificationMenu } from "./TopBarMenus";
 
@@ -46,7 +46,7 @@ export async function BalanceChip() {
     <Link href="/app/wallet" className={chipClass}>
       <Icon name="wallet" className="size-4" />
       <span className="sr-only">Available balance</span>
-      <span className="tabular">{formatCents(res.data.availableCents, res.data.currency)}</span>
+      <BalanceAmount cents={res.data.availableCents} currency={res.data.currency} />
     </Link>
   );
 }

@@ -13,7 +13,8 @@ import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { InvestFlow } from "@/components/invest/InvestFlow";
-import { ButtonLink, EmptyState, ErrorState, Skeleton } from "@/components/ui";
+import { ButtonLink, EmptyState, ErrorState } from "@/components/ui";
+import { InvestSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 /** "Invest in Premium tea blend". */
 export async function generateMetadata({ params }: PageProps<"/app/products/[slug]/invest">): Promise<Metadata> {
@@ -119,23 +120,5 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
         <InvestFlow product={p} summary={summary.data} />
       </div>
     </>
-  );
-}
-
-function InvestSkeleton() {
-  return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <Skeleton className="h-11 w-20" />
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-5 w-32" />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <Skeleton className="h-24" />
-        <Skeleton className="h-24" />
-      </div>
-      <Skeleton className="h-12 w-full" />
-      <Skeleton className="h-40 w-full rounded-2xl" />
-    </div>
   );
 }

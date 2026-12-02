@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useAutoRenew } from "@/hooks/invest/useInvest";
 import { UNSURE, useCancelFlow } from "@/hooks/invest/useInvestScreens";
@@ -46,9 +46,16 @@ export function usePortfolioList(filter: InvestmentFilter, initial: Page<Investm
     setCursor(res.data.nextCursor);
   }
 
-  const showFilter = (next: InvestmentFilter) => router.replace(portfolioPath(next), { scroll: false });
+  // The tapped tab lights up at once and the list dims while the new one loads, so a tap never looks ignored.
+  const [switching, startSwitch] = useTransition();
+  const [asked, setAsked] = useState<InvestmentFilter | null>(null);
+  const showFilter = (next: InvestmentFilter) => {
+    setAsked(next);
+    startSwitch(() => router.replace(portfolioPath(next), { scroll: false }));
+  };
+  const shownFilter = switching && asked ? asked : filter;
 
-  return { items, cursor, error, pending, more, showFilter };
+  return { items, cursor, error, pending, more, showFilter, shownFilter, switching };
 }
 
 export const RENEW_UNSURE_MESSAGE = "We couldn't change auto-renew. Try again.";

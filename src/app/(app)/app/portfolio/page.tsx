@@ -5,9 +5,10 @@ import { isInvestmentFilter } from "@/lib/portfolio/portfolio";
 import type { InvestmentFilter } from "@/types/investment";
 import { AppPage, AppPageTitle } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { PortfolioSummaryCard, PortfolioSummarySkeleton } from "@/components/portfolio/PortfolioSummaryCard";
+import { PortfolioSummaryCard } from "@/components/portfolio/PortfolioSummaryCard";
 import { PortfolioView } from "@/components/portfolio/PortfolioView";
-import { ErrorState, PullToRefresh, Skeleton } from "@/components/ui";
+import { ErrorState, PullToRefresh } from "@/components/ui";
+import { PortfolioSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 export const metadata: Metadata = { title: "Portfolio" };
 
@@ -52,20 +53,6 @@ async function PortfolioData({ filter }: { filter: InvestmentFilter }) {
       ) : (
         <ErrorState title="Your investments didn't load" message={list.error.message} className="rounded-2xl border border-sand-200" />
       )}
-    </div>
-  );
-}
-
-function PortfolioSkeleton() {
-  return (
-    <div className="space-y-6">
-      <PortfolioSummarySkeleton />
-      <Skeleton className="h-11 w-64 rounded-full" />
-      <div className="space-y-2">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-[72px] w-full rounded-2xl" />
-        ))}
-      </div>
     </div>
   );
 }

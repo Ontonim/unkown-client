@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { withdrawalFeePercent } from "@/data/site";
 import { getWalletSummary } from "@/lib/api/investor-data";
 import { formatCents, formatShortDate } from "@/lib/utils/format";
-import { ButtonLink, ErrorState, Skeleton } from "@/components/ui";
+import { ButtonLink, CountUpMoney, ErrorState, Skeleton } from "@/components/ui";
 import { BrandPanel, PanelEyebrow } from "@/components/app-shell/BrandPanel";
 import { cn } from "@/lib/utils/cn";
 import { BalanceRowButton } from "./BalanceRowButton";
@@ -58,7 +58,9 @@ export async function BalanceRows() {
     <section aria-labelledby="wallet-total" className="overflow-hidden rounded-3xl border border-sand-200">
       <BrandPanel className="p-6 sm:p-7">
         <PanelEyebrow id="wallet-total">Total balance</PanelEyebrow>
-        <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">{money(w.totalCents)}</p>
+        <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+          <CountUpMoney cents={w.totalCents} currency={w.currency} />
+        </p>
         {/* Where the money is, as one bar in the same colours as the rows below. Decorative: the rows say it in words. */}
         {w.totalCents > 0 && (
           <div aria-hidden="true" className="mt-5 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/10">

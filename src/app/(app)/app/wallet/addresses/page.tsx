@@ -5,8 +5,9 @@ import { ADDRESSES_PATH } from "@/lib/wallet/withdraw";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
 import { AddressList } from "@/components/wallet/AddressList";
+import { AddressesSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 export const metadata: Metadata = { title: "Withdrawal addresses · Wallet" };
 
@@ -31,14 +32,4 @@ async function AddressesData() {
   const res = await getWithdrawalAddresses();
   if (!res.ok) return <ErrorState title="Your addresses didn't load" message={res.error.message} />;
   return <AddressList initial={res.data} />;
-}
-
-function AddressesSkeleton() {
-  return (
-    <div className="space-y-3">
-      {[0, 1].map((i) => (
-        <Skeleton key={i} className="h-24 w-full" />
-      ))}
-    </div>
-  );
 }

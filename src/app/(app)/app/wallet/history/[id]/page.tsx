@@ -6,8 +6,9 @@ import { transactionLabel } from "@/lib/wallet/format";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
 import { TransactionDetail } from "@/components/wallet/TransactionDetail";
+import { TransactionSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 /** "Withdrawal · Wallet", "Payout · Wallet": the kind of movement, not a generic "Transaction". */
 export async function generateMetadata({ params }: PageProps<"/app/wallet/history/[id]">): Promise<Metadata> {
@@ -49,15 +50,4 @@ async function TransactionData({ id }: { id: string }) {
     return <ErrorState title="This transaction didn't load" message={res.error.message} />;
   }
   return <TransactionDetail tx={res.data} />;
-}
-
-function TransactionSkeleton() {
-  return (
-    <div className="space-y-3">
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="h-9 w-48" />
-      <Skeleton className="h-6 w-24 rounded-full" />
-      <Skeleton className="mt-4 h-48 w-full" />
-    </div>
-  );
 }

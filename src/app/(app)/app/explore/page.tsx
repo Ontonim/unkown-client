@@ -5,7 +5,8 @@ import { parseProductQuery, toSearch } from "@/lib/browse/query";
 import { AppPage, AppPageTitle } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { ExploreView } from "@/components/explore/ExploreView";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
+import { ExploreSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
 export const metadata: Metadata = { title: "Explore" };
 
@@ -36,22 +37,4 @@ async function ExploreData({ query }: { query: ReturnType<typeof parseProductQue
   if (!res.ok) return <ErrorState title="Products didn't load" message={res.error.message} />;
   // A new search or filter is a new list: the key resets "Load more" and the filter sheet.
   return <ExploreView key={toSearch(query)} initial={res.data} query={query} />;
-}
-
-function ExploreSkeleton() {
-  return (
-    <div className="space-y-4">
-      <Skeleton className="h-12 w-full" />
-      <div className="flex gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-10 w-24 rounded-full" />
-        ))}
-      </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-80 rounded-2xl" />
-        ))}
-      </div>
-    </div>
-  );
 }
