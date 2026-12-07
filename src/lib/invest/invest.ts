@@ -97,7 +97,7 @@ export function durationSpoken(ms: number): string {
 
 export type InvestDraft = { plan: Plan; lowRiskLock: number; amountText: string };
 
-export const draftKey = (slug: string) => `vestora.invest.${slug}`;
+export const draftKey = (slug: string) => `unisonex.invest.${slug}`;
 
 /** A stored draft, or null when it is missing, from another version, or tampered with. */
 export function parseDraft(raw: string | null): InvestDraft | null {
@@ -110,4 +110,13 @@ export function parseDraft(raw: string | null): InvestDraft | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * What a product's estimate covers: it is for the shortest plan offered
+ * (docs/backend-docs/01-shared-objects.md), High risk's 24 hours when there
+ * is one, otherwise Low risk's 7 days. "in 24 hours", "in 7 days".
+ */
+export function estimatePeriod(plans: readonly Plan[]): string {
+  return plans.includes("high_risk") ? "in 24 hours" : "in 7 days";
 }

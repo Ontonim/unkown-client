@@ -11,6 +11,8 @@ import { IDENTITY_PATH } from "@/lib/kyc/steps";
 import type { KycStatus } from "@/types/auth";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
+import { TaskLayout } from "@/components/app-shell/PageLayout";
+import { InvestAside } from "@/components/invest/InvestAside";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { InvestFlow } from "@/components/invest/InvestFlow";
 import { ButtonLink, EmptyState, ErrorState } from "@/components/ui";
@@ -32,7 +34,8 @@ export async function generateMetadata({ params }: PageProps<"/app/products/[slu
 export default function InvestPage({ params }: PageProps<"/app/products/[slug]/invest">) {
   return (
     <AppPage>
-      <div className="mx-auto max-w-xl">
+      {/* group/invest: on the review the flow's own "Change plan or amount" is the way back, so the page's Back hides. */}
+      <div className="group/invest">
         <Suspense fallback={<InvestSkeleton />}>
           <InvestLoader params={params} />
         </Suspense>
@@ -50,7 +53,9 @@ async function InvestLoader({ params }: { params: PageProps<"/app/products/[slug
 function Header({ slug, title, subtitle }: { slug: string; title: string; subtitle?: string }) {
   return (
     <>
-      <BackLink fallback={`/app/products/${encodeURIComponent(slug)}`} />
+      <div className="group-has-[[data-step=review]]/invest:hidden">
+        <BackLink fallback={`/app/products/${encodeURIComponent(slug)}`} />
+      </div>
       <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-900">{title}</h1>
       {subtitle && <p className="mt-1.5 text-[15px] text-ink-500">{subtitle}</p>}
     </>
@@ -63,6 +68,7 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
     return (
       <>
         <Header slug={slug} title="Invest" />
+        <TaskLayout className="mt-6">
         <EmptyState
           icon="fingerprint"
           title={kycStatus === "pending" ? "We're checking your identity" : "Finish your identity check first"}
@@ -74,6 +80,7 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
             ? "You can invest as soon as we've checked your details. We'll let you know."
             : "The law asks us to know who our investors are. It takes about 3 minutes."}
         </EmptyState>
+        </TaskLayout>
       </>
     );
   }
@@ -84,7 +91,9 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
     return (
       <>
         <Header slug={slug} title="Invest" />
-        <ErrorState title="This product didn't load" message={product.error.message} />
+        <TaskLayout className="mt-6">
+          <ErrorState title="This product didn't load" message={product.error.message} />
+        </TaskLayout>
       </>
     );
   }
@@ -96,11 +105,13 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
     return (
       <>
         {header}
-        <EmptyState
-          icon="clock"
-          title={reason ?? "No plans are open for this product yet"}
-          action={<ButtonLink href="/app/explore">Find another product</ButtonLink>}
-        />
+        <TaskLayout className="mt-6" aside={<InvestAside product={p} />}>
+          <EmptyState
+            icon="clock"
+            title={reason ?? "No plans are open for this product yet"}
+            action={<ButtonLink href="/app/explore">Find another product</ButtonLink>}
+          />
+        </TaskLayout>
       </>
     );
   }
@@ -108,7 +119,9 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
     return (
       <>
         {header}
-        <ErrorState title="Your wallet didn't load" message={summary.error.message} />
+        <TaskLayout className="mt-6" aside={<InvestAside product={p} />}>
+          <ErrorState title="Your wallet didn't load" message={summary.error.message} />
+        </TaskLayout>
       </>
     );
   }
@@ -116,9 +129,9 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
   return (
     <>
       {header}
-      <div className="mt-6">
+      <TaskLayout className="mt-6" aside={<InvestAside product={p} />}>
         <InvestFlow product={p} summary={summary.data} />
-      </div>
+      </TaskLayout>
     </>
   );
 }

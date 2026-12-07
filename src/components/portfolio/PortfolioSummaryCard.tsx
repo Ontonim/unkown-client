@@ -29,16 +29,16 @@ export function PortfolioSummaryCard({ summary }: { summary: PortfolioSummary })
             <span className={cn("tabular font-semibold", onDarkTone(change))}>
               {change === 0 ? "No change" : `${changeText(summary.currentValueCents, summary.investedNowCents, money)} ${change > 0 ? "profit" : "loss"}`}
             </span>
-            <span className="text-pine-100">so far, not paid out yet</span>
+            <span className="text-navy-100">so far, not paid out yet</span>
           </p>
         )}
         <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
           <div className="min-w-0">
-            <dt className="text-xs text-pine-200">Invested now</dt>
+            <dt className="text-xs text-navy-200">Invested now</dt>
             <dd className="tabular mt-0.5 text-lg font-semibold text-white">{money(summary.investedNowCents)}</dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-xs text-pine-200">All-time profit, after fees</dt>
+            <dt className="text-xs text-navy-200">All-time profit, after fees</dt>
             <dd className={cn("tabular mt-0.5 text-lg font-semibold", profit === 0 ? "text-white" : onDarkTone(profit))}>
               {signedCents(profit, summary.currency)}
               {profit < 0 && " loss"}
@@ -52,7 +52,7 @@ export function PortfolioSummaryCard({ summary }: { summary: PortfolioSummary })
 
 export function PortfolioSummarySkeleton() {
   return (
-    <div className="rounded-3xl bg-pine-900 p-6 sm:p-8">
+    <div className="rounded-3xl bg-navy-900 p-6 sm:p-8">
       <Skeleton className="h-3 w-24 bg-white/10!" />
       <Skeleton className="mt-3 h-10 w-48 bg-white/10!" />
       <Skeleton className="mt-3 h-6 w-56 rounded-full bg-white/10!" />

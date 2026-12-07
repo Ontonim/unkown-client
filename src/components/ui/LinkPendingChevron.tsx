@@ -15,7 +15,7 @@ export function LinkPendingChevron({ className }: { className?: string }) {
   return (
     <span aria-hidden="true" className={cn("flex size-4 shrink-0 items-center justify-center", className)}>
       {pending ? (
-        <span className="size-4 animate-spin rounded-full border-2 border-pine-100 border-t-pine-900" />
+        <span className="size-4 animate-spin rounded-full border-2 border-navy-100 border-t-navy-900" />
       ) : (
         <Icon name="chevronRight" className="size-4 text-ink-500" />
       )}

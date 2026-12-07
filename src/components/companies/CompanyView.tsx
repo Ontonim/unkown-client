@@ -35,7 +35,7 @@ function RevenueBars({ company }: { company: CompanyDetail }) {
       </figcaption>
       <div className="mt-3 flex h-28 items-end gap-1" aria-hidden="true">
         {points.map((p, i) => (
-          <span key={`${p.month}-${i}`} className="block flex-1 rounded-t-sm bg-pine-200 last:bg-pine-900" style={{ height: `${Math.max(3, (p.revenueCents / max) * 100)}%` }} />
+          <span key={`${p.month}-${i}`} className="block flex-1 rounded-t-sm bg-navy-200 last:bg-navy-900" style={{ height: `${Math.max(3, (p.revenueCents / max) * 100)}%` }} />
         ))}
       </div>
       <div className="mt-1 flex gap-1 text-[10px] text-ink-400" aria-hidden="true">

@@ -14,7 +14,7 @@ export function Stepper({ current, total }: { current: number; total: number }) 
         className="mt-2 flex gap-1"
       >
         {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={i < current ? "h-1 flex-1 rounded-full bg-pine-900" : "h-1 flex-1 rounded-full bg-sand-200"} />
+          <span key={i} className={i < current ? "h-1 flex-1 rounded-full bg-navy-900" : "h-1 flex-1 rounded-full bg-sand-200"} />
         ))}
       </div>
     </div>

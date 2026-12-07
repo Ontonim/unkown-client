@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Status | **Needed next** · frontend built and waiting (it polls until the streams exist) |
-| Screens | Every signed-in screen: the balance chip, Home (panel, Returning soon, Today on Vestora), Portfolio (rows, payout calendar), the investment page, Wallet (deposits and withdrawals in progress), the bell. Product pages (funding bar, unit value chart) |
+| Screens | Every signed-in screen: the balance chip, Home (panel, Returning soon, Today on Unisonex), Portfolio (rows, payout calendar), the investment page, Wallet (deposits and withdrawals in progress), the bell. Product pages (funding bar, unit value chart) |
 | Rules | Every endpoint here follows [00-rules.md](00-rules.md) |
 | Replaces | "Still to agree" item 1 in [09-speed-accessibility.md](09-speed-accessibility.md#still-to-agree) and item 1 in [08-notifications-account.md](08-notifications-account.md#still-to-agree): both are decided here |
 

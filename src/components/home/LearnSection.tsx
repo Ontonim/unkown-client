@@ -2,7 +2,7 @@ import Link from "next/link";
 import { brand } from "@/data/site";
 
 const guides = [
-  { title: "How Vestora works", body: "How your money reaches a business abroad, and how it comes back.", href: "/how-it-works" },
+  { title: "How Unisonex works", body: "How your money reaches a business abroad, and how it comes back.", href: "/how-it-works" },
   { title: "Low risk or High risk?", body: "Locked for 7 or 15 days, or back in 24 hours with a profit or a loss.", href: "/faq" },
   { title: "What we charge", body: "Two fees, both only on profit. There's a calculator.", href: "/fees" },
   { title: "How we check a business", body: "What every company goes through before it's listed.", href: "/due-diligence" },
@@ -27,11 +27,11 @@ export function LearnSection() {
       </ul>
       <p className="mt-5 text-sm text-ink-500">
         Still stuck?{" "}
-        <Link href="/faq" className="font-medium text-pine-700 underline underline-offset-4">
+        <Link href="/faq" className="font-medium text-navy-700 underline underline-offset-4">
           Read the FAQ
         </Link>{" "}
         or email{" "}
-        <a href={`mailto:${brand.supportEmail}`} className="font-medium text-pine-700 underline underline-offset-4">
+        <a href={`mailto:${brand.supportEmail}`} className="font-medium text-navy-700 underline underline-offset-4">
           {brand.supportEmail}
         </a>{" "}
         ({brand.hours}).

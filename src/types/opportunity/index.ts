@@ -1,5 +1,5 @@
 /**
- * Opportunity shapes from the API, as written in the "Vestora — API specification for the backend"
+ * Opportunity shapes from the API, as written in the "Unisonex — API specification for the backend"
  * doc. Money is integer cents, dates are ISO 8601 strings in UTC.
  */
 

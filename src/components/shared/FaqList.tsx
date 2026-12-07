@@ -39,7 +39,7 @@ export function FaqExplorer({ items, categories }: { items: Faq[]; categories: F
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search questions, e.g. “escrow” or “fee”"
-          className="h-13 w-full rounded-full border border-ink-900/15 bg-surface pr-4 pl-12 text-base text-ink-900 placeholder:text-ink-400 focus:border-pine-300 focus:outline-none"
+          className="h-13 w-full rounded-full border border-ink-900/15 bg-surface pr-4 pl-12 text-base text-ink-900 placeholder:text-ink-400 focus:border-navy-300 focus:outline-none"
         />
       </label>
 
@@ -52,7 +52,7 @@ export function FaqExplorer({ items, categories }: { items: Faq[]; categories: F
             onClick={() => setCategory(c)}
             className={cn(
               "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors",
-              category === c ? "bg-pine-900 text-white" : "bg-surface text-ink-700 ring-1 ring-sand-200 hover:bg-sand-100",
+              category === c ? "bg-navy-900 text-white" : "bg-surface text-ink-700 ring-1 ring-sand-200 hover:bg-sand-100",
             )}
           >
             {c}

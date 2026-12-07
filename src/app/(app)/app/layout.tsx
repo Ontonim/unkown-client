@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell/AppShell";
 
 export const metadata: Metadata = {
-  title: { default: "Home", template: "%s · Vestora" },
+  title: { default: "Home", template: "%s · Unisonex" },
   // The signed-in app is private: keep it out of search results.
   robots: { index: false, follow: false },
 };

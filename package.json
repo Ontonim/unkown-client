@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node init && next dev",
+    "build": "node init && next build",
+    "start": "node init && next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
@@ -14,6 +14,7 @@
     "test:ci": "jest --ci --coverage --maxWorkers=50%"
   },
   "dependencies": {
+    "country-flag-icons": "1.6.20",
     "lightweight-charts": "5.3.0",
     "next": "16.4.6",
     "react": "19.3.0",

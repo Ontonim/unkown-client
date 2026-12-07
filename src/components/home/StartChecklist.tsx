@@ -50,7 +50,7 @@ export function StartChecklist({ kycStatus, hasMoney, hasInvested }: { kycStatus
     <div>
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-base font-semibold text-white">Three steps to your first investment</h2>
-        <p className="tabular shrink-0 text-sm text-pine-200">
+        <p className="tabular shrink-0 text-sm text-navy-200">
           {doneCount} of {steps.length} done
         </p>
       </div>
@@ -69,26 +69,26 @@ export function StartChecklist({ kycStatus, hasMoney, hasInvested }: { kycStatus
                   aria-hidden="true"
                   className={cn(
                     "flex size-6 shrink-0 items-center justify-center rounded-full",
-                    s.done ? "bg-lime-400 text-pine-950" : isCurrent ? "border-2 border-lime-400" : "border border-white/25",
+                    s.done ? "bg-green-400 text-navy-950" : isCurrent ? "border-2 border-green-400" : "border border-white/25",
                   )}
                 >
                   {s.done && <Icon name="check" className="size-3.5" strokeWidth={2.6} />}
                 </span>
-                <span className={cn("min-w-0 flex-1 text-[15px] font-medium", s.done ? "text-pine-200 line-through decoration-pine-300/60" : "text-white")}>
+                <span className={cn("min-w-0 flex-1 text-[15px] font-medium", s.done ? "text-navy-200 line-through decoration-navy-300/60" : "text-white")}>
                   <span className="sr-only">{s.done ? "Done: " : isCurrent ? "Next: " : "Later: "}</span>
                   {s.title}
                 </span>
               </div>
               {isCurrent && (
                 <div className="mt-2 pl-9">
-                  <p className="text-sm text-pine-100">{s.body}</p>
+                  <p className="text-sm text-navy-100">{s.body}</p>
                   {s.action && (
                     <ButtonLink href={s.action.href} variant="accent" arrow className="mt-4 w-full sm:w-auto">
                       {s.action.label}
                     </ButtonLink>
                   )}
                   {kycStatus === "pending" && i === 0 && (
-                    <Link href="/app/explore" className="mt-3 block text-sm font-semibold text-lime-400 underline-offset-4 hover:underline sm:ml-4 sm:inline">
+                    <Link href="/app/explore" className="mt-3 block text-sm font-semibold text-green-400 underline-offset-4 hover:underline sm:ml-4 sm:inline">
                       Browse products meanwhile
                     </Link>
                   )}

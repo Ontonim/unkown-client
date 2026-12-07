@@ -25,7 +25,7 @@ export function OpportunitiesExplorer({ deals }: { deals: Deal[] }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by business, sector or country"
-              className="h-11 w-full rounded-xl border border-sand-200 bg-sand-50 pr-4 pl-10 text-sm text-ink-900 placeholder:text-ink-400 focus:border-pine-300 focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-600"
+              className="h-11 w-full rounded-xl border border-sand-200 bg-sand-50 pr-4 pl-10 text-sm text-ink-900 placeholder:text-ink-400 focus:border-navy-300 focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-navy-600"
             />
           </label>
           <div className="grid grid-cols-2 gap-3 lg:flex">
@@ -48,7 +48,7 @@ export function OpportunitiesExplorer({ deals }: { deals: Deal[] }) {
               onClick={() => setSector(s)}
               className={cn(
                 "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
-                sector === s ? "bg-pine-900 text-white" : "bg-sand-100 text-ink-700 hover:bg-sand-200",
+                sector === s ? "bg-navy-900 text-white" : "bg-sand-100 text-ink-700 hover:bg-sand-200",
               )}
             >
               {s}
@@ -75,7 +75,7 @@ export function OpportunitiesExplorer({ deals }: { deals: Deal[] }) {
           <button
             type="button"
             onClick={reset}
-            className="mt-5 rounded-full border border-sand-300 px-4 py-2 text-sm font-semibold text-pine-700 hover:bg-pine-50"
+            className="mt-5 rounded-full border border-sand-300 px-4 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
           >
             Clear filters
           </button>
@@ -102,7 +102,7 @@ function Select({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full appearance-none rounded-xl border border-sand-200 bg-sand-50 pr-9 pl-3.5 text-sm font-medium text-ink-900 focus:border-pine-300 focus:bg-surface focus:outline-none lg:w-48"
+        className="h-11 w-full appearance-none rounded-xl border border-sand-200 bg-sand-50 pr-9 pl-3.5 text-sm font-medium text-ink-900 focus:border-navy-300 focus:bg-surface focus:outline-none lg:w-48"
       >
         {options.map(([v, l]) => (
           <option key={v} value={v}>

@@ -24,7 +24,15 @@ export function fundedPercent(campaign: ProductSummary["campaign"]): number {
   return Math.max(0, Math.min(100, Math.floor((campaign.poolCents / campaign.targetCapCents) * 100)));
 }
 
-const pct = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)}%`;
+/** "4.2%", and a true minus sign for a loss ("−0.5%"), which reads more clearly than a hyphen. */
+const pct = (n: number) => {
+  const abs = Math.abs(n);
+  return `${n < 0 ? "−" : ""}${Number.isInteger(abs) ? abs : abs.toFixed(1)}%`;
+};
+
+/** The campaign has reached its cap: no space to invest until investments pay out. */
+export const isFullyFunded = (campaign: ProductSummary["campaign"]) =>
+  campaign.targetCapCents > 0 && campaign.poolCents >= campaign.targetCapCents;
 
 /** "4.2% to 7.5%", or "About 6%" when both ends match. Null when there is no estimate. */
 export function estimateText(estimate: ProductSummary["estimate"]): string | null {
@@ -62,10 +70,20 @@ export function returnsIn(maturesAt: string, now: number, plan: Plan = "high_ris
   const [verb, now_] = plan === "low_risk" ? ["Unlocks", "Unlocking now"] : ["Returns", "Returning now"];
   const ms = Date.parse(maturesAt) - now;
   if (ms <= 0) return now_;
-  if (ms >= 2 * DAY) return `${verb} in ${Math.floor(ms / DAY)} days`;
-  const h = Math.floor(ms / HOUR);
-  const m = Math.floor((ms % HOUR) / MIN);
-  return h > 0 ? `${verb} in ${h}h ${m}m` : `${verb} in ${Math.max(1, m)}m`;
+  return `${verb} in ${payoutDuration(ms)}`;
+}
+
+/**
+ * How long until a payout, the one format used everywhere it is shown:
+ * "3 days" from two days out, "1d 4h" on the day before, "14h 20m", then "10m".
+ */
+export function payoutDuration(ms: number): string {
+  const left = Math.max(0, ms);
+  if (left >= 2 * DAY) return `${Math.floor(left / DAY)} days`;
+  if (left >= DAY) return `1d ${Math.floor((left - DAY) / HOUR)}h`;
+  const h = Math.floor(left / HOUR);
+  const m = Math.floor((left % HOUR) / MIN);
+  return h > 0 ? `${h}h ${m}m` : `${Math.max(1, m)}m`;
 }
 
 /** Whether the Invest button is offered: a live campaign with space left. */

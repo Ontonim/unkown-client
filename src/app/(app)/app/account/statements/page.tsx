@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getStatements } from "@/lib/api/account-data";
 import { AppPage } from "@/components/app-shell/AppShell";
-import { BackLink } from "@/components/app-shell/BackLink";
+import { AccountNav, PageHeader, TaskLayout } from "@/components/app-shell/PageLayout";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { StatementList } from "@/components/account/StatementList";
 import { ErrorState, Skeleton } from "@/components/ui";
@@ -12,14 +12,16 @@ export const metadata: Metadata = { title: "Statements · Account" };
 export default function StatementsPage() {
   return (
     <AppPage>
-      <BackLink fallback="/app/account" label="Account" />
-      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-900">Statements</h1>
-      <p className="mt-1 max-w-xl text-sm text-ink-500">Every investment, payout and fee for the month or the year, as a PDF.</p>
-      <div className="mt-6 max-w-xl">
+      <PageHeader
+        back={{ href: "/app/account", label: "Account" }}
+        title="Statements"
+        intro="Every investment, payout and fee for the month or the year, as a PDF."
+      />
+      <TaskLayout className="mt-6" aside={<AccountNav current="/app/account/statements" />}>
         <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
           <SignedIn path="/app/account/statements">{() => <StatementsData />}</SignedIn>
         </Suspense>
-      </div>
+      </TaskLayout>
     </AppPage>
   );
 }

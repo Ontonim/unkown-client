@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Field, FormError, SubmitButton, TextInput, inputClass, Icon, ButtonLink } from "@/components/ui";
-import { countries } from "@/lib/utils/countries";
+import { CountryPicker, Field, FormError, SubmitButton, TextInput, inputClass, Icon, ButtonLink } from "@/components/ui";
 import { useCompanyApplyForm, type CompanyApplyFields } from "@/hooks/companies/useCompanyApplication";
 import { cn } from "@/lib/utils/cn";
 
@@ -24,7 +23,6 @@ const revenues: Option[] = [
   { value: "5m_20m", label: "$5M – $20M" },
   { value: "over_20m", label: "Over $20M" },
 ];
-const countryOptions: Option[] = [{ value: "", label: "Choose a country" }, ...countries.map((c) => ({ value: c.code, label: c.name }))];
 
 const empty: CompanyApplyFields = {
   company: "",
@@ -49,7 +47,7 @@ export function CompanyApplyForm() {
   if (reference !== null) {
     return (
       <div role="status" className="animate-fade-in">
-        <span className="flex size-12 items-center justify-center rounded-full bg-lime-400 text-pine-950">
+        <span className="flex size-12 items-center justify-center rounded-full bg-green-400 text-navy-950">
           <Icon name="check" className="size-6" strokeWidth={2.4} />
         </span>
         <h1 className="display mt-8 text-4xl text-ink-900 sm:text-5xl">Application received.</h1>
@@ -91,13 +89,9 @@ export function CompanyApplyForm() {
           <Field id="co-name" label="Registered company name">
             <TextInput id="co-name" autoComplete="organization" value={form.company} onChange={(e) => set("company", e.target.value)} />
           </Field>
-          <Select
-            id="co-country"
-            label="Country of registration"
-            value={form.country}
-            options={countryOptions}
-            onChange={(v) => set("country", v)}
-          />
+          <Field id="co-country" label="Country of registration">
+            <CountryPicker id="co-country" title="Country of registration" value={form.country} onChange={(v) => set("country", v)} />
+          </Field>
           <Field id="co-reg" label="Company registration number">
             <TextInput id="co-reg" value={form.registration} onChange={(e) => set("registration", e.target.value)} />
           </Field>
@@ -160,7 +154,7 @@ export function CompanyApplyForm() {
               type="checkbox"
               checked={form.authorised}
               onChange={(e) => set("authorised", e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 rounded accent-pine-900"
+              className="mt-0.5 size-4 shrink-0 rounded accent-navy-900"
             />
             <span>I am a director or authorised officer and can apply on the company&apos;s behalf.</span>
           </label>
@@ -169,7 +163,7 @@ export function CompanyApplyForm() {
               type="checkbox"
               checked={form.terms}
               onChange={(e) => set("terms", e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 rounded accent-pine-900"
+              className="mt-0.5 size-4 shrink-0 rounded accent-navy-900"
             />
             <span>
               I agree to the{" "}

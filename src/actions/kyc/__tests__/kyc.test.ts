@@ -108,20 +108,20 @@ describe("KYC actions", () => {
 
     it("asks for the back of an ID card", async () => {
       const res = await uploadKycDocument(documentForm("driving_licence", { front: photo() }));
-      expect(res).toMatchObject({ ok: false, error: { fields: { back: "Add a photo of the back of your ID." } } });
+      expect(res).toMatchObject({ ok: false, error: { fields: { back: "Take a photo of the back of your ID." } } });
       expect(apiMock.callCount()).toBe(0);
     });
 
     it("rejects an unknown kind of ID and a file that isn't a photo", async () => {
       const res = await uploadKycDocument(documentForm("library_card", { front: photo("id.pdf", "application/pdf") }));
-      expect(res).toMatchObject({ ok: false, error: { fields: { type: expect.any(String), front: "Use a JPEG, PNG or HEIC photo." } } });
+      expect(res).toMatchObject({ ok: false, error: { fields: { type: expect.any(String), front: "Take the photo again with the camera." } } });
     });
 
     it("explains the API's file errors", async () => {
       apiMock.failsWith({ code: "file_too_large" }, 413);
       await expect(uploadKycDocument(documentForm("passport", { front: photo() }))).resolves.toMatchObject({
         ok: false,
-        error: { message: "This photo is too large. Take it again, or choose a smaller one." },
+        error: { message: "This photo is too large. Take it again." },
       });
     });
   });
@@ -138,7 +138,7 @@ describe("KYC actions", () => {
     it("asks for a photo when there is none", async () => {
       await expect(uploadKycSelfie(new FormData())).resolves.toMatchObject({
         ok: false,
-        error: { fields: { selfie: "Add a photo of your face." } },
+        error: { fields: { selfie: "Take a photo of your face." } },
       });
     });
   });

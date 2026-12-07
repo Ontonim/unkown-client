@@ -19,7 +19,7 @@ import type { PlatformResponse, StatsResponse } from "@/types/platform";
 
 class ApiReadError extends Error {
   constructor(path: string, code: string) {
-    super(`Vestora API ${path} failed: ${code}`);
+    super(`Unisonex API ${path} failed: ${code}`);
     this.name = "ApiReadError";
   }
 }

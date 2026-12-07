@@ -9,7 +9,7 @@ import { ButtonLink, Container, IconTile, Section, SectionHeading } from "@/comp
 
 export const metadata: Metadata = {
   title: "How it works",
-  description: "How Vestora invests your money in vetted businesses abroad and pays you the profit, step by step.",
+  description: "How Unisonex invests your money in vetted businesses abroad and pays you the profit, step by step.",
 };
 
 const journeys: Journey[] = [
@@ -71,7 +71,7 @@ export default function HowItWorksPage() {
         eyebrow="How it works"
         title="We invest abroad for you,"
         accent="and pay you the profit."
-        intro="Vestora is your broker. You choose from vetted businesses in other countries; we invest your money, collect what they pay and send it to you after our fee. We are paid only when you make a profit."
+        intro="Unisonex is your broker. You choose from vetted businesses in other countries; we invest your money, collect what they pay and send it to you after our fee. We are paid only when you make a profit."
       />
 
       <Section aria-label="Your steps as an investor">
@@ -115,7 +115,7 @@ export default function HowItWorksPage() {
               <li
                 key={s.label}
                 className="reveal grid grid-cols-[2.5rem_1fr] gap-x-4 border-t border-ink-900/10 py-6 md:block md:border-t-2 md:pt-6 md:pr-6"
-                style={{ borderTopColor: i === lifecycle.length - 1 ? "var(--color-lime-500)" : undefined }}
+                style={{ borderTopColor: i === lifecycle.length - 1 ? "var(--color-green-500)" : undefined }}
               >
                 <span className="label-mono text-ink-400 tabular">{String(i + 1).padStart(2, "0")}</span>
                 <div>

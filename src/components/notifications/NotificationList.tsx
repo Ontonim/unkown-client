@@ -12,8 +12,8 @@ function Row({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
   const opens = notificationHref(n) !== null;
   const inner = (
     <>
-      {/* Same as the bell's panel: a lime dot marks unread, no icon tile. */}
-      <span aria-hidden="true" className={cn("mt-2 size-2 shrink-0 rounded-full", unread ? "bg-lime-500" : "bg-transparent")} />
+      {/* Same as the bell's panel: a green dot marks unread, no icon tile. */}
+      <span aria-hidden="true" className={cn("mt-2 size-2 shrink-0 rounded-full", unread ? "bg-green-500" : "bg-transparent")} />
       <span className="min-w-0 flex-1">
         <span className={cn("block text-[15px]", unread ? "font-semibold text-ink-900" : "text-ink-700")}>
           {unread && <span className="sr-only">Unread: </span>}
@@ -29,7 +29,7 @@ function Row({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
   return (
     <li>
       {opens || unread ? (
-        <button type="button" onClick={onOpen} className={cn(box, "min-h-16 transition-colors hover:bg-pine-50/60")}>
+        <button type="button" onClick={onOpen} className={cn(box, "min-h-16 transition-colors hover:bg-navy-50/60")}>
           {inner}
         </button>
       ) : (
@@ -62,7 +62,7 @@ export function NotificationList({ initial, serverNow }: { initial: Page<AppNoti
             type="button"
             onClick={() => void markAllRead()}
             disabled={marking}
-            className="inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold text-pine-700 hover:bg-pine-50 disabled:opacity-70"
+            className="inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold text-navy-700 hover:bg-navy-50 disabled:opacity-70"
           >
             {marking ? "Marking…" : "Mark all as read"}
           </button>

@@ -23,7 +23,7 @@ export function CompanyMark({ initials, size = "md" }: { initials: string; size?
   return (
     <span
       className={cn(
-        "label-mono flex shrink-0 items-center justify-center rounded-lg bg-pine-900 text-white",
+        "label-mono flex shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white",
         size === "md" ? "size-11 text-[13px]" : "size-16 text-base",
       )}
     >
@@ -50,7 +50,7 @@ export function FundingBar({ deal, label }: { deal: Deal; label?: boolean }) {
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className="grow-x h-full rounded-full bg-pine-900" style={{ width: `${pct}%` }} />
+        <div className="grow-x h-full rounded-full bg-navy-900" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

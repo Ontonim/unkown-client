@@ -103,7 +103,7 @@ function PortfolioPreview({ invested }: { invested: number }) {
         <ul className="divide-y divide-ink-900/10 px-5 py-2">
           {holdings.map((h, i) => (
             <li key={h.name} className="flex items-center gap-3 py-3">
-              <span className="label-mono flex size-8 shrink-0 items-center justify-center rounded-md bg-pine-900 text-[11px] text-white">
+              <span className="label-mono flex size-8 shrink-0 items-center justify-center rounded-md bg-navy-900 text-[11px] text-white">
                 {h.initials}
               </span>
               <span className="min-w-0 flex-1">
@@ -117,7 +117,7 @@ function PortfolioPreview({ invested }: { invested: number }) {
                 <span className="block text-[13px] text-ink-900 tabular">{formatMoney(h.amount)}</span>
                 <span className="mt-1.5 block h-1 w-16 overflow-hidden rounded-full bg-sand-100">
                   <span
-                    className="grow-x block h-full rounded-full bg-pine-800"
+                    className="grow-x block h-full rounded-full bg-navy-800"
                     style={{ width: `${(h.amount / invested) * 100 * 2}%`, "--i": i } as CSSProperties}
                   />
                 </span>
@@ -130,7 +130,7 @@ function PortfolioPreview({ invested }: { invested: number }) {
           <p className="text-[13px] font-medium text-ink-900">Latest updates</p>
           <ul className="mt-3 space-y-4">
             {updates.map(([company, text, when]) => (
-              <li key={text} className="border-l-2 border-pine-200 pl-3">
+              <li key={text} className="border-l-2 border-navy-200 pl-3">
                 <p className="label-mono text-ink-400">{company}</p>
                 <p className="mt-1 text-[13px] leading-snug text-ink-700">{text}</p>
                 <p className="mt-1 text-[11px] text-ink-400">{when}</p>

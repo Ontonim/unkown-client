@@ -38,8 +38,8 @@ export function ChoiceCard({
     <label
       className={cn(
         "relative flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border-2 px-4 py-3 transition-[border-color,background-color] duration-200",
-        "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-lime-500 has-[:focus-visible]:ring-offset-2",
-        checked ? "border-pine-900 bg-pine-50" : "border-sand-200 bg-white hover:border-pine-300",
+        "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-green-500 has-[:focus-visible]:ring-offset-2",
+        checked ? "border-navy-900 bg-navy-50" : "border-sand-200 bg-white hover:border-navy-300",
         disabled && "cursor-not-allowed opacity-60 hover:border-sand-200",
         className,
       )}
@@ -56,7 +56,7 @@ export function ChoiceCard({
         aria-hidden="true"
         className={cn(
           "mt-0.5 flex size-6 shrink-0 items-center justify-center self-center rounded-full border-2 transition-colors",
-          checked ? "border-pine-900 bg-pine-900 text-lime-400" : "border-sand-300 bg-white",
+          checked ? "border-navy-900 bg-navy-900 text-green-400" : "border-sand-300 bg-white",
         )}
       >
         {checked && <Icon name="check" className="size-3.5" strokeWidth={3} />}

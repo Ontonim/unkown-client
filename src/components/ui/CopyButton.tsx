@@ -29,7 +29,7 @@ export function CopyButton({
       onClick={copy}
       className={cn(
         "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors",
-        variant === "primary" ? "bg-pine-900 text-white hover:bg-pine-700" : "border border-ink-900/20 text-ink-900 hover:border-ink-900",
+        variant === "primary" ? "bg-navy-900 text-white hover:bg-navy-700" : "border border-ink-900/20 text-ink-900 hover:border-ink-900",
         className,
       )}
     >

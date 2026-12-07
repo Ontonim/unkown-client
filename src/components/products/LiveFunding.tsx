@@ -21,7 +21,7 @@ function Live({ value, className }: { value: string; className?: string }) {
 }
 
 /**
- * Estimate, time left, funding and limits on the pine panel, kept live: the
+ * Estimate, time left, funding and limits on the navy panel, kept live: the
  * product is re-read every 15 seconds (or streamed once the API has it), so
  * the bar moves and new investors show while the page is open.
  */
@@ -41,16 +41,16 @@ export function LiveFunding({ initial, where }: { initial: ProductDetail; where:
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs text-pine-200">Estimated return</p>
-          <p className="tabular mt-0.5 text-3xl font-semibold tracking-[-0.02em] text-lime-400">{estimate ?? "Not yet"}</p>
+          <p className="text-xs text-navy-200">Estimated return</p>
+          <p className="tabular mt-0.5 text-3xl font-semibold tracking-[-0.02em] text-green-400">{estimate ?? "Not yet"}</p>
           {product.estimate && (
-            <p className="mt-0.5 text-xs text-pine-100">
+            <p className="mt-0.5 text-xs text-navy-100">
               {product.estimate.basis === "history_90d" ? "Based on the last 90 days." : "Company forecast."} Not guaranteed.
             </p>
           )}
         </div>
         <p className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
-          <Icon name="clock" className="size-3.5 text-lime-400" />
+          <Icon name="clock" className="size-3.5 text-green-400" />
           <TimeLeft endsAt={product.campaign.endsAt} />
         </p>
       </div>
@@ -60,7 +60,7 @@ export function LiveFunding({ initial, where }: { initial: ProductDetail; where:
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4">
         {facts.map((f) => (
           <div key={f.label} className="min-w-0">
-            <dt className="text-xs text-pine-200">{f.label}</dt>
+            <dt className="text-xs text-navy-200">{f.label}</dt>
             <dd className="tabular mt-0.5 truncate text-sm font-semibold text-white">{f.live && updatedAt ? <Live value={f.value} /> : f.value}</dd>
           </div>
         ))}
@@ -70,16 +70,16 @@ export function LiveFunding({ initial, where }: { initial: ProductDetail; where:
         {product.plans.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {product.plans.map((p) => (
-              <span key={p} className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", p === "high_risk" ? "bg-caution-50 text-caution-700" : "bg-pine-50 text-pine-700")}>
+              <span key={p} className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", p === "high_risk" ? "bg-caution-50 text-caution-700" : "bg-navy-50 text-navy-700")}>
                 {planLabels[p]}
               </span>
             ))}
           </div>
         )}
-        <p className="flex items-center gap-1.5 text-xs text-pine-200">
+        <p className="flex items-center gap-1.5 text-xs text-navy-200">
           <span aria-hidden="true" className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-lime-400 opacity-60 motion-reduce:animate-none" />
-            <span className="relative inline-flex size-2 rounded-full bg-lime-400" />
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-400 opacity-60 motion-reduce:animate-none" />
+            <span className="relative inline-flex size-2 rounded-full bg-green-400" />
           </span>
           Live
         </p>

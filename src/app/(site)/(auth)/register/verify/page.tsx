@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils/cn";
 
 export const metadata: Metadata = {
   title: "Confirm your phone number",
-  description: "Enter the code we texted you to finish opening your Vestora investor account.",
+  description: "Enter the code we texted you to finish opening your Unisonex investor account.",
   robots: { index: false },
 };
 
@@ -31,24 +31,24 @@ export default function VerifyPage() {
                 <span
                   className={cn(
                     "mt-0.5 flex size-6 items-center justify-center rounded-full text-[11px] tabular",
-                    s.state === "done" && "bg-lime-400 text-pine-950",
-                    s.state === "current" && "border border-lime-400 text-lime-400",
-                    s.state === "next" && "border border-white/25 text-pine-200",
+                    s.state === "done" && "bg-green-400 text-navy-950",
+                    s.state === "current" && "border border-green-400 text-green-400",
+                    s.state === "next" && "border border-white/25 text-navy-200",
                   )}
                 >
                   {s.state === "done" ? <Icon name="check" className="size-3.5" strokeWidth={3} /> : i + 1}
                 </span>
                 <span>
-                  <span className={cn("block font-medium", s.state === "next" ? "text-pine-200" : "text-white")}>
+                  <span className={cn("block font-medium", s.state === "next" ? "text-navy-200" : "text-white")}>
                     {s.title}
                   </span>
-                  <span className="mt-1 block text-sm text-pine-200">{s.body}</span>
+                  <span className="mt-1 block text-sm text-navy-200">{s.body}</span>
                 </span>
               </li>
             ))}
           </ol>
-          <p className="mt-8 flex items-start gap-3 text-sm leading-relaxed text-pine-200">
-            <Icon name="lock" className="mt-0.5 size-4 shrink-0 text-lime-400" />
+          <p className="mt-8 flex items-start gap-3 text-sm leading-relaxed text-navy-200">
+            <Icon name="lock" className="mt-0.5 size-4 shrink-0 text-green-400" />
             We will never ask for this code by phone, email or chat. If someone does, it isn&apos;t us.
           </p>
         </div>

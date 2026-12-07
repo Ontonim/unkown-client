@@ -117,7 +117,7 @@ export function WithdrawFlow({ summary, addresses, options }: { summary: WalletS
             type="button"
             onClick={() => void withdraw(quote)}
             disabled={requesting || quoting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-pine-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-pine-700 disabled:cursor-wait disabled:opacity-80"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-80"
           >
             {requesting || quoting ? "Please wait…" : `Withdraw ${money(quote.amountCents)}`}
           </button>
@@ -165,7 +165,7 @@ export function WithdrawFlow({ summary, addresses, options }: { summary: WalletS
             {fields.addressId}
           </p>
         )}
-        <Link href={newAddressHref("withdraw")} className="mt-3 inline-flex h-11 items-center gap-1.5 text-sm font-semibold text-pine-700 underline-offset-4 hover:underline">
+        <Link href={newAddressHref("withdraw")} className="mt-3 inline-flex h-11 items-center gap-1.5 text-sm font-semibold text-navy-700 underline-offset-4 hover:underline">
           <Icon name="plus" className="size-4" />
           Add a withdrawal address
         </Link>
@@ -180,7 +180,7 @@ export function WithdrawFlow({ summary, addresses, options }: { summary: WalletS
             type="button"
             onClick={withdrawAll}
             disabled={summary.availableCents <= 0}
-            className="-my-2 h-11 px-1 text-[13px] font-semibold text-pine-700 underline-offset-4 hover:underline disabled:text-ink-400"
+            className="-my-2 h-11 px-1 text-[13px] font-semibold text-navy-700 underline-offset-4 hover:underline disabled:text-ink-400"
           >
             Withdraw all
           </button>

@@ -15,7 +15,7 @@ export function RegisterForm() {
       <h1 className="display mt-4 text-4xl text-ink-900 sm:text-5xl">Open your investor account</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-ink-500">
         Already have one?{" "}
-        <Link href="/login" className="font-medium text-ink-900 underline decoration-lime-500 decoration-2 underline-offset-4">
+        <Link href="/login" className="font-medium text-ink-900 underline decoration-green-500 decoration-2 underline-offset-4">
           Sign in
         </Link>
       </p>
@@ -97,7 +97,7 @@ export function RegisterForm() {
                   key={i}
                   className={cn(
                     "h-1 rounded-full transition-colors duration-300",
-                    i < strength ? (strength === 3 ? "bg-success-500" : "bg-lime-500") : "bg-sand-200",
+                    i < strength ? (strength === 3 ? "bg-success-500" : "bg-green-500") : "bg-sand-200",
                   )}
                 />
               ))}
@@ -123,7 +123,7 @@ export function RegisterForm() {
               type="checkbox"
               checked={form.eligible}
               onChange={(e) => set("eligible", e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 rounded accent-pine-900"
+              className="mt-0.5 size-4 shrink-0 rounded accent-navy-900"
             />
             <span>
               I understand that private investments are illiquid and I could lose the money I invest.
@@ -134,7 +134,7 @@ export function RegisterForm() {
               type="checkbox"
               checked={form.terms}
               onChange={(e) => set("terms", e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 rounded accent-pine-900"
+              className="mt-0.5 size-4 shrink-0 rounded accent-navy-900"
             />
             <span>
               I agree to the{" "}

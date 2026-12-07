@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSaveKycAddress, useSaveKycPersonal, useSubmitKyc, useUploadKycDocument, useUploadKycSelfie } from "@/hooks/kyc/useKyc";
 import { forgetKycProduct, readKycProduct } from "@/lib/account/account";
-import { preparePhoto } from "@/lib/kyc/photo";
+import type { DateParts } from "@/lib/kyc/dob";
 import { IDENTITY_PATH, checkAddress, checkPersonal, checkPhoto, nextAfter, pathFor } from "@/lib/kyc/steps";
 import type { KycAddress, KycDocumentType, KycPersonal, KycState, KycStep } from "@/types/kyc";
 
@@ -27,10 +27,10 @@ export function useGoToNextStep(step: KycStep) {
 
 const pad = (v: string) => v.trim().padStart(2, "0");
 
-/** Day, month and year as three boxes: quicker on a phone keypad than scrolling a date picker back decades. */
-function splitDate(iso: string | undefined) {
+/** Day, month and year as three boxes: quicker on a phone keypad than scrolling a calendar back decades. */
+function splitDate(iso: string | undefined): DateParts {
   const [year = "", month = "", day = ""] = iso?.split("-") ?? [];
-  return { day: day.replace(/^0/, ""), month: month.replace(/^0/, ""), year };
+  return { day, month, year };
 }
 
 /** Step 1: full name, date of birth (three boxes) and nationality. */
@@ -66,8 +66,8 @@ export function usePersonalForm(initial: KycPersonal | null) {
 
 type AddressFields = { line1: string; line2: string; city: string; postcode: string; country: string };
 
-/** Step 2: home address. */
-export function useAddressForm(initial: KycAddress | null) {
+/** Step 2: home address. The country starts as their nationality, the usual answer. */
+export function useAddressForm(initial: KycAddress | null, defaultCountry = "") {
   const { save, pending } = useSaveKycAddress();
   const next = useGoToNextStep("address");
   const [form, setForm] = useState<AddressFields>({
@@ -75,11 +75,12 @@ export function useAddressForm(initial: KycAddress | null) {
     line2: initial?.line2 ?? "",
     city: initial?.city ?? "",
     postcode: initial?.postcode ?? "",
-    country: initial?.country ?? "",
+    country: initial?.country ?? defaultCountry,
   });
   const [fields, setFields] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const set = (key: keyof AddressFields) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const setField = (key: keyof AddressFields, value: string) => setForm((f) => ({ ...f, [key]: value }));
+  const set = (key: keyof AddressFields) => (e: { target: { value: string } }) => setField(key, e.target.value);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -95,10 +96,10 @@ export function useAddressForm(initial: KycAddress | null) {
     setFormError(res.error.fields ? null : res.error.message);
   }
 
-  return { form, set, fields, formError, pending, onSubmit };
+  return { form, set, setField, fields, formError, pending, onSubmit };
 }
 
-/** Step 3: the kind of ID and photos of it (the back too, except for a passport). */
+/** Step 3: the kind of ID and photos of it, taken with the camera (the back too, except for a passport). */
 export function useDocumentForm(state: KycState) {
   const { upload, pending } = useUploadKycDocument();
   const next = useGoToNextStep("document");
@@ -109,6 +110,26 @@ export function useDocumentForm(state: KycState) {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const needsBack = type !== "passport";
+
+  /** A different kind of ID needs new photos. */
+  function chooseType(next: KycDocumentType) {
+    if (next === type) return;
+    setType(next);
+    setFront(null);
+    setBack(null);
+    setFields({});
+  }
+
+  /** A photo from the camera: "front" or "back". */
+  function setPhoto(id: string, file: File) {
+    if (id === "front") setFront(file);
+    else if (id === "back") setBack(file);
+    setFields((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -134,7 +155,7 @@ export function useDocumentForm(state: KycState) {
     setFormError(res.error.fields ? null : res.error.message);
   }
 
-  return { saved, type, setType, front, setFront, back, setBack, needsBack, fields, formError, pending, onSubmit };
+  return { saved, type, chooseType, front, back, setPhoto, needsBack, fields, formError, pending, onSubmit };
 }
 
 /** Step 4: a photo of the investor's face. */
@@ -160,7 +181,17 @@ export function useSelfieForm() {
     setFormError(res.error.fields ? null : res.error.message);
   }
 
-  return { selfie, setSelfie, error, formError, pending, onSubmit };
+  return {
+    selfie,
+    setSelfie: (file: File) => {
+      setSelfie(file);
+      setError(undefined);
+    },
+    error,
+    formError,
+    pending,
+    onSubmit,
+  };
 }
 
 /** Review: sends the whole identity check, then back to its status screen. */
@@ -181,37 +212,4 @@ export function useSubmitKycForm() {
   }
 
   return { error, pending, onSubmit };
-}
-
-/**
- * A photo field: shrinks the chosen photo before it is uploaded, warns when it
- * is too small to read, and keeps a preview URL that is released when the
- * photo changes or the picker goes away.
- */
-export function usePhotoPicker(value: File | null, onChange: (file: File | null) => void) {
-  const cameraInput = useRef<HTMLInputElement>(null);
-  const galleryInput = useRef<HTMLInputElement>(null);
-  const [working, setWorking] = useState(false);
-  const [warning, setWarning] = useState<string | null>(null);
-
-  // A local URL for the preview, released when the photo changes or the picker goes away.
-  const preview = useMemo(() => (value ? URL.createObjectURL(value) : null), [value]);
-  useEffect(() => {
-    if (!preview) return;
-    return () => URL.revokeObjectURL(preview);
-  }, [preview]);
-
-  async function pick(file: File | undefined) {
-    if (!file) return;
-    setWorking(true);
-    try {
-      const { file: prepared, tooSmall } = await preparePhoto(file);
-      setWarning(tooSmall ? "This photo is small, so the writing may be hard to read. Take it closer if you can." : null);
-      onChange(prepared);
-    } finally {
-      setWorking(false);
-    }
-  }
-
-  return { cameraInput, galleryInput, working, warning, preview, pick };
 }

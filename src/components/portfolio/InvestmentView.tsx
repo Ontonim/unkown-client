@@ -27,7 +27,7 @@ import { AutoRenewSwitch } from "./AutoRenewSwitch";
 import { InvestmentTimeline } from "./InvestmentTimeline";
 
 const badges: Record<InvestmentPhase, { text: string; tone: string }> = {
-  counting: { text: "Active", tone: "bg-pine-50 text-pine-900" },
+  counting: { text: "Active", tone: "bg-navy-50 text-navy-900" },
   calculating: { text: "Calculating", tone: "bg-caution-50 text-caution-700" },
   still_calculating: { text: "Calculating", tone: "bg-caution-50 text-caution-700" },
   paid_out: { text: "Completed", tone: "bg-success-50 text-success-700" },
@@ -142,7 +142,7 @@ export function InvestmentView({ initial, events }: { initial: Investment; event
           <button
             type="button"
             onClick={page.askCancel}
-            className="mt-2 inline-flex h-11 items-center text-sm font-semibold text-pine-700 underline-offset-4 hover:underline"
+            className="mt-2 inline-flex h-11 items-center text-sm font-semibold text-navy-700 underline-offset-4 hover:underline"
           >
             Cancel investment
           </button>
@@ -194,7 +194,7 @@ export function InvestmentView({ initial, events }: { initial: Investment; event
           </Row>
           {inv.renewedFromId && (
             <Row label="Renewed from">
-              <Link href={investmentHref(inv.renewedFromId)} className="font-medium text-pine-700 underline-offset-4 hover:underline">
+              <Link href={investmentHref(inv.renewedFromId)} className="font-medium text-navy-700 underline-offset-4 hover:underline">
                 Earlier investment
               </Link>
             </Row>
