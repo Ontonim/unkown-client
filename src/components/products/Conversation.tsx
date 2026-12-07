@@ -108,8 +108,8 @@ export function QuestionsPanel({ slug, canAsk }: { slug: string; canAsk: boolean
                   {q.askedBy} · {formatShortDate(q.askedAt)}
                 </p>
                 {q.answer ? (
-                  <div className="mt-3 rounded-xl bg-pine-50 px-4 py-3">
-                    <p className="label-mono text-pine-700">Company answer</p>
+                  <div className="mt-3 rounded-xl bg-navy-50 px-4 py-3">
+                    <p className="label-mono text-navy-700">Company answer</p>
                     <p className="mt-1 text-sm whitespace-pre-line text-ink-700">{q.answer.body}</p>
                   </div>
                 ) : (

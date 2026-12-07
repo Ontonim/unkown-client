@@ -5,7 +5,7 @@ import { formatCents } from "@/lib/utils/format";
 
 /**
  * The balance in the top bar. When it changes (money arrives, an investment
- * starts) it glides to the new amount with a short lime wash, so the investor
+ * starts) it glides to the new amount with a short green wash, so the investor
  * sees their money move instead of a number silently swapping.
  */
 export function BalanceAmount({ cents, currency }: { cents: number; currency: string }) {

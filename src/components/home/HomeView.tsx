@@ -7,10 +7,11 @@ import { BrandPanel } from "@/components/app-shell/BrandPanel";
 import { AccountSummary } from "./AccountSummary";
 import { CategoryChips } from "./CategoryChips";
 import { Greeting } from "./Greeting";
+import { HomeSearch } from "./HomeSearch";
 import { HomeSection } from "./HomeSection";
 import { LearnSection } from "./LearnSection";
 import { LiveStrip } from "./LiveStrip";
-import { ProductRail, ProductRailSkeleton, ProductRow } from "./ProductRail";
+import { HomeProductSections, ProductRailSkeleton, ProductRow } from "./ProductRail";
 import { QuickActions } from "./QuickActions";
 import { AutoRenewNudge, ReturningSoon } from "./ReturningSoon";
 import { StartChecklist } from "./StartChecklist";
@@ -30,9 +31,10 @@ function HomePanel({ username, children }: { username: string; children: ReactNo
 /**
  * Home is the investor's hub (docs/investor-app-plan.md, Home):
  * 1. the panel: the three get-started steps until the first investment, then the balance;
- * 2. four quick money actions;
- * 3. what is happening on Vestora today and what is paying out soon;
- * 4. many ways in to products, in mixed layouts: card rows, category chips, ranked lists;
+ * 2. four quick money actions, then a search bar that opens Explore with the query;
+ * 3. what is happening on Unisonex today and what is paying out soon;
+ * 4. many ways in to products, in mixed layouts: card rows, category chips, ranked lists,
+ *    each product shown once (a section with nothing new hides);
  * 5. a short reading list and how to reach support.
  * Each data section has its own Suspense boundary and hides itself if its read fails.
  */
@@ -61,6 +63,7 @@ export async function HomeView({ user }: { user: User }) {
           {started ? <AccountSummary userKey={user.username} nextPayout={nextPayout} /> : <StartChecklist kycStatus={user.kycStatus} hasMoney={hasMoney} hasInvested={hasInvested} />}
         </HomePanel>
         <QuickActions />
+        <HomeSearch />
       </div>
 
       <Suspense fallback={null}>
@@ -81,21 +84,7 @@ export async function HomeView({ user }: { user: User }) {
       </Suspense>
 
       <Suspense fallback={<ProductRailSkeleton />}>
-        <ProductRail id="closing-title" title="Closing soon" sort="ending_soon" />
-      </Suspense>
-
-      {/* Two short ranked lists side by side on desktop: a change of pace from the card rows. */}
-      <div className="grid gap-10 lg:grid-cols-2">
-        <Suspense fallback={null}>
-          <ProductRail id="funded-title" title="Most popular" subtitle="by money raised" sort="most_funded" as="rows" />
-        </Suspense>
-        <Suspense fallback={null}>
-          <ProductRail id="estimate-title" title="Highest estimates" subtitle="not guaranteed" sort="highest_estimate" as="rows" />
-        </Suspense>
-      </div>
-
-      <Suspense fallback={<ProductRailSkeleton />}>
-        <ProductRail id="newest-title" title="Just added" sort="newest" />
+        <HomeProductSections alreadyShown={suggested.map((p) => p.slug)} />
       </Suspense>
 
       <LearnSection />

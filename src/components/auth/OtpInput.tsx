@@ -100,9 +100,9 @@ export function OtpInput({
           onFocus={(e) => e.target.select()}
           className={cn(
             "size-12 min-w-0 flex-1 rounded-xl border bg-surface text-center text-xl font-medium text-ink-900 tabular transition-[border-color,box-shadow] duration-200 sm:size-14 sm:flex-none sm:text-2xl",
-            "focus:border-pine-900 focus:shadow-[0_0_0_4px_rgb(200_241_105/0.45)] focus:outline-none",
+            "focus:border-navy-900 focus:shadow-[0_0_0_4px_rgb(16_163_127/0.35)] focus:outline-none",
             invalid ? "border-danger-700" : d ? "border-ink-900/40" : "border-ink-900/15 hover:border-ink-900/30",
-            disabled && "cursor-not-allowed border-pine-900/30 bg-sand-50 text-pine-700",
+            disabled && "cursor-not-allowed border-navy-900/30 bg-sand-50 text-navy-700",
           )}
         />
       ))}

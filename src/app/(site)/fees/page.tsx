@@ -54,14 +54,14 @@ export default function FeesPage() {
         accent="Not before."
         intro={`No sign-up fees, no commission on investing, no management charges. When an investment pays you a profit, we keep ${payoutFeePercent}% of that profit, and ${withdrawalFeePercent}% of the profit part when you withdraw it. If it loses money, we earn nothing.`}
         aside={
-          <div className="rounded-3xl bg-lime-400 p-8 text-pine-950">
+          <div className="rounded-3xl bg-green-400 p-8 text-navy-950">
             <p className="label-mono">Our fees, only on profit</p>
             <p className="display mt-4 text-8xl tabular">{payoutFeePercent}%</p>
             <p className="mt-2 text-base font-medium">of the profit, at payout</p>
             <p className="mt-4 text-base font-medium">
               <span className="tabular">{withdrawalFeePercent}%</span> of the profit part, when you withdraw
             </p>
-            <p className="mt-6 border-t border-pine-950/15 pt-5 text-sm">
+            <p className="mt-6 border-t border-navy-950/15 pt-5 text-sm">
               On {formatMoney(1_000)} of profit, {formatMoney(heroExample.payout - 1_000)} reaches your wallet and{" "}
               {formatMoney(heroExample.withdrawn - 1_000)} reaches you if you withdraw it all, before the network fee.
             </p>
@@ -93,9 +93,9 @@ export default function FeesPage() {
                 </thead>
                 <tbody className="divide-y divide-sand-200">
                   {schedule.map((row) => (
-                    <tr key={row.item} className={row.highlight ? "bg-lime-100/60" : undefined}>
+                    <tr key={row.item} className={row.highlight ? "bg-green-100/60" : undefined}>
                       <th scope="row" className="px-5 py-4 font-normal text-ink-700">{row.item}</th>
-                      <td className={cn("px-5 py-4 text-right font-semibold", row.highlight ? "text-lime-700" : "text-ink-900")}>
+                      <td className={cn("px-5 py-4 text-right font-semibold", row.highlight ? "text-green-700" : "text-ink-900")}>
                         {row.fee}
                       </td>
                     </tr>
@@ -130,7 +130,7 @@ export default function FeesPage() {
                       </div>
                       <div>
                         <dt className="text-xs text-ink-500">Fee at payout</dt>
-                        <dd className="mt-0.5 font-semibold text-lime-700 tabular">{formatMoney(r.fee)}</dd>
+                        <dd className="mt-0.5 font-semibold text-green-700 tabular">{formatMoney(r.fee)}</dd>
                       </div>
                       <div>
                         <dt className="text-xs text-ink-500">In your wallet</dt>
@@ -163,7 +163,7 @@ export default function FeesPage() {
           <ol className="mt-12 grid gap-4 md:grid-cols-4">
             {steps.map((s, i) => (
               <li key={s.title} className="reveal relative rounded-2xl border border-sand-200 bg-surface p-6 shadow-card">
-                <span className="flex size-9 items-center justify-center rounded-full bg-pine-50 text-sm font-semibold text-pine-700">
+                <span className="flex size-9 items-center justify-center rounded-full bg-navy-50 text-sm font-semibold text-navy-700">
                   {i + 1}
                 </span>
                 <h3 className="mt-5 font-semibold">{s.title}</h3>
@@ -171,7 +171,7 @@ export default function FeesPage() {
                 {i < steps.length - 1 && (
                   <Icon
                     name="chevronRight"
-                    className="absolute top-1/2 -right-3.5 z-10 hidden size-5 -translate-y-1/2 rounded-full bg-canvas text-lime-500 md:block"
+                    className="absolute top-1/2 -right-3.5 z-10 hidden size-5 -translate-y-1/2 rounded-full bg-canvas text-green-500 md:block"
                   />
                 )}
               </li>

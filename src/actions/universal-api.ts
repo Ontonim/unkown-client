@@ -5,7 +5,7 @@ import { errors } from "@/lib/api/errors";
 import type { ApiError } from "@/types/shared";
 
 /**
- * The one place this site calls the Vestora API. Every server action and
+ * The one place this site calls the Unisonex API. Every server action and
  * cached read goes through here, so the base URL, access token, client IP,
  * timeout and error shape are handled once.
  *

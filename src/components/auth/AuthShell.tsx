@@ -25,21 +25,21 @@ export function AuthShell({
 }) {
   return (
     <section className="grid min-h-[calc(100dvh-4rem)] grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative hidden flex-col bg-pine-950 px-10 pt-16 pb-10 text-pine-200 lg:flex xl:px-16">
+      <aside className="relative hidden flex-col bg-navy-950 px-10 pt-16 pb-10 text-navy-200 lg:flex xl:px-16">
         <Eyebrow tone="light" className="animate-fade-in">
           {eyebrow}
         </Eyebrow>
         {/* The form owns the page <h1>; this panel is hidden on mobile. */}
         <p className="display mt-6 text-5xl text-white xl:text-6xl">
           <RiseWords text={title} />{" "}
-          <span className="text-lime-400">
+          <span className="text-green-400">
             <RiseWords text={accent} start={wordCount(title)} />
           </span>
         </p>
 
         <div className="mt-12 animate-fade-in [animation-delay:400ms]">{panel}</div>
 
-        <p className="label-mono mt-auto pt-12 text-pine-300">
+        <p className="label-mono mt-auto pt-12 text-navy-300">
           {brand.legalName} · {brand.regulator} · {brand.licence}
         </p>
       </aside>

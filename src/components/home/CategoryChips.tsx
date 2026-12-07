@@ -19,7 +19,7 @@ export async function CategoryChips() {
           <li key={c.id} className="shrink-0">
             <Link
               href={`/app/explore${toSearch({ category: c.id })}`}
-              className="inline-flex h-11 items-center gap-1.5 rounded-full border border-sand-200 bg-white px-4 text-sm font-medium text-ink-900 transition-colors hover:border-pine-300 hover:bg-pine-50"
+              className="inline-flex h-11 items-center gap-1.5 rounded-full border border-sand-200 bg-white px-4 text-sm font-medium text-ink-900 transition-colors hover:border-navy-300 hover:bg-navy-50"
             >
               {c.label}
               <span className="tabular text-ink-400">{c.count}</span>

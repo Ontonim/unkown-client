@@ -61,8 +61,8 @@ export function UnitValueChart({ slug, initial, live }: { slug: string; initial:
         <div>
           <h2 id="unit-value-title" className="flex items-center gap-2 text-sm font-semibold text-ink-900">
             Unit value
-            <span className={cn("label-mono flex items-center gap-1", live ? "text-lime-700" : "text-ink-400")}>
-              <span className={cn("size-1.5 rounded-full", live ? "bg-lime-500" : "bg-sand-300")} />
+            <span className={cn("label-mono flex items-center gap-1", live ? "text-green-700" : "text-ink-400")}>
+              <span className={cn("size-1.5 rounded-full", live ? "bg-green-500" : "bg-sand-300")} />
               {live ? "Live" : "Delayed"}
             </span>
           </h2>

@@ -35,7 +35,7 @@ export function StatementList({ statements }: { statements: Statement[] }) {
               type="button"
               onClick={() => void download(s.id)}
               disabled={busyId !== null}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-pine-700 hover:bg-pine-50 disabled:opacity-70"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-navy-700 hover:bg-navy-50 disabled:opacity-70"
             >
               <Icon name="arrowDown" className="size-4" />
               {busyId === s.id ? "Opening…" : "Download"}

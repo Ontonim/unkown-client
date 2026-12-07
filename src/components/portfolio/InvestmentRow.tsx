@@ -28,7 +28,7 @@ export function InvestmentRow({ investment: inv }: { investment: Investment }) {
   let main = money(inv.currentValueCents);
   let sub: ReactNode = (
     <span className="inline-flex items-center gap-1.5 text-ink-500">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-lime-500 motion-safe:animate-pulse" />
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
       Working out your result
     </span>
   );
@@ -53,13 +53,13 @@ export function InvestmentRow({ investment: inv }: { investment: Investment }) {
 
   return (
     <li>
-      <Link href={investmentHref(inv.id)} className="flex min-h-[72px] items-center gap-3 px-4 py-3 transition-colors hover:bg-pine-50/60">
-        {/* The plan's colour at a glance: pine for Low risk, amber for High risk. */}
+      <Link href={investmentHref(inv.id)} className="flex min-h-[72px] items-center gap-3 px-4 py-3 transition-colors hover:bg-navy-50/60">
+        {/* The plan's colour at a glance: navy for Low risk, amber for High risk. */}
         <span
           aria-hidden="true"
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-xl",
-            phase === "cancelled" ? "bg-sand-100 text-ink-400" : low ? "bg-pine-50 text-pine-700" : "bg-caution-50 text-caution-700",
+            phase === "cancelled" ? "bg-sand-100 text-ink-400" : low ? "bg-navy-50 text-navy-700" : "bg-caution-50 text-caution-700",
           )}
         >
           <Icon name={low ? "shield" : "chart"} className="size-5" />

@@ -34,8 +34,8 @@ const kycText: Record<KycStatus, { label: string; tone: string }> = {
 function MenuLink({ href, icon, children, aside, onClick }: { href: string; icon: IconName; children: ReactNode; aside?: ReactNode; onClick: () => void }) {
   return (
     <li role="none">
-      <Link role="menuitem" href={href} onClick={onClick} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-ink-900 transition-colors hover:bg-pine-50 focus-visible:bg-pine-50">
-        <Icon name={icon} className="size-[18px] shrink-0 text-pine-700" />
+      <Link role="menuitem" href={href} onClick={onClick} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-ink-900 transition-colors hover:bg-navy-50 focus-visible:bg-navy-50">
+        <Icon name={icon} className="size-[18px] shrink-0 text-navy-700" />
         <span className="min-w-0 flex-1">{children}</span>
         {aside}
       </Link>
@@ -64,8 +64,8 @@ export function AccountMenu({ username, publicId, kycStatus }: { username: strin
         aria-controls={menuId}
         aria-label="Account menu"
         className={cn(
-          "label-mono flex size-11 items-center justify-center rounded-full bg-lime-400 text-sm text-pine-950 transition-shadow hover:ring-4 hover:ring-lime-400/30",
-          (open || active) && "ring-2 ring-pine-900 ring-offset-2",
+          "label-mono flex size-11 items-center justify-center rounded-full bg-green-400 text-sm text-navy-950 transition-shadow hover:ring-4 hover:ring-green-400/30",
+          (open || active) && "ring-2 ring-navy-900 ring-offset-2",
         )}
       >
         {initialsOf(username)}
@@ -130,7 +130,7 @@ function PanelRow({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
   const opens = notificationHref(n) !== null;
   const inner = (
     <>
-      <span aria-hidden="true" className={cn("mt-1.5 size-2 shrink-0 rounded-full", unread ? "bg-lime-500" : "bg-transparent")} />
+      <span aria-hidden="true" className={cn("mt-1.5 size-2 shrink-0 rounded-full", unread ? "bg-green-500" : "bg-transparent")} />
       <span className="min-w-0 flex-1">
         <span className={cn("block text-sm", unread ? "font-semibold text-ink-900" : "text-ink-700")}>
           {unread && <span className="sr-only">Unread: </span>}
@@ -147,7 +147,7 @@ function PanelRow({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
   return (
     <li>
       {opens || unread ? (
-        <button type="button" onClick={onOpen} className={cn(box, "transition-colors hover:bg-pine-50/60")}>
+        <button type="button" onClick={onOpen} className={cn(box, "transition-colors hover:bg-navy-50/60")}>
           {inner}
         </button>
       ) : (
@@ -191,7 +191,7 @@ export function NotificationMenu({ unread }: { unread: number | null }) {
       >
         <Icon name="bell" className="size-6" />
         {unread ? (
-          <span className="tabular absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-lime-400 px-1 text-[10px] font-semibold text-pine-950 ring-2 ring-white">
+          <span className="tabular absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-400 px-1 text-[10px] font-semibold text-navy-950 ring-2 ring-white">
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}
@@ -208,7 +208,7 @@ export function NotificationMenu({ unread }: { unread: number | null }) {
                 type="button"
                 onClick={() => void markAllRead()}
                 disabled={marking}
-                className="text-[13px] font-medium text-pine-700 underline-offset-4 hover:underline disabled:opacity-70"
+                className="text-[13px] font-medium text-navy-700 underline-offset-4 hover:underline disabled:opacity-70"
               >
                 {marking ? "Marking…" : "Mark all as read"}
               </button>
@@ -236,7 +236,7 @@ export function NotificationMenu({ unread }: { unread: number | null }) {
           <Link
             href={NOTIFICATIONS_PATH}
             onClick={close}
-            className="block border-t border-sand-200 px-4 py-3 text-center text-sm font-medium text-pine-700 transition-colors hover:bg-pine-50/60"
+            className="block border-t border-sand-200 px-4 py-3 text-center text-sm font-medium text-navy-700 transition-colors hover:bg-navy-50/60"
           >
             See all notifications
           </Link>

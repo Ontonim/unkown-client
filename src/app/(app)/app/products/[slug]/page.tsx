@@ -11,7 +11,7 @@ import { SimilarProducts } from "@/components/products/SimilarProducts";
 import { ErrorState } from "@/components/ui";
 import { ProductSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
-/** The product's name in the browser tab, history and for screen readers ("Premium tea blend · Vestora"). */
+/** The product's name in the browser tab, history and for screen readers ("Premium tea blend · Unisonex"). */
 export async function generateMetadata({ params }: PageProps<"/app/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   if (!isSlug(slug)) return { title: "Product" };

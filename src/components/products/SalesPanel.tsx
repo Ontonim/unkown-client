@@ -43,7 +43,7 @@ function Bars({ series, picked, onPick }: { series: SalesSeries; picked: number;
           className="group flex h-full min-w-0 flex-1 items-end"
         >
           <span
-            className={cn("block w-full rounded-t-sm transition-colors", i === picked ? "bg-pine-900" : "bg-pine-200 group-hover:bg-pine-300")}
+            className={cn("block w-full rounded-t-sm transition-colors", i === picked ? "bg-navy-900" : "bg-navy-200 group-hover:bg-navy-300")}
             style={{ height: `${Math.max(2, (p.revenueCents / max) * 100)}%` }}
           />
         </button>

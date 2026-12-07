@@ -12,7 +12,7 @@ import { Icon, type IconName, ButtonLink, CheckItem, Container, Eyebrow, Index, 
 export const metadata: Metadata = {
   title: "Raise capital",
   description:
-    "Vestora pools money from verified investors and invests it in your business under one agreement. Apply to raise.",
+    "Unisonex pools money from verified investors and invests it in your business under one agreement. Apply to raise.",
 };
 
 const benefits: { icon: IconName; title: string; body: string }[] = [
@@ -24,7 +24,7 @@ const benefits: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "layers",
     title: "One line on your register",
-    body: "Vestora invests as a single shareholder or lender. Your cap table stays clean.",
+    body: "Unisonex invests as a single shareholder or lender. Your cap table stays clean.",
   },
   {
     icon: "bank",
@@ -40,7 +40,7 @@ const benefits: { icon: IconName; title: string; body: string }[] = [
 
 const flow = [
   { title: "Investors commit", body: "Verified investors put money into your round through escrow." },
-  { title: "We invest in you", body: "At close, Vestora invests the total in your business under one agreement." },
+  { title: "We invest in you", body: "At close, Unisonex invests the total in your business under one agreement." },
   { title: "You pay returns", body: "Profit share, revenue share, note repayments or dividends, on agreed dates." },
   { title: `We keep ${payoutFeePercent}% of profit`, body: "Our fee comes out of investors' profit, not out of your capital." },
   { title: "We pay investors", body: "Every payout, statement and question is handled by us." },
@@ -50,7 +50,7 @@ const obligations = [
   "Quarterly report: revenue, cash and progress against the use of funds",
   "Audited accounts every year",
   "Tell us promptly about material changes, new debt or disputes",
-  "Payments to Vestora in US dollars on the agreed dates",
+  "Payments to Unisonex in US dollars on the agreed dates",
 ];
 
 const eligibility = [
@@ -101,7 +101,7 @@ export default async function CompaniesPage() {
             >
               <span aria-hidden="true">
                 <RiseWords text={lead} />{" "}
-                <span className="text-pine-500">
+                <span className="text-green-600">
                   <RiseWords text="abroad," start={wordCount(lead)} />
                 </span>{" "}
                 <RiseWords text={tail} start={wordCount(lead) + 1} />
@@ -109,7 +109,7 @@ export default async function CompaniesPage() {
             </h1>
             <div className="animate-fade-in [animation-delay:450ms]">
               <p className="mt-7 max-w-lg text-base leading-relaxed text-pretty text-ink-500 sm:text-lg">
-                Vestora pools money from thousands of verified investors and invests it in your business under one
+                Unisonex pools money from thousands of verified investors and invests it in your business under one
                 agreement. You get one shareholder, one transfer and one partner to report to.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -138,7 +138,7 @@ export default async function CompaniesPage() {
       </section>
 
       {/* Headline numbers */}
-      <section aria-label="Vestora in numbers" className="pt-4">
+      <section aria-label="Unisonex in numbers" className="pt-4">
         <Container>
           <dl className="grid grid-cols-2 border-t border-ink-900/10 lg:grid-cols-4">
             {companyStats.map(([value, label], i) => (
@@ -159,7 +159,7 @@ export default async function CompaniesPage() {
         </Container>
       </section>
 
-      {/* Why raise through Vestora */}
+      {/* Why raise through Unisonex */}
       <Section aria-labelledby="why-title">
         <Container>
           <SectionHeading id="why-title" eyebrow="Why raise with us" title="Capital from many investors," accent="handled like one." />
@@ -222,7 +222,7 @@ export default async function CompaniesPage() {
                 className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-ink-900/10 py-6 sm:grid-cols-[3rem_8rem_1fr]"
               >
                 <Index n={i + 1} className="pt-1" />
-                <p className="label-mono pt-1 text-pine-700">{t.week}</p>
+                <p className="label-mono pt-1 text-navy-700">{t.week}</p>
                 <div className="col-start-2 mt-2 sm:col-start-3 sm:mt-0">
                   <p className="font-medium text-ink-900">{t.title}</p>
                   <p className="mt-1 text-[15px] leading-relaxed text-ink-500">{t.body}</p>

@@ -1,73 +1,80 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
- * Vestora design tokens
- * Two colours only: deep pine green for trust and money, electric lime for
- * action. White canvas, cool neutral greys. No pure black anywhere.
+ * Unisonex design tokens (brand kit v1.0, see docs/brand)
+ * Two brand colours: navy for trust and structure, "capital" green for
+ * growth and action. White canvas, cool neutral greys. No pure black anywhere.
  * ------------------------------------------------------------------------ */
 @theme {
   --color-canvas: #ffffff;
   --color-surface: #ffffff;
 
-  --color-sand-50: #f5f7f6;
-  --color-sand-100: #edf0ee;
-  --color-sand-200: #dfe3e1;
-  --color-sand-300: #c7cdca;
+  /* Cool neutrals: mist, line and the input border from the brand kit. */
+  --color-sand-50: #f5f7fa;
+  --color-sand-100: #edf0f4;
+  --color-sand-200: #e4e8ee;
+  --color-sand-300: #c5cdd8;
 
-  /* Pine: the brand colour. 900/950 are the "dark", deep green, never black. */
-  --color-pine-50: #ecf3ef;
-  --color-pine-100: #d6e6dd;
-  --color-pine-200: #aecbbb;
-  --color-pine-300: #7fa794;
-  --color-pine-500: #2d7258;
-  --color-pine-600: #1f5c46;
-  --color-pine-700: #174b39;
-  --color-pine-800: #113d2e;
-  --color-pine-900: #0f3326;
-  --color-pine-950: #0a271d;
+  /* Navy: the brand colour. 900 is the brand navy #0B1F3A; 950 is the darkest tone, never black. */
+  --color-navy-50: #eef2f7;
+  --color-navy-100: #dce3ec;
+  --color-navy-200: #b8c4d6;
+  --color-navy-300: #8b9bb3;
+  --color-navy-500: #3a5578;
+  --color-navy-600: #2a4566;
+  --color-navy-700: #1e3a5f;
+  --color-navy-800: #13294a;
+  --color-navy-900: #0b1f3a;
+  --color-navy-950: #071628;
 
-  /* Text greys, all AA on white and sand-100: 900 is 16:1, 700 is 11.8:1, 500 is 8:1, 400 is 6:1. */
-  --color-ink-900: #11241c;
-  --color-ink-700: #2b3b34;
-  --color-ink-500: #46544e;
-  --color-ink-400: #59665f;
+  /* Text greys, all AA on white and sand-100: 900 is the brand navy, 500 the brand slate. */
+  --color-ink-900: #0b1f3a;
+  --color-ink-700: #344054;
+  --color-ink-500: #475467;
+  --color-ink-400: #5d6b7e;
 
-  /* Lime: the action colour. Bright on dark; use 700 for text on light. */
-  --color-lime-100: #f1fad8;
-  --color-lime-200: #e3f6b3;
-  --color-lime-300: #d6f38d;
-  --color-lime-400: #c8f169;
-  --color-lime-500: #a6d63f;
-  /* Text-safe lime on canvas: 5.5:1. */
-  --color-lime-700: #4b6b0f;
+  /* Green: the action colour. 400 is the brand "capital" green #10A37F: fills, accents,
+     text on navy and large text only. Use 700 (5.3:1) for small text on light. */
+  --color-green-50: #f6fcf9;
+  --color-green-100: #eff9f4;
+  --color-green-200: #e3f5ec;
+  --color-green-300: #34b892;
+  --color-green-400: #10a37f;
+  --color-green-500: #0e9472;
+  --color-green-600: #0c8768;
+  --color-green-700: #0b7a5f;
+  --color-green-800: #096650;
+  --color-green-900: #074f3e;
 
-  /* Success reuses pine so the page stays two-colour. */
-  --color-success-50: #ecf3ef;
-  --color-success-500: #2d7258;
-  --color-success-700: #174b39;
+  /* Success is the brand green so the page stays two-colour. */
+  --color-success-50: #e8f5ef;
+  --color-success-500: #10a37f;
+  --color-success-700: #0b7a5f;
   --color-caution-50: #f8ecd6;
   /* Amber fills and dots only (charts, the Wallet bar), never text. */
   --color-caution-400: #e9a23b;
   --color-caution-700: #8c5200;
-  --color-danger-50: #f8e5e1;
-  /* Loss text on pine panels only: 7.4:1 on pine-900. */
+  --color-danger-50: #fbe9e7;
+  /* Loss text on navy panels only. */
   --color-danger-300: #ffb3a6;
-  --color-danger-700: #a52a1c;
+  --color-danger-700: #b42318;
 
   --radius-xl: 0.625rem;
   --radius-2xl: 0.875rem;
   --radius-3xl: 1.25rem;
 
-  --shadow-card: 0 1px 0 rgb(17 36 28 / 0.03);
-  --shadow-lift: 0 1px 2px rgb(17 36 28 / 0.05), 0 16px 40px -20px rgb(17 36 28 / 0.25);
-  --shadow-float: 0 2px 4px rgb(10 39 29 / 0.08), 0 50px 100px -40px rgb(10 39 29 / 0.55);
+  --shadow-card: 0 1px 0 rgb(11 31 58 / 0.03);
+  --shadow-lift: 0 1px 2px rgb(11 31 58 / 0.06), 0 16px 40px -20px rgb(11 31 58 / 0.25);
+  --shadow-float: 0 2px 4px rgb(7 22 40 / 0.08), 0 50px 100px -40px rgb(7 22 40 / 0.55);
 
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Inter for body, buttons and forms; Plus Jakarta Sans (700/800) for headings. */
 @theme inline {
-  --font-sans: var(--font-noto), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-noto-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @layer base {
@@ -75,6 +82,9 @@
     color-scheme: light;
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
+    /* Always a scrollbar track on desktop, so short pages don't sit 8px off from long ones.
+       (scrollbar-gutter would do this, but the CSS build drops it.) */
+    overflow-y: scroll;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -90,17 +100,18 @@
   h3,
   h4 {
     color: var(--color-ink-900);
+    font-family: var(--font-heading);
     text-wrap: balance;
     letter-spacing: -0.02em;
   }
 
   ::selection {
-    background: var(--color-lime-400);
-    color: var(--color-pine-950);
+    background: var(--color-green-400);
+    color: var(--color-navy-950);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-lime-500);
+    outline: 2px solid var(--color-green-500);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -127,29 +138,30 @@
   font-feature-settings: "tnum";
 }
 
-/* Display type: large, light, tightly tracked. */
+/* Display type: Plus Jakarta Sans ExtraBold, tightly tracked. */
 @utility display {
-  font-weight: 640;
-  font-stretch: 88%;
-  letter-spacing: -0.035em;
-  line-height: 0.98;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
 }
 
-/* Small monospace label, the site's "voice" for metadata. */
+/* Small uppercase label, the site's "voice" for metadata. Inter, with tabular figures. */
 @utility label-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.6875rem;
-  font-weight: 500;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-@utility bg-lime-sheen {
-  background-color: var(--color-lime-400);
+@utility bg-green-sheen {
+  background-color: var(--color-green-400);
 }
 
-@utility bg-pine-band {
-  background-color: var(--color-pine-900);
+@utility bg-navy-band {
+  background-color: var(--color-navy-900);
 }
 
 /* Fine ruled lines for dark panels. */
@@ -207,10 +219,10 @@
   }
 }
 
-/* A figure that just changed: a short lime wash behind it, then nothing. */
+/* A figure that just changed: a short green wash behind it, then nothing. */
 @keyframes flash {
   from {
-    background-color: var(--color-lime-200);
+    background-color: var(--color-green-200);
   }
   to {
     background-color: transparent;
@@ -320,8 +332,8 @@
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    var(--color-pine-700) 0%,
-    var(--color-pine-700) var(--fill, 50%),
+    var(--color-navy-700) 0%,
+    var(--color-navy-700) var(--fill, 50%),
     var(--color-sand-200) var(--fill, 50%)
   );
   cursor: pointer;
@@ -331,18 +343,52 @@
     height: 22px;
     border-radius: 999px;
     background: #fff;
-    border: 5px solid var(--color-pine-700);
-    box-shadow: 0 2px 6px rgb(19 40 63 / 0.25);
+    border: 5px solid var(--color-navy-700);
+    box-shadow: 0 2px 6px rgb(11 31 58 / 0.25);
   }
   &::-moz-range-thumb {
     width: 12px;
     height: 12px;
     border-radius: 999px;
     background: #fff;
-    border: 5px solid var(--color-pine-700);
-    box-shadow: 0 2px 6px rgb(19 40 63 / 0.25);
+    border: 5px solid var(--color-navy-700);
+    box-shadow: 0 2px 6px rgb(11 31 58 / 0.25);
   }
   &:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 6px rgb(42 90 140 / 0.25);
+    box-shadow: 0 0 0 6px rgb(16 163 127 / 0.3);
   }
+}
+
+/* A dropdown opening under its field: a quick fade and a short drop. */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@utility animate-drop-in {
+  animation: drop-in 0.18s var(--ease-luxe) both;
+}
+
+/* A sheet coming up from the bottom of a phone screen. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@utility animate-sheet-up {
+  animation: sheet-up 0.3s var(--ease-luxe) both;
+}
+
+/* The page dimming behind a sheet. */
+@keyframes dim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility animate-dim-in {
+  animation: dim-in 0.2s ease-out both;
 }

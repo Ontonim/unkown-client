@@ -303,7 +303,7 @@ flowchart TD
 **কার জন্য:** admin, company owner · **শুরু:** আবেদন approve, বা admin নিজে company তৈরি করলে
 
 1. Admin owner-এর email দেয় (আবেদনের যোগাযোগের email আগে থেকে বসানো থাকে)।
-2. Owner email পায়: "You're invited to manage Dhaka Tea Co on Vestora." Link ৭ দিন কাজ করে।
+2. Owner email পায়: "You're invited to manage Dhaka Tea Co on Unisonex." Link ৭ দিন কাজ করে।
 3. Owner link খোলে → নাম দেখে নিশ্চিত করে → password দেয় → authenticator app যোগ করে → company dashboard।
 4. Dashboard-এ প্রথমবার একটা checklist থাকে: "Add your logo · Write about your company · Add a team member · Create your first product"।
 
@@ -873,7 +873,7 @@ Investor এর কিছুই দেখে না; investor app-এ কিছ�
 
 ```
 ┌──────────────┬────────────────────────────────────────────────────────────┐
-│ VESTORA      │ Dashboard                                   Arif ▾         │
+│ UNISONEX     │ Dashboard                                   Arif ▾         │
 │ Admin        ├────────────────────────────────────────────────────────────┤
 │              │ ┌─ Waiting for you ────────────────────────────────────┐   │
 │ Dashboard    │ │ 3 company applications · 2 product reviews           │   │

@@ -17,7 +17,7 @@ export function SegmentedControl<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("inline-flex rounded-full bg-pine-50 p-1", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("inline-flex rounded-full bg-navy-50 p-1", className)}>
       {options.map((o, i) => {
         const on = o.id === value;
         return (
@@ -39,7 +39,7 @@ export function SegmentedControl<T extends string>({
             }}
             className={cn(
               "min-h-11 min-w-11 rounded-full px-3 text-[13px] font-semibold transition-colors",
-              on ? "bg-pine-900 text-white shadow-sm" : "text-ink-500 hover:text-pine-900",
+              on ? "bg-navy-900 text-white shadow-sm" : "text-ink-500 hover:text-navy-900",
             )}
           >
             {o.label}

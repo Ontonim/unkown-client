@@ -8,7 +8,7 @@ import { Icon, ButtonLink, Container, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Answers about investing, fees, safety and listing a company on Vestora.",
+  description: "Answers about investing, fees, safety and listing a company on Unisonex.",
 };
 
 export default function FaqPage() {
@@ -39,19 +39,19 @@ export default function FaqPage() {
           <FaqExplorer items={faqs} categories={faqCategories} />
 
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="bg-pine-band rounded-3xl p-7 text-pine-100 shadow-lift">
-              <Icon name="mail" className="size-7 text-lime-400" />
+            <div className="bg-navy-band rounded-3xl p-7 text-navy-100 shadow-lift">
+              <Icon name="mail" className="size-7 text-green-400" />
               <h2 className="mt-5 text-xl font-semibold text-white">Still have a question?</h2>
               <p className="mt-2 text-sm leading-relaxed">Talk to our investor relations team. {brand.hours}.</p>
               <ul className="mt-6 space-y-3 text-sm">
                 <li>
-                  <a href={`mailto:${brand.email}`} className="flex min-h-6 items-center gap-2.5 text-white hover:text-lime-200">
-                    <Icon name="mail" className="size-4 text-lime-400" />
+                  <a href={`mailto:${brand.email}`} className="flex min-h-6 items-center gap-2.5 text-white hover:text-green-200">
+                    <Icon name="mail" className="size-4 text-green-400" />
                     {brand.email}
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5 text-white">
-                  <Icon name="phone" className="size-4 text-lime-400" />
+                  <Icon name="phone" className="size-4 text-green-400" />
                   {brand.phone}
                 </li>
               </ul>

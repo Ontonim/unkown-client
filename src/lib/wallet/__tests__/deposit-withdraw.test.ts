@@ -1,4 +1,4 @@
-import { depositHref, depositUpdates, firstOpen, parseDepositQuery } from "@/lib/wallet/deposit";
+import { depositHref, depositStart, depositUpdates, parseDepositQuery, sharedMinimum } from "@/lib/wallet/deposit";
 import { addressUse, newAddressHref, quoteExpired } from "@/lib/wallet/withdraw";
 import { makeDepositOption, makeTransaction, makeWithdrawalAddress } from "@/test/factories";
 
@@ -13,6 +13,13 @@ describe("deposit query", () => {
     expect(parseDepositQuery({ need: "1.5" })).toEqual({});
     expect(parseDepositQuery({ need: "99999999999999" })).toEqual({});
     expect(parseDepositQuery({})).toEqual({});
+    expect(parseDepositQuery({ asset: "USDT" })).toEqual({});
+    expect(parseDepositQuery({ asset: "DOGE", network: "TRC20" })).toEqual({});
+  });
+
+  it("keeps the coin and network the investor picked, together", () => {
+    expect(parseDepositQuery({ asset: "USDT", network: "TRC20" })).toEqual({ asset: "USDT", network: "TRC20" });
+    expect(depositHref({ asset: "USDC", network: "BEP20" })).toBe("/app/wallet/deposit?asset=USDC&network=BEP20");
   });
 
   it("builds the link back", () => {
@@ -21,18 +28,33 @@ describe("deposit query", () => {
   });
 });
 
-describe("firstOpen", () => {
-  it("starts on the first pair open for deposits", () => {
-    const options = [
-      makeDepositOption({ network: "TRC20", depositsOpen: false }),
-      makeDepositOption({ network: "ERC20" }),
-    ];
-    expect(firstOpen(options)).toEqual({ asset: "USDT", network: "ERC20" });
+describe("depositStart", () => {
+  const options = [
+    makeDepositOption({ network: "TRC20", depositsOpen: false }),
+    makeDepositOption({ network: "ERC20" }),
+    makeDepositOption({ asset: "USDC", network: "BEP20" }),
+  ];
+
+  it("starts on the first open coin and never picks the network", () => {
+    expect(depositStart(options)).toEqual({ asset: "USDT", network: null });
+  });
+
+  it("returns to a pair the investor picked, if it is still open", () => {
+    expect(depositStart(options, { asset: "USDC", network: "BEP20" })).toEqual({ asset: "USDC", network: "BEP20" });
+    expect(depositStart(options, { asset: "USDT", network: "TRC20" })).toEqual({ asset: "USDT", network: null });
   });
 
   it("is null when every deposit is paused", () => {
-    expect(firstOpen([makeDepositOption({ depositsOpen: false })])).toBeNull();
-    expect(firstOpen([])).toBeNull();
+    expect(depositStart([makeDepositOption({ depositsOpen: false })])).toBeNull();
+    expect(depositStart([])).toBeNull();
+  });
+});
+
+describe("sharedMinimum", () => {
+  it("says the minimum once when every open network has the same one", () => {
+    const same = [makeDepositOption({ network: "TRC20", minDepositCents: 2000 }), makeDepositOption({ network: "ERC20", minDepositCents: 2000 })];
+    expect(sharedMinimum(same, "USDT")).toBe(2000);
+    expect(sharedMinimum([...same, makeDepositOption({ network: "BEP20", minDepositCents: 500 })], "USDT")).toBeNull();
   });
 });
 

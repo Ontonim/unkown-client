@@ -22,8 +22,8 @@ const DOCUMENT_TYPES: KycDocumentType[] = ["passport", "national_id", "driving_l
 const messages: Record<string, string> = {
   kyc_locked: "Your identity check has been sent, so it can't be changed now.",
   kyc_incomplete: "Finish every step before sending your identity check.",
-  file_too_large: "This photo is too large. Take it again, or choose a smaller one.",
-  file_type_not_allowed: "Use a JPEG, PNG or HEIC photo.",
+  file_too_large: "This photo is too large. Take it again.",
+  file_type_not_allowed: "Take the photo again with the camera.",
 };
 
 function toResult(res: ApiResult<KycState>): ActionResult<KycState> {

@@ -138,7 +138,7 @@ describe("with an API", () => {
   });
 
   it("returns GET /platform marked as real", async () => {
-    const platform = { legalName: "Vestora Capital Ltd." } as PlatformResponse;
+    const platform = { legalName: "Unisonex Ltd." } as PlatformResponse;
     apiMock.succeedsWith(platform);
     await expect(fetchPlatform()).resolves.toEqual({ ...platform, sample: false });
   });

@@ -1,11 +1,24 @@
 import type { ReactNode } from "react";
-import { canEdit, firstOpenStep, isStepDone, isTakingLong, kycSteps, pathFor } from "@/lib/kyc/steps";
+import { IDENTITY_PATH, canEdit, firstOpenStep, isStepDone, isTakingLong, kycSteps, pathFor } from "@/lib/kyc/steps";
 import { formatShortDate } from "@/lib/utils/format";
 import type { KycState } from "@/types/kyc";
 import { ButtonLink, Icon, StickyActionBar, type IconName } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { BackLink } from "@/components/app-shell/BackLink";
+import { AccountNav, TaskLayout } from "@/components/app-shell/PageLayout";
 import { KycStepList } from "./KycStepList";
+
+/** The identity check is part of Account: back to it, and the account's screens beside it on desktop. */
+function Frame({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <BackLink fallback="/app/account" label="Account" />
+      <TaskLayout className="mt-4" aside={<AccountNav current={IDENTITY_PATH} />}>
+        <div className="space-y-6">{children}</div>
+      </TaskLayout>
+    </>
+  );
+}
 
 function Header({ icon, tone, title, children }: { icon: IconName; tone: "neutral" | "good" | "bad"; title: string; children: ReactNode }) {
   return (
@@ -30,8 +43,7 @@ function Header({ icon, tone, title, children }: { icon: IconName; tone: "neutra
 export function KycStatusView({ state }: { state: KycState }) {
   if (state.status === "approved") {
     return (
-      <div className="mx-auto max-w-xl space-y-6">
-        <BackLink fallback="/app/account" />
+      <Frame>
         <Header icon="check" tone="good" title="You're verified">
           <p>
             {state.reviewedAt ? `Approved on ${formatShortDate(state.reviewedAt)}. ` : ""}
@@ -48,14 +60,14 @@ export function KycStatusView({ state }: { state: KycState }) {
             Explore products
           </ButtonLink>
         </StickyActionBar>
-      </div>
+      </Frame>
     );
   }
 
   if (state.status === "pending") {
     const slow = isTakingLong(state);
     return (
-      <div className="mx-auto max-w-xl space-y-6">
+      <Frame>
         <Header icon="clock" tone="neutral" title={slow ? "Taking longer than usual" : "We're checking your identity"}>
           <p>
             {state.submittedAt ? `Sent on ${formatShortDate(state.submittedAt)}. ` : ""}
@@ -71,7 +83,7 @@ export function KycStatusView({ state }: { state: KycState }) {
             Back to home
           </ButtonLink>
         </StickyActionBar>
-      </div>
+      </Frame>
     );
   }
 
@@ -79,7 +91,7 @@ export function KycStatusView({ state }: { state: KycState }) {
 
   if (state.status === "rejected") {
     return (
-      <div className="mx-auto max-w-xl space-y-6">
+      <Frame>
         <Header icon="alert" tone="bad" title="We couldn't verify your identity">
           <p className="rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-700">
             {state.rejection?.reason ?? "Something in your check didn't match."}
@@ -92,13 +104,13 @@ export function KycStatusView({ state }: { state: KycState }) {
             Fix and send again
           </ButtonLink>
         </StickyActionBar>
-      </div>
+      </Frame>
     );
   }
 
   const started = kycSteps.some((s) => isStepDone(state, s.step));
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <Frame>
       <Header icon="fingerprint" tone="neutral" title="Verify your identity">
         <p>We check every investor before they can add money or invest. It keeps your account and your money safe.</p>
       </Header>
@@ -106,7 +118,7 @@ export function KycStatusView({ state }: { state: KycState }) {
         {[
           ["clock", "It takes about 3 minutes"],
           ["document", "Have your passport, national ID card or driving licence ready"],
-          ["camera", "You'll take a photo of your ID and of your face"],
+          ["camera", "You'll take photos of your ID and your face with your camera. It's easiest on a phone"],
         ].map(([icon, text]) => (
           <li key={text} className="flex items-start gap-3">
             <Icon name={icon as IconName} className="mt-0.5 size-5 shrink-0 text-ink-900" />
@@ -120,6 +132,6 @@ export function KycStatusView({ state }: { state: KycState }) {
           {started ? "Continue" : "Start"}
         </ButtonLink>
       </StickyActionBar>
-    </div>
+    </Frame>
   );
 }

@@ -6,6 +6,8 @@ import { firstOpenStep, pathFor, readyToSubmit, stepPath } from "@/lib/kyc/steps
 import { formatPlainDate } from "@/lib/utils/format";
 import type { KycDocumentType, KycState, KycStep } from "@/types/kyc";
 import { StickyActionBar } from "@/components/ui";
+import { TaskLayout } from "@/components/app-shell/PageLayout";
+import { KycStepsAside } from "./KycStepsAside";
 import { SubmitKycButton } from "./SubmitKycButton";
 
 const documentNames: Record<KycDocumentType, string> = {
@@ -21,7 +23,7 @@ function Section({ title, step, children }: { title: string; step: KycStep; chil
         <dt className="text-xs font-medium text-ink-500">{title}</dt>
         <dd className="mt-1 text-sm break-words text-ink-900">{children}</dd>
       </div>
-      <Link href={stepPath(step)} className="shrink-0 text-sm font-semibold text-pine-700 underline underline-offset-4">
+      <Link href={stepPath(step)} className="shrink-0 text-sm font-semibold text-navy-700 underline underline-offset-4">
         Change<span className="sr-only"> {title.toLowerCase()}</span>
       </Link>
     </div>
@@ -34,7 +36,7 @@ export function KycReview({ state }: { state: KycState }) {
   const { personal, address, document } = state;
 
   return (
-    <div className="mx-auto max-w-xl">
+    <TaskLayout aside={<KycStepsAside current="review" />}>
       <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-900">Check your answers</h1>
       <p className="mt-1.5 text-[15px] text-ink-500">Make sure everything matches your ID before you send it.</p>
 
@@ -63,6 +65,6 @@ export function KycReview({ state }: { state: KycState }) {
       <StickyActionBar>
         <SubmitKycButton />
       </StickyActionBar>
-    </div>
+    </TaskLayout>
   );
 }

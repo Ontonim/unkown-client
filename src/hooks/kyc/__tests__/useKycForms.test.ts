@@ -1,14 +1,12 @@
 /** @jest-environment jsdom */
 import * as actions from "@/actions/kyc/kyc";
-import { useAddressForm, useDocumentForm, usePersonalForm, usePhotoPicker, useSelfieForm, useSubmitKycForm } from "@/hooks/kyc/useKycForms";
+import { useAddressForm, useDocumentForm, usePersonalForm, useSelfieForm, useSubmitKycForm } from "@/hooks/kyc/useKycForms";
 import { KYC_RETURN_KEY } from "@/lib/account/account";
-import { preparePhoto } from "@/lib/kyc/photo";
 import { makeKycState } from "@/test/factories";
 import { act, renderHook } from "@/test/render-hook";
 
 const router = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn() };
 jest.mock("next/navigation", () => ({ useRouter: () => router }));
-jest.mock("@/lib/kyc/photo", () => ({ preparePhoto: jest.fn() }));
 jest.mock("@/actions/kyc/kyc", () => ({
   saveKycPersonal: jest.fn(),
   saveKycAddress: jest.fn(),
@@ -28,7 +26,7 @@ beforeEach(() => jest.clearAllMocks());
 describe("usePersonalForm", () => {
   it("starts from what was saved, splitting the date into boxes", () => {
     const { result } = renderHook(() => usePersonalForm({ fullName: "Amina", dateOfBirth: "1990-04-07", nationality: "BD" }));
-    expect(result.current.dob).toEqual({ day: "7", month: "4", year: "1990" });
+    expect(result.current.dob).toEqual({ day: "07", month: "04", year: "1990" });
   });
 
   it("checks the fields, then saves and moves on", async () => {
@@ -94,20 +92,32 @@ describe("useDocumentForm", () => {
     await act(() => result.current.onSubmit(submitEvent()));
     expect(result.current.fields).toEqual({ front: expect.any(String) });
 
-    act(() => result.current.setType("national_id"));
+    act(() => result.current.chooseType("national_id"));
     expect(result.current.needsBack).toBe(true);
     await act(() => result.current.onSubmit(submitEvent()));
     expect(result.current.fields).toEqual({ front: expect.any(String), back: expect.any(String) });
     expect(actions.uploadKycDocument).not.toHaveBeenCalled();
   });
 
+  it("clears a photo's error once it is taken, and asks for new photos for another kind of ID", async () => {
+    const { result } = renderHook(() => useDocumentForm(makeKycState({ document: null })));
+    act(() => result.current.chooseType("national_id"));
+    await act(() => result.current.onSubmit(submitEvent()));
+    act(() => result.current.setPhoto("front", photo("front.jpg")));
+    expect(result.current.fields).toEqual({ back: expect.any(String) });
+    expect(result.current.front?.name).toBe("front.jpg");
+
+    act(() => result.current.chooseType("passport"));
+    expect(result.current).toMatchObject({ type: "passport", front: null, back: null, fields: {} });
+  });
+
   it("uploads the photos as a form and moves on", async () => {
     jest.mocked(actions.uploadKycDocument).mockResolvedValue(saved);
     const { result } = renderHook(() => useDocumentForm(makeKycState({ document: null })));
+    act(() => result.current.chooseType("driving_licence"));
     act(() => {
-      result.current.setType("driving_licence");
-      result.current.setFront(photo("front.jpg"));
-      result.current.setBack(photo("back.jpg"));
+      result.current.setPhoto("front", photo("front.jpg"));
+      result.current.setPhoto("back", photo("back.jpg"));
     });
     await act(() => result.current.onSubmit(submitEvent()));
     const form = jest.mocked(actions.uploadKycDocument).mock.calls[0][0];
@@ -118,7 +128,7 @@ describe("useDocumentForm", () => {
 
   it("shows the API's errors", async () => {
     const { result } = renderHook(() => useDocumentForm(makeKycState({ document: null })));
-    act(() => result.current.setFront(photo()));
+    act(() => result.current.setPhoto("front", photo()));
     jest.mocked(actions.uploadKycDocument).mockResolvedValueOnce(fieldError({ front: "Blurry." }));
     await act(() => result.current.onSubmit(submitEvent()));
     expect(result.current.fields).toEqual({ front: "Blurry." });
@@ -172,35 +182,5 @@ describe("useSubmitKycForm", () => {
     await act(() => result.current.onSubmit(submitEvent()));
     expect(actions.submitKyc).toHaveBeenLastCalledWith("tea-co");
     expect(localStorage.getItem(KYC_RETURN_KEY)).toBeNull();
-  });
-});
-
-describe("usePhotoPicker", () => {
-  beforeEach(() => {
-    URL.createObjectURL = jest.fn(() => "blob:preview");
-    URL.revokeObjectURL = jest.fn();
-  });
-
-  it("shrinks the photo, warns when it is small, and hands it back", async () => {
-    const onChange = jest.fn();
-    const small = photo("small.jpg");
-    jest.mocked(preparePhoto).mockResolvedValueOnce({ file: small, tooSmall: true }).mockResolvedValueOnce({ file: small, tooSmall: false });
-    const { result } = renderHook(() => usePhotoPicker(null, onChange));
-    expect(result.current.preview).toBeNull();
-
-    await act(() => result.current.pick(undefined));
-    expect(onChange).not.toHaveBeenCalled();
-    await act(() => result.current.pick(photo()));
-    expect(onChange).toHaveBeenCalledWith(small);
-    expect(result.current).toMatchObject({ working: false, warning: expect.stringMatching(/small/) });
-    await act(() => result.current.pick(photo()));
-    expect(result.current.warning).toBeNull();
-  });
-
-  it("makes a preview URL and releases it", () => {
-    const { result, unmount } = renderHook(() => usePhotoPicker(photo(), jest.fn()));
-    expect(result.current.preview).toBe("blob:preview");
-    unmount();
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview");
   });
 });

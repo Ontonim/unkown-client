@@ -7,7 +7,7 @@ import type { LiveSnapshot } from "@/types/live";
 import type { ActionResult } from "@/types/shared";
 
 /**
- * Home's "Today on Vestora": the API's live snapshot, re-read every 10
+ * Home's "Today on Unisonex": the API's live snapshot, re-read every 10
  * seconds (or streamed once the API has it). Only real figures: a snapshot of
  * null (no backend) is ignored and the last good one stays.
  */
@@ -43,8 +43,8 @@ export function useSinceLastVisit(userKey: string, valueCents: number) {
   const [result, setResult] = useState<{ diffCents: number; since: number; now: number } | null>(null);
 
   useEffect(() => {
-    const seenKey = `vestora:seen:${userKey}`;
-    const baseKey = `vestora:since:${userKey}`;
+    const seenKey = `unisonex:seen:${userKey}`;
+    const baseKey = `unisonex:since:${userKey}`;
     const read = (s: Storage, k: string): Seen | null => {
       try {
         const v = JSON.parse(s.getItem(k) ?? "null");

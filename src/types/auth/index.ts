@@ -1,5 +1,5 @@
 /**
- * Auth request and response shapes for the Vestora API (its live reference is
+ * Auth request and response shapes for the Unisonex API (its live reference is
  * GET /openapi.json on the API host). Dates are ISO 8601 strings in UTC.
  */
 

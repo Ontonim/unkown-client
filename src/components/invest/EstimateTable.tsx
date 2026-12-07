@@ -19,7 +19,7 @@ export function EstimateTable({ estimate, showWhen = true }: { estimate: InvestE
     <div>
       {showWhen && (
         <p className="mb-3 text-sm text-ink-700">
-          Back <span className="font-semibold text-ink-900">{formatWhen(estimate.returnsAt)}</span>
+          Money back <span className="font-semibold text-ink-900">{formatWhen(estimate.returnsAt)}</span>
         </p>
       )}
       <dl className="divide-y divide-sand-200 border-y border-sand-200">
@@ -28,12 +28,12 @@ export function EstimateTable({ estimate, showWhen = true }: { estimate: InvestE
           return (
             <div
               key={label}
-              className={cn("flex items-baseline justify-between gap-4 py-2.5", label === "Expected" && "-mx-2 rounded-lg border-transparent bg-pine-50 px-2")}
+              className={cn("flex items-baseline justify-between gap-4 py-2.5", label === "Expected" && "-mx-2 rounded-lg border-transparent bg-navy-50 px-2")}
             >
               <dt className={cn("text-sm", label === "Expected" ? "font-semibold text-ink-900" : "text-ink-500")}>{label}</dt>
               <dd className="tabular text-right">
                 <span className={cn("text-[15px] text-ink-900", label === "Expected" && "font-semibold")}>{money(cents)}</span>
-                <span className={cn("ml-2 text-xs", diff > 0 ? "text-success-700" : diff < 0 ? "text-danger-700" : "text-ink-500")}>
+                <span className={cn("ml-2 text-[13px] sm:text-xs", diff > 0 ? "text-success-700" : diff < 0 ? "text-danger-700" : "text-ink-500")}>
                   {diff === 0 ? "no loss" : `${changeText(cents, estimate.amountCents, money)} ${diff > 0 ? "profit" : "loss"}`}
                 </span>
               </dd>
@@ -41,7 +41,7 @@ export function EstimateTable({ estimate, showWhen = true }: { estimate: InvestE
           );
         })}
       </dl>
-      <p className="mt-2 text-xs text-ink-500">
+      <p className="mt-2 text-[13px] text-ink-500 sm:text-xs">
         After fees. {estimate.basis === "history_90d" ? "Based on the last 90 days." : "Company forecast: this product has less than 30 days of results."} Estimated,
         not guaranteed.
       </p>

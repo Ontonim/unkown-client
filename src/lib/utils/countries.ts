@@ -51,3 +51,46 @@ export const countries: { code: string; name: string }[] = [
   { code: "VN", name: "Vietnam" },
   { code: "ZA", name: "South Africa" },
 ];
+
+/** Other names people type for a country, so a search for "UK" or "Turkey" still finds it. */
+const otherNames: Record<string, string[]> = {
+  AE: ["UAE", "Emirates", "Dubai", "Abu Dhabi"],
+  CN: ["PRC"],
+  DE: ["Deutschland"],
+  GB: ["UK", "Britain", "Great Britain", "England", "Scotland", "Wales", "Northern Ireland"],
+  KR: ["Korea"],
+  NL: ["Holland"],
+  SA: ["KSA"],
+  TR: ["Turkey"],
+  US: ["USA", "America"],
+};
+
+/** Lower case without accents: "Türkiye" is found by "turkiye". */
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+
+/** A country by its code, or undefined. */
+export const findCountry = (code: string) => countries.find((c) => c.code === code);
+
+/**
+ * The countries matching what was typed, best match first: the exact code
+ * ("in" → India), then names starting with it, then a word or another name
+ * starting with it, then names containing it. Ties keep the list's order.
+ */
+export function searchCountries(query: string, list = countries) {
+  const q = fold(query);
+  if (!q) return list;
+  const rank = (c: { code: string; name: string }) => {
+    const name = fold(c.name);
+    if (c.code.toLowerCase() === q) return 0;
+    if (name.startsWith(q)) return 1;
+    if (name.split(/[\s-]+/).some((w) => w.startsWith(q))) return 2;
+    if ((otherNames[c.code] ?? []).some((n) => fold(n).startsWith(q))) return 2;
+    if (name.includes(q)) return 3;
+    return -1;
+  };
+  return list
+    .map((c, i) => ({ c, i, r: rank(c) }))
+    .filter((x) => x.r >= 0)
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .map((x) => x.c);
+}

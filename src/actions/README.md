@@ -1,9 +1,9 @@
-# Server actions → Vestora API
+# Server actions → Unisonex API
 
 Every call to the backend goes through a server action in this folder. Set
 `API_BASE_URL` in `.env.local` (see `.env.example`) and the whole site uses the
 real API; nothing else needs to change. The endpoint numbers match the
-"Vestora — API specification for the backend" doc.
+"Unisonex — API specification for the backend" doc.
 
 | File | Action | Endpoint | Used by |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ and every response there is checked against its decoder in
   are in `src/lib/api/config.ts`.
   The site's own errors (not configured, network, validation) are in
   `src/lib/api/errors.ts`.
-- `src/lib/api/cookies.ts`: the API's `vestora_session` cookie is copied onto
+- `src/lib/api/cookies.ts`: the API's `unisonex_session` cookie is copied onto
   this site's domain after sign-in (HttpOnly, Secure in production) and sent
   back to the API on requests that need a session. The browser never sees the
   API directly, so the API needs no CORS setup. `src/lib/api/client-ip.ts`

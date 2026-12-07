@@ -28,7 +28,7 @@ export function HomeHero({ deal, stages }: { deal?: Deal; stages: Stage[] }) {
           >
             <span aria-hidden="true">
               <RiseWords text={lead} />{" "}
-              <span className="text-pine-500">
+              <span className="text-green-600">
                 <RiseWords text="evidence" start={wordCount(lead)} />
               </span>{" "}
               <RiseWords text={tail} start={wordCount(lead) + 1} />
@@ -110,7 +110,7 @@ function DealRoomPreview({ deal, stages }: { deal: Deal; stages: Stage[] }) {
               <span className="size-1.5 rounded-full bg-success-500" />
               Verified listing
             </span>
-            <span className="inline-flex h-8 items-center rounded-full bg-lime-400 px-3.5 text-xs font-semibold text-pine-950">
+            <span className="inline-flex h-8 items-center rounded-full bg-green-400 px-3.5 text-xs font-semibold text-navy-950">
               Invest
             </span>
           </div>
@@ -138,7 +138,7 @@ function DealRoomPreview({ deal, stages }: { deal: Deal; stages: Stage[] }) {
           {/* Main */}
           <div className="min-w-0 p-5 sm:p-7">
             <div className="flex items-center gap-3.5">
-              <span className="label-mono flex size-11 shrink-0 items-center justify-center rounded-lg bg-pine-900 text-[13px] text-white">
+              <span className="label-mono flex size-11 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-[13px] text-white">
                 {deal.initials}
               </span>
               <div className="min-w-0">
@@ -182,7 +182,7 @@ function DealRoomPreview({ deal, stages }: { deal: Deal; stages: Stage[] }) {
                   {revenue.map((v, i) => (
                     <div key={i} className="flex h-full flex-1 flex-col justify-end gap-1.5">
                       <div
-                        className={cn("grow-y-in rounded-[3px]", i >= 4 ? "bg-pine-800" : "bg-pine-200")}
+                        className={cn("grow-y-in rounded-[3px]", i >= 4 ? "bg-navy-800" : "bg-navy-200")}
                         style={{ height: `${(v / max) * 100}%`, "--i": i } as CSSProperties}
                       />
                       <span className="label-mono text-center text-[9px] text-ink-400">{quarters[i]}</span>
@@ -191,11 +191,11 @@ function DealRoomPreview({ deal, stages }: { deal: Deal; stages: Stage[] }) {
                 </div>
                 <p className="mt-2 flex gap-4 text-[11px] text-ink-400">
                   <span className="flex items-center gap-1.5">
-                    <span className="size-2 rounded-[2px] bg-pine-200" />
+                    <span className="size-2 rounded-[2px] bg-navy-200" />
                     FY23
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="size-2 rounded-[2px] bg-pine-800" />
+                    <span className="size-2 rounded-[2px] bg-navy-800" />
                     FY24 · audited
                   </span>
                 </p>
@@ -224,7 +224,7 @@ function DealRoomPreview({ deal, stages }: { deal: Deal; stages: Stage[] }) {
             <p className="label-mono text-ink-400">Your commitment</p>
             <p className="mt-2 text-4xl tracking-[-0.03em] text-ink-900 tabular">{formatMoney(amount)}</p>
             <div className="mt-4 h-1 overflow-hidden rounded-full bg-sand-200">
-              <div className="grow-x-in h-full rounded-full bg-pine-900" style={{ width: `${pct}%`, "--d": "1100ms" } as CSSProperties} />
+              <div className="grow-x-in h-full rounded-full bg-navy-900" style={{ width: `${pct}%`, "--d": "1100ms" } as CSSProperties} />
             </div>
             <p className="mt-2 text-[11px] text-ink-500 tabular">
               {formatMoney(deal.raised)} of {formatMoney(deal.targetRaise)} · {deal.daysLeft} days left

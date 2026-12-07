@@ -9,7 +9,7 @@ import { Container, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Opportunities",
-  description: "Verified private companies currently raising on Vestora, each with a full data room and risk rating.",
+  description: "Verified private companies currently raising on Unisonex, each with a full data room and risk rating.",
 };
 
 export default async function OpportunitiesPage() {
@@ -39,7 +39,7 @@ export default async function OpportunitiesPage() {
                 key={s.label}
                 className={`p-5 ${i % 2 === 1 ? "border-l border-white/15" : ""} ${i >= 2 ? "border-t border-white/15" : ""}`}
               >
-                <dt className="label-mono text-pine-300">{s.label}</dt>
+                <dt className="label-mono text-navy-300">{s.label}</dt>
                 <dd className="display mt-2 text-4xl text-white tabular">{s.value}</dd>
               </div>
             ))}
