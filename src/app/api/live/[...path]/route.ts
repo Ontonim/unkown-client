@@ -12,13 +12,12 @@ import { readSession } from "@/lib/api/cookies";
  */
 const ALLOWED = [
   /^me\/events$/, // the investor's own events: deposits, payouts, notifications, balance
-  /^live$/, // platform activity (Home's "Today on Vestora")
+  /^live$/, // platform activity (Home's "Today on Unisonex")
   /^products\/[a-z0-9][a-z0-9-]{0,119}\/unit-value$/, // new and updated candles
   /^products\/[a-z0-9][a-z0-9-]{0,119}\/funding$/, // pool, investors and space left
 ];
 
-export const dynamic = "force-dynamic";
-
+// No `dynamic` config: with Cache Components, a handler that reads params, cookies and headers already runs on every request.
 export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const path = (await params).path.join("/");
   if (!ALLOWED.some((re) => re.test(path))) return new Response(null, { status: 404 });

@@ -15,8 +15,8 @@ import {
 } from "@/hooks/wallet/useWallet";
 import { formatCents } from "@/lib/utils/format";
 import { centsToInput, checkWithdrawAmount, parseAmount } from "@/lib/wallet/amount";
-import { checkAddress, checkNewAddress, networksFor } from "@/lib/wallet/crypto";
-import { firstOpen } from "@/lib/wallet/deposit";
+import { checkAddress, checkNewAddress } from "@/lib/wallet/crypto";
+import { depositStart } from "@/lib/wallet/deposit";
 import { addressUse, quoteExpired } from "@/lib/wallet/withdraw";
 import type { Page } from "@/types/browse";
 import type {
@@ -78,8 +78,8 @@ export function useHistory(filter: TransactionFilter, initial: Page<WalletTransa
  * then the investor's own address and when it was first shown, which the
  * screen uses to tell new deposits from old ones.
  */
-export function useDepositFlow(options: DepositOption[]) {
-  const start = firstOpen(options);
+export function useDepositFlow(options: DepositOption[], picked: { asset?: CryptoAsset; network?: CryptoNetwork } = {}) {
+  const start = depositStart(options, picked);
   const [asset, setAsset] = useState<CryptoAsset | null>(start?.asset ?? null);
   const [network, setNetwork] = useState<CryptoNetwork | null>(start?.network ?? null);
   const [address, setAddress] = useState<DepositAddress | null>(null);
@@ -89,19 +89,24 @@ export function useDepositFlow(options: DepositOption[]) {
 
   const option = options.find((o) => o.asset === asset && o.network === network);
 
+  // A new coin means choosing its network again: the one picked before may be the wrong one now.
   function pickAsset(next: CryptoAsset) {
     setAsset(next);
-    const open = networksFor(options, next).find((o) => o.depositsOpen);
-    setNetwork(open?.network ?? null);
+    setNetwork(null);
   }
 
-  async function showAddress() {
-    if (!asset || !network) return;
+  /** Fetches the address; true when it is ready to show. */
+  async function showAddress(): Promise<boolean> {
+    if (!asset || !network) return false;
     setError(null);
     const res = await load(asset, network);
-    if (!res.ok) return setError(res.error.message);
+    if (!res.ok) {
+      setError(res.error.message);
+      return false;
+    }
     setAddress(res.data);
     setShownAt(new Date().toISOString());
+    return true;
   }
 
   function changeCoin() {

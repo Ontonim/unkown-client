@@ -32,7 +32,7 @@ function Metric({ label, value }: { label: string; value: string | null }) {
 /** The main action, or why there is none: closed, full, or identity check first. */
 function InvestAction({ product, kycStatus, dark = false }: { product: ProductDetail; kycStatus: KycStatus; dark?: boolean }) {
   const reason = closedReason(product);
-  const note = dark ? "text-center text-xs text-pine-100" : "text-center text-xs text-ink-500";
+  const note = dark ? "text-center text-xs text-navy-100" : "text-center text-xs text-ink-500";
   if (reason)
     return (
       <p className={cn("rounded-full px-5 py-3 text-center text-sm font-medium", dark ? "bg-white/10 text-white" : "bg-sand-100 text-ink-700")}>{reason}</p>
@@ -95,7 +95,7 @@ export function ProductView({
             <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-900">{product.name}</h1>
             <Link
               href={`/app/companies/${product.company.slug}`}
-              className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-pine-700 underline-offset-4 hover:underline"
+              className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-navy-700 underline-offset-4 hover:underline"
             >
               <CompanyLogo name={product.company.name} logoUrl={product.company.logoUrl} size="sm" />
               {product.company.name}
@@ -173,7 +173,7 @@ function PlanOptions({ product }: { product: ProductDetail }) {
         {product.plans.map((p) => {
           const high = p === "high_risk";
           return (
-            <li key={p} className={cn("border-l-2 pl-4", high ? "border-caution-400" : "border-pine-500")}>
+            <li key={p} className={cn("border-l-2 pl-4", high ? "border-caution-400" : "border-navy-500")}>
               <p className="text-[15px] font-semibold text-ink-900">{planLabels[p]}</p>
               <p className="mt-1 text-sm leading-relaxed text-ink-700">{planInfo[p].points.join(". ")}.</p>
             </li>

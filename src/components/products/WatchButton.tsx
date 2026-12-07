@@ -27,7 +27,7 @@ export function WatchButton({
       title={failed ? "That didn't save. Try again." : undefined}
       className={cn(
         "flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-sand-50",
-        on ? "text-pine-900" : "text-ink-500",
+        on ? "text-navy-900" : "text-ink-500",
         failed && "text-danger-700",
         className,
       )}

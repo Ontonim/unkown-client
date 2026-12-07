@@ -22,7 +22,7 @@ export default function NotFound() {
           <ul className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
             {nav.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className="text-pine-700 hover:text-pine-900">
+                <Link href={n.href} className="text-navy-700 hover:text-navy-900">
                   {n.label}
                 </Link>
               </li>

@@ -6,9 +6,9 @@ import { Icon } from "./Icon";
 type Variant = "primary" | "secondary" | "accent" | "ghost" | "light";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-pine-900 text-white hover:bg-pine-700",
+  primary: "bg-navy-900 text-white hover:bg-navy-700",
   secondary: "border border-ink-900/20 text-ink-900 hover:border-ink-900 hover:bg-ink-900/[0.03]",
-  accent: "bg-lime-400 text-pine-950 hover:bg-lime-300",
+  accent: "bg-green-400 text-navy-950 hover:bg-green-300",
   ghost: "text-ink-900 hover:bg-ink-900/[0.04]",
   light: "border border-white/25 text-white hover:border-white/60 hover:bg-white/[0.06]",
 };

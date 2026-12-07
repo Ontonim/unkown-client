@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui";
 
 export function KycSkeleton() {
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="max-w-[40rem]">
       <Skeleton className="h-3 w-20" />
       <Skeleton className="mt-3 h-1 w-full" />
       <Skeleton className="mt-6 h-8 w-56" />

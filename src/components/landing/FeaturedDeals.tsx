@@ -31,7 +31,7 @@ export function FeaturedDeals({ deals, count = 3 }: { deals: Deal[]; count?: num
             className={cn(
               "h-9 rounded-full px-4 text-[13px] font-medium transition-colors duration-300 ease-luxe",
               view === key
-                ? "bg-pine-900 text-white"
+                ? "bg-navy-900 text-white"
                 : "border border-ink-900/15 text-ink-700 hover:border-ink-900/40 hover:text-ink-900",
             )}
           >

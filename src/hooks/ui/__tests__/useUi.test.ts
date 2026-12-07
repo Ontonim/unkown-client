@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import type { KeyboardEvent } from "react";
-import { useChoice, useCopy, useCountUp, useDialog, useDisclosure, useRefresh, useSelected, useTabs } from "@/hooks/ui/useUi";
+import { useChoice, useCopy, useCountUp, useValueChange, useDialog, useDisclosure, useRefresh, useSelected, useTabs } from "@/hooks/ui/useUi";
 import { act, renderHook } from "@/test/render-hook";
 
 const router = { refresh: jest.fn(), push: jest.fn(), replace: jest.fn() };
@@ -143,6 +143,44 @@ describe("useCountUp", () => {
     window.matchMedia = jest.fn(() => ({ matches: true })) as never;
     mount(50);
     expect(observed).toBeNull();
+  });
+});
+
+describe("useValueChange", () => {
+  let frames: FrameRequestCallback[];
+
+  beforeEach(() => {
+    frames = [];
+    window.matchMedia = jest.fn(() => ({ matches: false })) as never;
+    window.requestAnimationFrame = (cb) => frames.push(cb);
+    window.cancelAnimationFrame = jest.fn();
+  });
+
+  it("shows the real value at once, then rolls from the old value to a new one", () => {
+    let v = 200;
+    const { result, rerender } = renderHook(() => useValueChange(v, 1000));
+    expect(result.current).toBe(200);
+    expect(frames).toHaveLength(0);
+
+    v = 300;
+    rerender();
+    const start = performance.now();
+    act(() => frames.shift()!(start + 100));
+    expect(result.current).toBeGreaterThan(200);
+    expect(result.current).toBeLessThan(300);
+    act(() => frames.shift()!(start + 5000));
+    expect(result.current).toBe(300);
+    expect(frames).toHaveLength(0);
+  });
+
+  it("jumps straight to a new value for people who prefer reduced motion", () => {
+    window.matchMedia = jest.fn(() => ({ matches: true })) as never;
+    let v = 5;
+    const { result, rerender } = renderHook(() => useValueChange(v));
+    v = 9;
+    rerender();
+    act(() => frames.shift()!(performance.now()));
+    expect(result.current).toBe(9);
   });
 });
 

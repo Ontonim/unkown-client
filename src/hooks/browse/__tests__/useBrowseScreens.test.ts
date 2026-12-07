@@ -65,11 +65,8 @@ describe("useExplore", () => {
     act(() => result.current.onSearch(submitEvent()));
     expect(router.replace).toHaveBeenLastCalledWith("/app/explore?plan=low_risk", { scroll: false });
 
-    act(() => {
-      result.current.setSheetOpen(true);
-      result.current.setDraft({ sort: "newest" });
-    });
-    expect(result.current).toMatchObject({ sheetOpen: true, draft: { sort: "newest" } });
+    act(() => result.current.go({ country: "BD" }));
+    expect(router.replace).toHaveBeenLastCalledWith("/app/explore?country=BD", { scroll: false });
   });
 
   it("loads more, and says when it can't", async () => {

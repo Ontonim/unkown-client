@@ -13,7 +13,7 @@ export function feeExample(invested = 1_000, profit = 200) {
 }
 
 /**
- * How money moves through Vestora, as numbered steps with arrows between them,
+ * How money moves through Unisonex, as numbered steps with arrows between them,
  * then a worked example. The fee step is the one highlighted step.
  */
 export function MoneyFlow({
@@ -60,7 +60,7 @@ export function MoneyFlow({
                   "relative grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-ink-900/10 py-6 lg:flex lg:flex-col lg:border-b-0 lg:px-5 lg:py-8",
                   i > 0 && "lg:border-l",
                   i === 0 && "lg:pl-0",
-                  marked && "bg-lime-100 px-4 lg:px-5",
+                  marked && "bg-green-100 px-4 lg:px-5",
                 )}
               >
                 <Index n={i + 1} className="pt-1 lg:pt-0" />
@@ -87,7 +87,7 @@ export function MoneyFlow({
               ["You invest", formatMoney(ex.invested), "text-ink-900"],
               ["The business pays profit", `+${formatMoney(ex.profit)}`, "text-ink-900"],
               [`Our fee: ${payoutFeePercent}% of the profit`, `−${formatMoney(ex.fee)}`, "text-ink-900"],
-              ["You receive", formatMoney(ex.payout), "text-pine-700"],
+              ["You receive", formatMoney(ex.payout), "text-navy-700"],
             ].map(([label, value, tone], i) => (
               <div key={label} className={cn("bg-white px-5 py-5", i === 3 && "bg-sand-50")}>
                 <dt className="label-mono text-ink-400">{label}</dt>

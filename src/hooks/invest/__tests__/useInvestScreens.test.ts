@@ -6,7 +6,8 @@ import { makeInvestEstimate, makeInvestment, makeProductDetail, makeWalletSummar
 import { act, renderHook } from "@/test/render-hook";
 
 const router = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn() };
-jest.mock("next/navigation", () => ({ useRouter: () => router }));
+// The search params follow the jsdom URL, which the flow changes with pushState and replaceState.
+jest.mock("next/navigation", () => ({ useRouter: () => router, useSearchParams: () => new URLSearchParams(window.location.search) }));
 jest.mock("@/actions/invest/invest", () => ({
   cancelInvestment: jest.fn(),
   loadEstimate: jest.fn(),
@@ -26,6 +27,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   sessionStorage.clear();
   window.scrollTo = scrollTo as never;
+  window.history.replaceState(null, "", "/");
 });
 
 /** Renders the flow, types an amount and opens the review. */
@@ -149,6 +151,22 @@ describe("useInvestFlow: review", () => {
     act(() => result.current.backToForm());
     expect(result.current.stage.name).toBe("form");
     expect(scrollTo).toHaveBeenCalledTimes(2);
+  });
+
+  it("puts the review in the URL, and the browser's Back returns to the form with the amount kept", async () => {
+    const view = await atReview();
+    expect(window.location.search).toBe("?step=review");
+    // Back: the URL drops ?step=review.
+    act(() => window.history.replaceState(null, "", "/"));
+    view.rerender();
+    expect(view.result.current).toMatchObject({ stage: { name: "form" }, amountText: "1000", plan: "high_risk" });
+  });
+
+  it("drops ?step=review when there is no review to show (a reload)", () => {
+    window.history.replaceState(null, "", "/?step=review&x=1");
+    const { result } = renderHook(() => useInvestFlow(product, rich));
+    expect(result.current.stage.name).toBe("form");
+    expect(window.location.search).toBe("?x=1");
   });
 
   it("stays on the form when the review's estimate fails", async () => {

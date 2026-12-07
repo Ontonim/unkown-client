@@ -1,5 +1,6 @@
 import type { ProductQuery, ProductSort, SalesRange, UnitValueRange } from "@/types/browse";
 import type { Plan } from "@/types/investment";
+import { countryName } from "@/lib/api/mappers";
 
 /**
  * Explore's filters live in the URL (?plan=low_risk&sort=newest), so Back
@@ -57,6 +58,17 @@ export function toSearch(query: ProductQuery, options: { includeCursor?: boolean
   return s ? `?${s}` : "";
 }
 
-/** How many filters are on, for the "Filters (2)" button. Search and sort don't count. */
+/** How many filters are on (category, country, plan). Search and sort don't count. */
 export const activeFilterCount = (query: ProductQuery) =>
   [query.category, query.country, query.plan].filter(Boolean).length;
+
+/**
+ * A search that is really a country ("bangladesh", "BD") becomes the country
+ * filter, so it finds that country's products instead of nothing. Returns
+ * the code from `codes` it names, or null.
+ */
+export function countryFromSearch(q: string, codes: string[]): string | null {
+  const term = q.trim().toLowerCase();
+  if (!term) return null;
+  return codes.find((code) => code.toLowerCase() === term || countryName(code).toLowerCase() === term) ?? null;
+}

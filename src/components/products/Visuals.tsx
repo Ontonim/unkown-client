@@ -20,7 +20,7 @@ export function CompanyLogo({
   logoUrl: string | null;
   size?: "sm" | "md" | "lg";
 }) {
-  const box = size === "sm" ? "size-8 text-[11px]" : size === "md" ? "size-11 text-[13px]" : "size-16 text-base";
+  const box = size === "sm" ? "size-8 text-xs" : size === "md" ? "size-11 text-[13px]" : "size-16 text-base";
   if (logoUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -36,7 +36,7 @@ export function CompanyLogo({
   return (
     <span
       aria-hidden="true"
-      className={cn("label-mono flex shrink-0 items-center justify-center rounded-lg bg-pine-900 text-lime-400", box)}
+      className={cn("label-mono flex shrink-0 items-center justify-center rounded-lg bg-navy-900 text-green-400", box)}
     >
       {initialsOf(name)}
     </span>
@@ -45,11 +45,11 @@ export function CompanyLogo({
 
 export function ProductImage({ src, name, className }: { src: string | null; name?: string; className?: string }) {
   if (!src) {
-    // No photo yet: the product's initials on pine, like a company mark, rather than an empty grey box.
+    // No photo yet: the product's initials on navy, like a company mark, rather than an empty grey box.
     return (
       <span
         aria-hidden="true"
-        className={cn("flex items-center justify-center bg-pine-900 text-lime-400", name ? "text-2xl font-semibold tracking-[-0.02em]" : "", className)}
+        className={cn("flex items-center justify-center bg-navy-900 text-green-400", name ? "text-2xl font-semibold tracking-[-0.02em]" : "", className)}
       >
         {name ? initialsOf(name) : <Icon name="layers" className="size-8" />}
       </span>
@@ -70,18 +70,18 @@ export function FundingBar({ campaign, compact = false, dark = false }: { campai
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        className={cn("h-2 overflow-hidden rounded-full", dark ? "bg-white/10" : "bg-pine-50")}
+        className={cn("h-2 overflow-hidden rounded-full", dark ? "bg-white/10" : "bg-navy-50")}
       >
-        {/* Pine while it fills, with a lime leading edge; all lime once fully funded. */}
+        {/* Navy while it fills, with a green leading edge; all green once fully funded. */}
         <div
           className={cn(
             "grow-x-in h-full rounded-full transition-[width] duration-700 ease-luxe [--d:150ms]",
-            pct >= 100 ? "bg-lime-500" : dark ? "bg-lime-400" : "bg-pine-500 shadow-[inset_-6px_0_0_var(--color-lime-400)]",
+            pct >= 100 ? "bg-green-500" : dark ? "bg-green-400" : "bg-navy-500 shadow-[inset_-6px_0_0_var(--color-green-400)]",
           )}
           style={{ width: `${pct}%` }}
         />
       </div>
-      <p className={cn("tabular mt-1.5", dark ? "text-pine-100" : "text-ink-500", compact ? "text-xs" : "text-sm")}>
+      <p className={cn("tabular mt-1.5", dark ? "text-navy-100" : "text-ink-500", compact ? "text-[13px] sm:text-xs" : "text-sm")}>
         <span className={cn("font-semibold", dark ? "text-white" : "text-ink-900")}>{pct}%</span> of{" "}
         {formatCents(campaign.targetCapCents, campaign.currency)}
         {!compact && <> · {campaign.investorCount.toLocaleString(currency.locale)} investors</>}

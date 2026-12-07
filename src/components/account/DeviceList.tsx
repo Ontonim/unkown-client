@@ -54,7 +54,7 @@ export function DeviceList({ initial }: { initial: SignedInDevice[] }) {
               type="button"
               onClick={() => void confirmRemove()}
               disabled={pending}
-              className="inline-flex h-12 w-full items-center justify-center rounded-full bg-pine-900 px-6 text-[15px] font-semibold text-white hover:bg-pine-700 disabled:cursor-wait disabled:opacity-80"
+              className="inline-flex h-12 w-full items-center justify-center rounded-full bg-navy-900 px-6 text-[15px] font-semibold text-white hover:bg-navy-700 disabled:cursor-wait disabled:opacity-80"
             >
               {pending ? "Signing out…" : "Sign out device"}
             </button>

@@ -16,7 +16,7 @@ export function KycStepList({ state, editable }: { state: KycState; editable: bo
             <span
               className={cn(
                 "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                done ? "bg-pine-900 text-white" : step === redo ? "bg-danger-50 text-danger-700" : "border border-ink-900/20 text-ink-500",
+                done ? "bg-navy-900 text-white" : step === redo ? "bg-danger-50 text-danger-700" : "border border-ink-900/20 text-ink-500",
               )}
             >
               {done ? <Icon name="check" className="size-3.5" strokeWidth={3} /> : i + 1}

@@ -15,7 +15,7 @@ export function RiskNote({ children, className }: { children?: ReactNode; classN
       <p>
         {children ??
           "Capital at risk. Private investments are illiquid and returns are not guaranteed. Only invest money you can afford to lose."}{" "}
-        <Link href="/legal/risk-warning" className="font-semibold text-pine-700 underline-offset-4 hover:underline">
+        <Link href="/legal/risk-warning" className="font-semibold text-navy-700 underline-offset-4 hover:underline">
           Risk warning
         </Link>
       </p>

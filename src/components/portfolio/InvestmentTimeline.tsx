@@ -14,7 +14,7 @@ export function InvestmentTimeline({ steps }: { steps: TimelineStep[] }) {
           {i < steps.length - 1 && <span aria-hidden="true" className="absolute top-4 left-[7px] h-full w-px bg-sand-200" />}
           <span
             aria-hidden="true"
-            className={cn("relative mt-1 size-[15px] shrink-0 rounded-full border-2", step.upcoming ? "border-ink-500 bg-white" : "border-pine-900 bg-pine-900")}
+            className={cn("relative mt-1 size-[15px] shrink-0 rounded-full border-2", step.upcoming ? "border-ink-500 bg-white" : "border-navy-900 bg-navy-900")}
           />
           <span className="min-w-0">
             <span className={cn("block text-[15px]", step.upcoming ? "text-ink-700" : "font-medium text-ink-900")}>

@@ -1,7 +1,7 @@
 import { currency } from "@/data/site";
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
-import { categoryLabel, countriesText, estimateText } from "@/lib/browse/format";
+import { categoryLabel, countriesText, estimateText, isFullyFunded } from "@/lib/browse/format";
 import type { ProductSummary } from "@/types/browse";
 import { planLabels } from "./planLabels";
 import { CompanyLogo, FundingBar, ProductImage } from "./Visuals";
@@ -14,7 +14,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
   const href = `/app/products/${product.slug}`;
 
   return (
-    <article className="relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-sand-200 bg-surface transition-colors hover:border-pine-300">
+    <article className="relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-sand-200 bg-surface transition-colors hover:border-navy-300">
       {/* No picture, no grey box: on a phone the space is better spent on the numbers. */}
       {product.imageUrl && <ProductImage src={product.imageUrl} className="aspect-[16/9] w-full" />}
       <div className="flex flex-1 flex-col p-4">
@@ -27,7 +27,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
                 {product.name}
               </Link>
             </h3>
-            <p className="truncate text-xs text-ink-500">
+            <p className="truncate text-[13px] text-ink-500 sm:text-xs">
               {product.company.name} · {countriesText(product.company.countries, 1)}
             </p>
           </div>
@@ -39,7 +39,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
           />
         </div>
 
-        <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+        <dl className="mt-3 grid grid-cols-2 gap-2 text-[13px] sm:text-xs">
           <div>
             <dt className="text-ink-500">Estimated return</dt>
             <dd className="tabular mt-0.5 text-sm font-semibold text-ink-900">{estimate ?? "Not yet"}</dd>
@@ -47,7 +47,8 @@ export function ProductCard({ product }: { product: ProductSummary }) {
           <div>
             <dt className="text-ink-500">Sold in 30 days</dt>
             <dd className="tabular mt-0.5 text-sm font-semibold text-ink-900">
-              {product.unitsSold30d.toLocaleString(currency.locale)}
+              {/* "0" reads as a product nobody wants; a new one simply hasn't sold yet. */}
+              {product.unitsSold30d > 0 ? product.unitsSold30d.toLocaleString(currency.locale) : "None yet"}
             </dd>
           </div>
         </dl>
@@ -56,7 +57,9 @@ export function ProductCard({ product }: { product: ProductSummary }) {
           <FundingBar campaign={product.campaign} compact />
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-500 sm:text-xs">
+          {/* Full: no space to invest until investments pay out, so say so before anyone taps in. */}
+          {isFullyFunded(product.campaign) && <span className="rounded-full bg-green-200 px-2 py-0.5 font-medium text-green-800">Fully funded</span>}
           <TimeLeft endsAt={product.campaign.endsAt} />
           <span aria-hidden="true">·</span>
           <span>{categoryLabel(product.category)}</span>
@@ -65,7 +68,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
               key={p}
               className={cn(
                 "rounded-full px-2 py-0.5 font-medium",
-                p === "high_risk" ? "bg-caution-50 text-caution-700" : "bg-pine-50 text-pine-700",
+                p === "high_risk" ? "bg-caution-50 text-caution-700" : "bg-navy-50 text-navy-700",
               )}
             >
               {planLabels[p]}

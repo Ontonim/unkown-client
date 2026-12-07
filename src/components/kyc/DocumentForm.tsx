@@ -3,29 +3,42 @@
 import { useDocumentForm } from "@/hooks/kyc/useKycForms";
 import { nextAfter, pathFor } from "@/lib/kyc/steps";
 import type { KycDocumentType, KycState } from "@/types/kyc";
-import { ButtonLink, FormError, StickyActionBar, SubmitButton } from "@/components/ui";
-import { cn } from "@/lib/utils/cn";
-import { PhotoPicker } from "./PhotoPicker";
+import { ButtonLink, ChoiceCard, FormError, Icon, StickyActionBar, SubmitButton, type IconName } from "@/components/ui";
+import { CameraCapture, type Shot } from "./CameraCapture";
 
-const types: Array<{ id: KycDocumentType; label: string; inSentence: string; note: string }> = [
-  { id: "passport", label: "Passport", inSentence: "passport", note: "Photo page only" },
-  { id: "national_id", label: "National ID card", inSentence: "national ID card", note: "Front and back" },
-  { id: "driving_licence", label: "Driving licence", inSentence: "driving licence", note: "Front and back" },
+const types: Array<{ id: KycDocumentType; label: string; inSentence: string; note: string; icon: IconName }> = [
+  { id: "passport", label: "Passport", inSentence: "passport", note: "1 photo: the page with your photo", icon: "globe" },
+  { id: "national_id", label: "National ID card", inSentence: "national ID card", note: "2 photos: front and back", icon: "user" },
+  { id: "driving_licence", label: "Driving licence", inSentence: "driving licence", note: "2 photos: front and back", icon: "document" },
 ];
 
+const TIP = "Fit the whole card inside the frame";
+
+function shotsFor(type: KycDocumentType): Shot[] {
+  if (type === "passport") return [{ id: "front", label: "Passport photo page", tip: "Fit the open page inside the frame" }];
+  return [
+    { id: "front", label: "Front of your ID", tip: TIP },
+    { id: "back", label: "Back of your ID", tip: "Now turn it over. " + TIP },
+  ];
+}
+
+/**
+ * Step 3: which ID, then photos of it with the camera. There is no file
+ * upload: the photos are taken now, so they are of the card in hand.
+ */
 export function DocumentForm({ state }: { state: KycState }) {
-  const { saved, type, setType, front, setFront, back, setBack, needsBack, fields, formError, pending, onSubmit } =
-    useDocumentForm(state);
+  const { saved, type, chooseType, front, back, setPhoto, fields, formError, pending, onSubmit } = useDocumentForm(state);
+  const shots = shotsFor(type);
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6">
+    <form onSubmit={onSubmit} noValidate className="group/kycform space-y-7">
       {formError && <FormError>{formError}</FormError>}
 
       {saved && !front && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-sand-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-ink-700">
-            Your {types.find((t) => t.id === saved.type)?.inSentence} is uploaded. Add new photos only if you
-            want to replace it.
+        <div className="flex flex-col gap-3 rounded-2xl border border-sand-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-sm text-ink-700">
+            <Icon name="check" className="mt-0.5 size-4 shrink-0 text-success-700" />
+            Your {types.find((t) => t.id === saved.type)?.inSentence} is saved. Take new photos only to replace it.
           </p>
           <ButtonLink href={pathFor(nextAfter(state, "document"))} variant="secondary" size="sm">
             Keep it
@@ -34,53 +47,55 @@ export function DocumentForm({ state }: { state: KycState }) {
       )}
 
       <fieldset>
-        <legend className="text-[13px] font-medium text-ink-900">Kind of ID</legend>
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <legend className="text-[15px] font-semibold text-ink-900">Which ID will you use?</legend>
+        <div className="mt-3 grid gap-2">
           {types.map((t) => (
-            <label
+            <ChoiceCard
               key={t.id}
-              className={cn(
-                "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 has-[:focus-visible]:shadow-[0_0_0_4px_rgb(200_241_105/0.45)]",
-                type === t.id ? "border-pine-900" : "border-ink-900/15 hover:border-ink-900/35",
-              )}
+              name="kyc-doc-type"
+              checked={type === t.id}
+              onChange={() => chooseType(t.id)}
+              leading={
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
+                  <Icon name={t.icon} className="size-5" />
+                </span>
+              }
+              title={t.label}
             >
-              <input
-                type="radio"
-                name="kyc-doc-type"
-                value={t.id}
-                checked={type === t.id}
-                onChange={() => {
-                  setType(t.id);
-                  if (t.id === "passport") setBack(null);
-                }}
-                className="size-4 accent-pine-900"
-              />
-              <span>
-                <span className="block text-sm font-medium text-ink-900">{t.label}</span>
-                <span className="block text-xs text-ink-500">{t.note}</span>
-              </span>
-            </label>
+              <span className="mt-0.5 block text-[13px] text-ink-500 sm:text-xs">{t.note}</span>
+            </ChoiceCard>
           ))}
         </div>
       </fieldset>
 
-      <PhotoPicker
-        label={needsBack ? "Front of your ID" : "Photo page of your passport"}
-        hint="Lay it flat in good light. All four corners in the picture, no glare."
-        camera="environment"
-        value={front}
-        onChange={setFront}
-        error={fields.front}
-      />
-      {needsBack && (
-        <PhotoPicker label="Back of your ID" camera="environment" value={back} onChange={setBack} error={fields.back} />
-      )}
+      <div>
+        <h2 className="text-[15px] font-semibold text-ink-900">Take the photos</h2>
+        <ul className="mt-2 space-y-1 text-[13px] text-ink-500 sm:text-xs">
+          <li>Lay it flat on a dark surface, in good light.</li>
+          <li>All four corners in the frame, no glare, no fingers over the writing.</li>
+        </ul>
+        <div className="mt-4">
+        <CameraCapture
+          key={type}
+          label="Photos of your ID"
+          shots={shots}
+          photos={{ front, back }}
+          onPhoto={setPhoto}
+          facing="environment"
+          guide="card"
+          errors={{ front: fields.front, back: fields.back }}
+        />
+        </div>
+      </div>
 
-      <StickyActionBar>
-        <SubmitButton busy={pending} busyLabel="Uploading…">
-          Upload and continue
-        </SubmitButton>
-      </StickyActionBar>
+      {/* Shown once every photo is taken: until then "Open the camera" is the one main button. */}
+      <div className="group-has-[[data-camera=open]]/kycform:hidden group-has-[[data-photos=missing]]/kycform:hidden">
+        <StickyActionBar>
+          <SubmitButton busy={pending} busyLabel="Saving photos…">
+            Save and continue
+          </SubmitButton>
+        </StickyActionBar>
+      </div>
     </form>
   );
 }

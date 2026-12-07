@@ -7,7 +7,7 @@
 | Checked by | `src/lib/api/schemas/account.ts` (user and tokens); the public reads in `src/lib/api/public-data.ts` |
 | Rules | Every endpoint here follows [00-rules.md](00-rules.md) |
 
-These endpoints were first written in a separate document ("Vestora — API
+These endpoints were first written in a separate document ("Unisonex — API
 specification for the backend") that isn't in this repository. This file
 writes them down from what the website sends and expects today, so every
 endpoint the website calls is now in this folder. **The numbers 1 to 5 are

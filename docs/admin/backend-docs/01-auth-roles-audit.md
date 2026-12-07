@@ -215,7 +215,7 @@ A8 takes `{ "password" }` (at least 12 characters, not in a breached-password
 list: `422 fields.password`). It answers the authenticator setup:
 
 ```json
-{ "challengeToken": "chl_…", "totpSecret": "JBSW…", "otpauthUrl": "otpauth://totp/Vestora:rahim@…?secret=…&issuer=Vestora" }
+{ "challengeToken": "chl_…", "totpSecret": "JBSW…", "otpauthUrl": "otpauth://totp/Unisonex:rahim@…?secret=…&issuer=Unisonex" }
 ```
 
 The app shows the QR code and asks for the first code, sent to A2. The account

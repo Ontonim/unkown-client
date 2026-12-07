@@ -16,7 +16,7 @@ export const CODE_LIFETIME_MINUTES = 5;
  * verify page, never in the URL. It holds no password and no full number.
  * ----------------------------------------------------------------------- */
 
-const KEY = "vestora:pending-registration";
+const KEY = "unisonex:pending-registration";
 
 export function savePending(p: PendingRegistration) {
   sessionStorage.setItem(KEY, JSON.stringify(p));

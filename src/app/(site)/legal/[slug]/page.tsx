@@ -38,7 +38,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[slug]">) 
                     aria-current={d.slug === doc.slug ? "page" : undefined}
                     className={cn(
                       "block rounded-xl px-4 py-2.5 text-sm font-medium transition-colors",
-                      d.slug === doc.slug ? "bg-pine-900 text-white" : "text-ink-700 hover:bg-sand-100",
+                      d.slug === doc.slug ? "bg-navy-900 text-white" : "text-ink-700 hover:bg-sand-100",
                     )}
                   >
                     {d.title}
@@ -59,7 +59,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[slug]">) 
               {doc.sections.map((s, i) => (
                 <li key={s.heading}>
                   <h2 className="text-xl font-semibold">
-                    <span className="mr-2 text-lime-700 tabular">{i + 1}.</span>
+                    <span className="mr-2 text-green-700 tabular">{i + 1}.</span>
                     {s.heading}
                   </h2>
                   {s.body.map((p) => (

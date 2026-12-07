@@ -27,7 +27,7 @@ export function PageHero({
   const trail = [{ label: "Home", href: "/" }, ...crumbs];
 
   return (
-    <section className="relative bg-pine-950 pt-8 pb-16 text-pine-100 sm:pt-12 sm:pb-24">
+    <section className="relative bg-navy-950 pt-8 pb-16 text-navy-100 sm:pt-12 sm:pb-24">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -43,7 +43,7 @@ export function PageHero({
 
       <Container>
         <nav aria-label="Breadcrumb">
-          <ol className="label-mono flex flex-wrap items-center gap-2 text-pine-300">
+          <ol className="label-mono flex flex-wrap items-center gap-2 text-navy-300">
             {trail.map((c, i) => {
               const last = i === trail.length - 1;
               return (
@@ -82,7 +82,7 @@ export function PageHero({
               {accent && (
                 <>
                   {" "}
-                  <span className="text-lime-400">
+                  <span className="text-green-400">
                     {typeof accent === "string" && typeof title === "string" ? (
                       <RiseWords text={accent} start={wordCount(title)} />
                     ) : (
@@ -92,7 +92,7 @@ export function PageHero({
                 </>
               )}
             </h1>
-            <p className="mt-8 max-w-2xl animate-fade-in text-base leading-relaxed text-pretty text-pine-200 [animation-delay:350ms] sm:text-lg">
+            <p className="mt-8 max-w-2xl animate-fade-in text-base leading-relaxed text-pretty text-navy-200 [animation-delay:350ms] sm:text-lg">
               {intro}
             </p>
             {children && <div className="mt-10 animate-fade-in [animation-delay:450ms]">{children}</div>}

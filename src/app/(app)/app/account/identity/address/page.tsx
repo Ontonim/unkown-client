@@ -16,7 +16,7 @@ export default function Page() {
         <KycStepScreen path={stepPath("address")}>
           {(state) => (
             <KycStepShell step="address">
-              <AddressForm initial={state.address} />
+              <AddressForm initial={state.address} defaultCountry={state.personal?.nationality} />
             </KycStepShell>
           )}
         </KycStepScreen>

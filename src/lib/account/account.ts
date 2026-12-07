@@ -28,7 +28,7 @@ export function sortDevices(devices: SignedInDevice[]): SignedInDevice[] {
  * after approval, a notification links straight back to that product".
  * ------------------------------------------------------------------------- */
 
-export const KYC_RETURN_KEY = "vestora.kyc.product";
+export const KYC_RETURN_KEY = "unisonex.kyc.product";
 
 /** A product slug that is safe to remember and send back. */
 export const isReturnSlug = isSlug;

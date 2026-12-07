@@ -50,6 +50,7 @@ describe("estimateText", () => {
   it("shows a range, a single figure, or nothing", () => {
     expect(estimateText({ minPercent: 4.2, maxPercent: 7.5, basis: "history_90d" })).toBe("4.2% to 7.5%");
     expect(estimateText({ minPercent: 6, maxPercent: 6, basis: "company_forecast" })).toBe("About 6%");
+    expect(estimateText({ minPercent: -0.5, maxPercent: 3.4, basis: "history_90d" })).toBe("−0.5% to 3.4%");
     expect(estimateText(null)).toBeNull();
   });
 });
@@ -78,6 +79,7 @@ describe("timeLeft", () => {
 describe("returnsIn", () => {
   it.each([
     [3 * DAY, "Returns in 3 days"],
+    [DAY + 3 * HOUR + 27 * MIN, "Returns in 1d 3h"],
     [14 * HOUR + 20 * MIN, "Returns in 14h 20m"],
     [10 * MIN, "Returns in 10m"],
     [-5, "Returning now"],

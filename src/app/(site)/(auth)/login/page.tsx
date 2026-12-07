@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Sign in",
   description:
-    "Sign in to your Vestora portal to access investment opportunities, data rooms, and portfolio performance.",
+    "Sign in to your Unisonex portal to access investment opportunities, data rooms, and portfolio performance.",
 };
 
 // SAMPLE portfolio for the decorative preview.
@@ -60,12 +60,12 @@ function PortfolioPreview() {
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="label-mono text-pine-300">Portfolio value</p>
+          <p className="label-mono text-navy-300">Portfolio value</p>
           <p className="mt-2 text-4xl font-medium tracking-[-0.03em] text-white tabular">
             {formatMoney(total * 1.104)}
           </p>
         </div>
-        <span className="label-mono rounded-full bg-lime-400 px-2.5 py-1 text-pine-950">
+        <span className="label-mono rounded-full bg-green-400 px-2.5 py-1 text-navy-950">
           +10.4%
         </span>
       </div>
@@ -78,7 +78,7 @@ function PortfolioPreview() {
         <polyline
           points={points}
           fill="none"
-          stroke="#c8f169"
+          stroke="#10a37f"
           strokeWidth="1.6"
           vectorEffect="non-scaling-stroke"
         />
@@ -94,7 +94,7 @@ function PortfolioPreview() {
               <span className="block truncate text-white">{deal.name}</span>
               <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/10">
                 <span
-                  className="grow-x-in block h-full rounded-full bg-pine-300"
+                  className="grow-x-in block h-full rounded-full bg-navy-300"
                   style={
                     {
                       width: `${(amount / total) * 100}%`,
@@ -106,13 +106,13 @@ function PortfolioPreview() {
             </span>
             <span className="text-right tabular">
               <span className="block text-white">{formatMoney(amount)}</span>
-              <span className="block text-xs text-lime-400">{change}</span>
+              <span className="block text-xs text-green-400">{change}</span>
             </span>
           </li>
         ))}
       </ul>
 
-      <p className="mt-4 flex items-center gap-2 text-xs text-pine-300">
+      <p className="mt-4 flex items-center gap-2 text-xs text-navy-300">
         <Icon name="vault" className="size-4" />
         Held in segregated escrow until each round closes.
       </p>

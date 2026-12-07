@@ -19,11 +19,11 @@ const kycLabels: Record<KycStatus, { label: string; tone: string }> = {
 function SettingRow({ href, icon, label, aside }: { href: string; icon: IconName; label: string; aside?: ReactNode }) {
   return (
     <li>
-      <Link href={href} className="flex min-h-14 items-center gap-3.5 px-4 py-3 transition-colors hover:bg-pine-50/60 sm:px-5">
-        <Icon name={icon} className="size-5 shrink-0 text-pine-700" />
+      <Link href={href} className="flex min-h-14 items-center gap-3.5 px-4 py-3 transition-colors hover:bg-navy-50/60 sm:px-5">
+        <Icon name={icon} className="size-5 shrink-0 text-navy-700" />
         <span className="min-w-0 flex-1 text-[15px] font-medium text-ink-900">{label}</span>
         {aside}
-        <Icon name="chevronRight" className="size-4 shrink-0 text-pine-500" />
+        <Icon name="chevronRight" className="size-4 shrink-0 text-navy-500" />
       </Link>
     </li>
   );
@@ -41,16 +41,16 @@ export function AccountOverview({ user }: { user: User }) {
     <div className="space-y-5">
       <BrandPanel className="rounded-3xl">
         <section aria-label="Your details" className="flex items-center gap-4 p-6 sm:p-7">
-          <span aria-hidden="true" className="label-mono flex size-14 shrink-0 items-center justify-center rounded-2xl bg-lime-400 text-base text-pine-950">
+          <span aria-hidden="true" className="label-mono flex size-14 shrink-0 items-center justify-center rounded-2xl bg-green-400 text-base text-navy-950">
             {initialsOf(user.username)}
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-xl font-semibold break-all text-white">{user.username}</p>
-            {user.publicId && <p className="tabular mt-1 text-sm text-pine-100">Account number {user.publicId}</p>}
-            {user.phone && <p className="tabular mt-0.5 text-sm text-pine-100">{user.phone}</p>}
+            {user.publicId && <p className="tabular mt-1 text-sm text-navy-100">Account number {user.publicId}</p>}
+            {user.phone && <p className="tabular mt-0.5 text-sm text-navy-100">{user.phone}</p>}
           </div>
           {user.kycStatus === "approved" && (
-            <span className="hidden items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-lime-400 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-green-400 sm:inline-flex">
               <Icon name="check" className="size-3.5" />
               Verified
             </span>

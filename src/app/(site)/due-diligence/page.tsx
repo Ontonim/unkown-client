@@ -7,7 +7,7 @@ import { Icon, Card, Container, IconTile, Section, SectionHeading } from "@/comp
 
 export const metadata: Metadata = {
   title: "Due diligence",
-  description: "The five-stage review every company must pass before it can raise on Vestora — and why most do not.",
+  description: "The five-stage review every company must pass before it can raise on Unisonex — and why most do not.",
 };
 
 const monitoring = [
@@ -41,13 +41,13 @@ export default async function DueDiligencePage() {
                   cy="18"
                   r="15.9155"
                   fill="none"
-                  stroke="var(--color-pine-700)"
+                  stroke="var(--color-navy-700)"
                   strokeWidth="3"
                   strokeLinecap="round"
                   strokeDasharray={`${passRate} 100`}
                 />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-2xl font-semibold text-pine-800 tabular">
+              <span className="absolute inset-0 flex items-center justify-center text-2xl font-semibold text-navy-800 tabular">
                 {passRate}%
               </span>
             </div>
@@ -91,7 +91,7 @@ export default async function DueDiligencePage() {
                         </div>
                         <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-sand-100">
                           <div
-                            className={last ? "h-full rounded-full bg-lime-500" : "h-full rounded-full bg-pine-600"}
+                            className={last ? "h-full rounded-full bg-green-500" : "h-full rounded-full bg-navy-600"}
                             style={{ width: `${pct}%` }}
                           />
                         </div>

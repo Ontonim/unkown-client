@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
-/** Shared input styling: quiet at rest, a pine border and soft lime halo on focus. */
+/** Shared input styling: quiet at rest, a navy border and soft green halo on focus. */
 export const inputClass =
-  "h-12 w-full rounded-xl border border-ink-900/15 bg-surface px-4 text-base text-ink-900 transition-[border-color,box-shadow] duration-200 placeholder:text-ink-400 hover:border-ink-900/30 focus:border-pine-900 focus:shadow-[0_0_0_4px_rgb(200_241_105/0.45)] focus:outline-none aria-invalid:border-danger-700";
+  "h-12 w-full rounded-xl border border-ink-900/15 bg-surface px-4 text-base text-ink-900 transition-[border-color,box-shadow] duration-200 placeholder:text-ink-400 hover:border-ink-900/30 focus:border-navy-900 focus:shadow-[0_0_0_4px_rgb(16_163_127/0.35)] focus:outline-none aria-invalid:border-danger-700";
 
 export function Field({
   id,
@@ -51,7 +51,7 @@ export function SubmitButton({ busy, busyLabel, children }: { busy: boolean; bus
     <button
       type="submit"
       disabled={busy}
-      className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-pine-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-pine-700 disabled:cursor-wait disabled:opacity-80"
+      className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-80"
     >
       {busy ? (
         <>
