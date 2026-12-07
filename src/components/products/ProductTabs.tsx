@@ -125,7 +125,7 @@ function Documents({ product }: { product: ProductDetail }) {
                   {d.type} · {formatBytes(d.sizeBytes)}
                 </span>
               </span>
-              <span className="text-xs font-semibold text-pine-700">{busy === d.id ? "Opening…" : "Open"}</span>
+              <span className="text-xs font-semibold text-navy-700">{busy === d.id ? "Opening…" : "Open"}</span>
             </button>
           </li>
         ))}

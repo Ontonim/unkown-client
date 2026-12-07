@@ -1,50 +1,52 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans, Noto_Sans_Mono } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { brand, siteUrl } from "@/data/site";
 import "./globals.css";
 
-// Variable weight + width: headlines use a semi-condensed, heavy cut (see .display).
-const noto = Noto_Sans({
-  variable: "--font-noto",
+// Unisonex brand fonts: Inter for body, buttons and forms; Plus Jakarta Sans for headings.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  axes: ["wdth"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
-const notoMono = Noto_Sans_Mono({
-  variable: "--font-noto-mono",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["700", "800"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${brand.name} — Invest in vetted businesses abroad`,
+    default: `${brand.name} | ${brand.slogan}`,
     template: `%s · ${brand.name}`,
   },
   description:
-    "Vestora invests your money in vetted businesses in other countries. When they pay profit, we keep a small share of it and pay the rest to you. No profit, no fee.",
+    "Unisonex invests your money in vetted businesses in other countries. When they pay profit, we keep a small share of it and pay the rest to you. No profit, no fee.",
+  applicationName: brand.name,
   openGraph: {
     siteName: brand.name,
     type: "website",
     locale: "en_US",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a271d",
+  themeColor: "#0b1f3a",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${noto.variable} ${notoMono.variable} antialiased`}>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-pine-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
         >
           Skip to content
         </a>

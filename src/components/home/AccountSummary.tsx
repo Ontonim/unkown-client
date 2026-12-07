@@ -22,16 +22,16 @@ export async function AccountSummary({ userKey, nextPayout }: { userKey: string;
   const change = p ? p.currentValueCents - p.investedNowCents : 0;
   return (
     <div aria-labelledby="account-value" role="group">
-      <p id="account-value" className="text-sm text-pine-200">Total account value</p>
+      <p id="account-value" className="text-sm text-navy-200">Total account value</p>
       <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
         <CountUpMoney cents={w.totalCents} currency={w.currency} />
       </p>
       {p && (
         <p className="mt-3 inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-sm">
           <span className={cn("tabular font-semibold", onDarkTone(change))}>
-            {change === 0 ? "No change" : `${changeText(p.currentValueCents, p.investedNowCents, money)} ${change > 0 ? "profit" : "loss"}`}
+            {change === 0 ? "No change yet" : `${changeText(p.currentValueCents, p.investedNowCents, money)} ${change > 0 ? "profit" : "loss"}`}
           </span>
-          <span className="text-pine-100">on what&apos;s running now</span>
+          <span className="text-navy-100">on running investments</span>
         </p>
       )}
       {portfolio.ok && (
@@ -41,9 +41,9 @@ export async function AccountSummary({ userKey, nextPayout }: { userKey: string;
           currency={w.currency}
         />
       )}
-      <p className="mt-4 text-sm text-pine-100">
-        <span className="tabular font-semibold text-white">{formatCents(w.availableCents, w.currency)}</span> available to invest or withdraw.{" "}
-        <Link href="/app/portfolio" className="font-medium text-lime-400 underline-offset-4 hover:underline">
+      {/* What is free to use sits in the top bar's balance chip on every screen, so it isn't repeated here. */}
+      <p className="mt-4 text-sm">
+        <Link href="/app/portfolio" className="inline-flex min-h-6 items-center font-medium text-green-400 underline-offset-4 hover:underline">
           See portfolio
         </Link>
       </p>
@@ -54,7 +54,7 @@ export async function AccountSummary({ userKey, nextPayout }: { userKey: string;
 
 export function AccountSummarySkeleton() {
   return (
-    <div className="rounded-3xl bg-pine-900 p-6 sm:p-8">
+    <div className="rounded-3xl bg-navy-900 p-6 sm:p-8">
       <Skeleton className="h-3 w-24 bg-white/10!" />
       <Skeleton className="mt-3 h-8 w-52 bg-white/10!" />
       <div className="mt-6 border-t border-white/10 pt-6">

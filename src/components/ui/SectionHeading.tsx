@@ -36,7 +36,7 @@ export function SectionHeading({
         {accent && (
           <>
             {" "}
-            <span className="text-pine-500">{accent}</span>
+            <span className="text-green-600">{accent}</span>
           </>
         )}
       </Tag>

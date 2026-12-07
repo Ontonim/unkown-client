@@ -121,10 +121,10 @@ describe("checkPhoto", () => {
   });
 
   it.each([
-    [null, "Add a photo of your face."],
-    [{ size: 0, type: "image/jpeg" }, "Add a photo of your face."],
-    [{ size: 10, type: "application/pdf" }, "Use a JPEG, PNG or HEIC photo."],
-    [{ size: MAX_PHOTO_BYTES + 1, type: "image/png" }, "This photo is too large. Take it again, or choose a smaller one."],
+    [null, "Take a photo of your face."],
+    [{ size: 0, type: "image/jpeg" }, "Take a photo of your face."],
+    [{ size: 10, type: "application/pdf" }, "Take the photo again with the camera."],
+    [{ size: MAX_PHOTO_BYTES + 1, type: "image/png" }, "This photo is too large. Take it again."],
   ])("explains what's wrong with %p", (file, message) => {
     expect(checkPhoto(file, "your face")).toBe(message);
   });

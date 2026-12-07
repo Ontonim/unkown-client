@@ -29,7 +29,7 @@ export function EscrowFlow() {
 
       {/* Return leg */}
       <div className="mt-8 rounded-2xl bg-sand-50 p-5 ring-1 ring-sand-200 sm:p-6">
-        <p className="text-xs font-semibold tracking-[0.14em] text-lime-700 uppercase">When the company pays out</p>
+        <p className="text-xs font-semibold tracking-[0.14em] text-green-700 uppercase">When the company pays out</p>
         <ol className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
           {[
             ["1", "Company pays the return into escrow"],
@@ -54,13 +54,13 @@ function FlowNode({ node }: { node: Node }) {
     <div
       className={cn(
         "flex items-center gap-4 rounded-2xl p-4 ring-1 md:flex-col md:p-6 md:text-center",
-        node.tone === "gold" ? "bg-lime-100 ring-lime-200" : "bg-pine-50 ring-pine-100",
+        node.tone === "gold" ? "bg-green-100 ring-green-200" : "bg-navy-50 ring-navy-100",
       )}
     >
       <span
         className={cn(
           "flex size-12 shrink-0 items-center justify-center rounded-xl text-white",
-          node.tone === "gold" ? "bg-lime-500" : "bg-pine-800",
+          node.tone === "gold" ? "bg-green-500" : "bg-navy-800",
         )}
       >
         <Icon name={node.icon} className="size-6" />
@@ -76,8 +76,8 @@ function FlowNode({ node }: { node: Node }) {
 function Arrow({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2 pl-8 text-xs font-medium text-ink-500 md:flex-col md:pl-0" aria-hidden="true">
-      <Icon name="arrowDown" className="size-5 text-lime-500 md:hidden" />
-      <Icon name="arrowRight" className="hidden size-5 text-lime-500 md:block" />
+      <Icon name="arrowDown" className="size-5 text-green-500 md:hidden" />
+      <Icon name="arrowRight" className="hidden size-5 text-green-500 md:block" />
       {label}
     </div>
   );

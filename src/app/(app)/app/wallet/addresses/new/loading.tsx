@@ -3,7 +3,7 @@ import { ScreenLoading, AddressFormSkeleton } from "@/components/skeletons/Scree
 /** Shown the moment a link to this screen is tapped, until the screen is ready. */
 export default function Loading() {
   return (
-    <ScreenLoading back>
+    <ScreenLoading back task>
       <AddressFormSkeleton />
     </ScreenLoading>
   );

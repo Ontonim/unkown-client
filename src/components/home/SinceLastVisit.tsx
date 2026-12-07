@@ -26,7 +26,7 @@ export function SinceLastVisit({ userKey, profitCents, currency }: { userKey: st
   const { diffCents } = seen;
   const amount = formatCents(Math.abs(diffCents), currency);
   return (
-    <p className="mt-2 text-sm text-pine-100 motion-safe:animate-fade-in">
+    <p className="mt-2 text-sm text-navy-100 motion-safe:animate-fade-in">
       Since your visit {ago(seen.since, seen.now)}:{" "}
       <span className={cn("tabular font-semibold", onDarkTone(diffCents))}>
         {diffCents > 0 ? `+${amount} profit` : `−${amount} loss`}

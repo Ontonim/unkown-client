@@ -101,7 +101,7 @@ describe("countdowns", () => {
 
 describe("drafts", () => {
   it("keys the draft by product", () => {
-    expect(draftKey("tea-co")).toBe("vestora.invest.tea-co");
+    expect(draftKey("tea-co")).toBe("unisonex.invest.tea-co");
   });
 
   it("reads a good draft and drops anything else", () => {

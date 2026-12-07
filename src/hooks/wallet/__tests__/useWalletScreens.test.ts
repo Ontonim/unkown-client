@@ -73,17 +73,30 @@ describe("useDepositFlow", () => {
   ];
   const address = { asset: "USDT" as const, network: "TRC20" as const, address: TRON, memo: null, minDepositCents: 1000, confirmationsRequired: null };
 
-  it("starts on the first open pair and switches coin to its first open network", () => {
+  it("starts on the first open coin, leaves the network to the investor, and asks again after a coin change", async () => {
     const { result } = renderHook(() => useDepositFlow(options));
-    expect(result.current).toMatchObject({ paused: false, asset: "USDT", network: "TRC20" });
+    expect(result.current).toMatchObject({ paused: false, asset: "USDT", network: null });
+    let shown: boolean | undefined;
+    await act(async () => {
+      shown = await result.current.showAddress();
+    });
+    expect(shown).toBe(false);
+    expect(actions.loadDepositAddress).not.toHaveBeenCalled();
+
+    act(() => result.current.pickNetwork("TRC20"));
     act(() => result.current.pickAsset("USDC"));
-    expect(result.current).toMatchObject({ asset: "USDC", network: "BEP20" });
+    expect(result.current).toMatchObject({ asset: "USDC", network: null });
     act(() => result.current.pickNetwork("ERC20"));
     expect(result.current.option?.depositsOpen).toBe(false);
   });
 
+  it("starts on a pair picked before (from the URL)", () => {
+    const { result } = renderHook(() => useDepositFlow(options, { asset: "USDC", network: "BEP20" }));
+    expect(result.current).toMatchObject({ asset: "USDC", network: "BEP20" });
+  });
+
   it("shows the address, remembers when, and goes back to change coin", async () => {
-    const { result } = renderHook(() => useDepositFlow(options));
+    const { result } = renderHook(() => useDepositFlow(options, { asset: "USDT", network: "TRC20" }));
     jest.mocked(actions.loadDepositAddress).mockResolvedValueOnce(fail("server_error", "Try again."));
     await act(() => result.current.showAddress());
     expect(result.current.error).toBe("Try again.");

@@ -38,15 +38,15 @@ function TabLink({ item, active }: { item: AppNavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] transition-colors",
-        active ? "font-semibold text-pine-900" : "font-medium text-ink-400 hover:text-ink-900",
+        "flex min-h-16 flex-col items-center justify-center gap-1 text-xs transition-colors",
+        active ? "font-semibold text-navy-900" : "font-medium text-ink-400 hover:text-ink-900",
       )}
     >
-      {/* The current tab sits in a lime pill: the app's one bright "you are here". */}
+      {/* The current tab sits in a green pill: the app's one bright "you are here". */}
       <span
         className={cn(
           "flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-300 ease-luxe",
-          active ? "bg-lime-400 text-pine-950" : "bg-transparent",
+          active ? "bg-green-400 text-navy-950" : "bg-transparent",
         )}
       >
         <Icon name={item.icon} className="size-[22px]" strokeWidth={active ? 2 : 1.6} />
@@ -62,7 +62,7 @@ export function BottomTabBarWithPath() {
 
 /**
  * Desktop: the app's links in the top bar, like any consumer site. The
- * current one is a pine pill; the rest are plain text.
+ * current one is a navy pill; the rest are plain text.
  */
 export function TopNav({ pathname }: { pathname: string | null }) {
   return (
@@ -77,7 +77,7 @@ export function TopNav({ pathname }: { pathname: string | null }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors",
-                  active ? "bg-pine-900 text-white" : "text-ink-500 hover:bg-pine-50 hover:text-pine-900",
+                  active ? "bg-navy-900 text-white" : "text-ink-500 hover:bg-navy-50 hover:text-navy-900",
                 )}
               >
                 {item.label}
@@ -103,8 +103,8 @@ export function AccountButton({ pathname }: { pathname: string | null }) {
       aria-label="Account"
       aria-current={active ? "page" : undefined}
       className={cn(
-        "hidden size-11 items-center justify-center rounded-full bg-lime-400 text-pine-950 transition-shadow hover:ring-4 hover:ring-lime-400/30 lg:flex",
-        active && "ring-2 ring-pine-900 ring-offset-2",
+        "hidden size-11 items-center justify-center rounded-full bg-green-400 text-navy-950 transition-shadow hover:ring-4 hover:ring-green-400/30 lg:flex",
+        active && "ring-2 ring-navy-900 ring-offset-2",
       )}
     >
       <Icon name="user" className="size-5" strokeWidth={1.8} />

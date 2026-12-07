@@ -45,7 +45,7 @@ export function Switch({
         disabled={busy}
         className="-mt-1.5 inline-flex h-11 w-14 shrink-0 items-center justify-center rounded-full disabled:cursor-wait"
       >
-        <span aria-hidden="true" className={cn("inline-flex h-8 w-13 items-center rounded-full p-1 transition-colors", on ? "bg-pine-900" : "bg-ink-900/20")}>
+        <span aria-hidden="true" className={cn("inline-flex h-8 w-13 items-center rounded-full p-1 transition-colors", on ? "bg-navy-900" : "bg-ink-900/20")}>
           <span className={cn("size-6 rounded-full bg-white shadow-sm transition-transform", on ? "translate-x-5" : "translate-x-0")} />
         </span>
       </button>

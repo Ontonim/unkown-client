@@ -5,10 +5,11 @@ import type { ReactNode } from "react";
 import { payoutFeePercent } from "@/data/site";
 import { RISK_BOX_ID, UNSURE_MESSAGE, useInvestFlow } from "@/hooks/invest/useInvestScreens";
 import { estimateText } from "@/lib/browse/format";
-import { maxInvestCents } from "@/lib/invest/invest";
+import { estimatePeriod, maxInvestCents } from "@/lib/invest/invest";
 import { formatCents } from "@/lib/utils/format";
 import { formatWhen } from "@/lib/wallet/format";
 import type { ProductDetail } from "@/types/browse";
+import type { Plan } from "@/types/investment";
 import type { WalletSummary } from "@/types/wallet";
 import { BrandPanel, PanelEyebrow } from "@/components/app-shell/BrandPanel";
 import { ButtonLink, EmptyState, Field, FormError, Icon, Skeleton, StickyActionBar, SubmitButton, errorProps, inputClass } from "@/components/ui";
@@ -24,26 +25,35 @@ import { PlanPicker } from "./PlanPicker";
 /** Round amounts offered as one-tap chips, in cents, when they fit the product's limits. */
 const QUICK_AMOUNTS = [5_000, 10_000, 25_000, 50_000, 100_000, 250_000];
 
-/** The product being invested in, kept in view on every step. */
+/** The product being invested in, on phones; desktop keeps it in the side column (InvestAside). */
 function ProductStrip({ product }: { product: ProductDetail }) {
   const estimate = estimateText(product.estimate);
+  const period = estimatePeriod(product.plans);
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-sand-200 bg-white p-3">
+    <div className="flex items-center gap-3 rounded-2xl border border-sand-200 bg-white p-3 lg:hidden">
       <CompanyLogo name={product.company.name} logoUrl={product.company.logoUrl} size="md" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-semibold text-ink-900">{product.name}</p>
-        <p className="truncate text-xs text-ink-500">
+        <p className="truncate text-[13px] text-ink-500 sm:text-xs">
           {product.company.name} · <TimeLeft endsAt={product.campaign.endsAt} />
         </p>
       </div>
       {estimate && (
         <div className="shrink-0 text-right">
-          <p className="text-[11px] text-ink-500">Est. return</p>
-          <p className="tabular text-sm font-semibold text-pine-700">{estimate}</p>
+          <p className="tabular text-sm font-semibold text-navy-700">{estimate}</p>
+          <p className="text-[13px] text-ink-500 sm:text-xs">Est. return {period}</p>
         </div>
       )}
     </div>
   );
+}
+
+/**
+ * Under the main button: what can go wrong with this plan. High risk can lose
+ * money; Low risk protects what was put in, so only its profit is uncertain.
+ */
+function RiskNote({ plan }: { plan: Plan | null }) {
+  return <p className="text-center text-[13px] text-ink-500 sm:text-xs">{plan === "low_risk" ? "Profit isn't guaranteed" : "Capital at risk"}</p>;
 }
 
 /** A labelled block of the form. */
@@ -111,14 +121,13 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
       </div>
     );
     const unsure = error === UNSURE_MESSAGE;
-    const expectedChange = estimate.expectedCents - estimate.amountCents;
     return (
-      <div className="space-y-6">
+      <div data-step="review" className="space-y-6">
         <InvestSteps current={2} />
         <button
           type="button"
           onClick={flow.backToForm}
-          className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-pine-700 hover:text-pine-900"
+          className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-navy-700 hover:text-navy-900"
         >
           <Icon name="arrowRight" className="size-4 rotate-180" />
           Change plan or amount
@@ -133,37 +142,21 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
               <PanelEyebrow>Check your investment</PanelEyebrow>
             </h2>
             <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white">{money(estimate.amountCents)}</p>
-            <p className="mt-1 text-sm text-pine-100">
+            <p className="mt-1 text-sm text-navy-100">
               into <span className="font-semibold text-white">{product.name}</span>
             </p>
             <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
               <div>
-                <dt className="text-xs text-pine-200">Plan</dt>
+                <dt className="text-xs text-navy-200">Plan</dt>
                 <dd className="mt-0.5 text-sm font-semibold text-white">{low ? `${planLabels[plan]}, ${lockDays} days` : `${planLabels[plan]}, 24 hours`}</dd>
               </div>
               <div>
-                <dt className="text-xs text-pine-200">{low ? "Unlocks" : "Comes back"}</dt>
+                <dt className="text-xs text-navy-200">{low ? "Unlocks" : "Comes back"}</dt>
                 <dd className="tabular mt-0.5 text-sm font-semibold text-white">{formatWhen(estimate.returnsAt)}</dd>
-              </div>
-              <div className="col-span-2">
-                <dt className="text-xs text-pine-200">Expected back, after fees</dt>
-                <dd className="tabular mt-0.5 text-lg font-semibold text-white">
-                  {money(estimate.expectedCents)}{" "}
-                  <span className={cn("text-sm", expectedChange > 0 ? "text-lime-400" : expectedChange < 0 ? "text-danger-300" : "text-pine-100")}>
-                    ({expectedChange >= 0 ? "+" : "−"}
-                    {money(Math.abs(expectedChange))} {expectedChange > 0 ? "profit" : expectedChange < 0 ? "loss" : "change"})
-                  </span>
-                </dd>
               </div>
             </dl>
           </section>
         </BrandPanel>
-
-        <dl className="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200 bg-white">
-          {line("Fee to invest", money(0))}
-          {line("Transaction fee", `${payoutFeePercent}% of any profit, at payout`)}
-          {line("Cancel", "Free within 15 minutes")}
-        </dl>
 
         <Block title="What could come back">
           <section aria-label="Estimate" className="rounded-2xl border border-sand-200 bg-white p-4">
@@ -171,31 +164,30 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
           </section>
         </Block>
 
-        {low && (
-          <p className="flex items-start gap-2 rounded-2xl bg-pine-50 px-4 py-3 text-sm font-medium text-ink-900">
-            <Icon name="lock" className="mt-0.5 size-4 shrink-0 text-pine-700" />
-            Locked until {formatWhen(estimate.returnsAt)}. You can&apos;t withdraw it before then.
-          </p>
-        )}
+        <dl className="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200 bg-white">
+          {line("Fee to invest", money(0))}
+          {line("Transaction fee", `${payoutFeePercent}% of any profit, at payout`)}
+          {line("Cancel", "Free within 15 minutes")}
+        </dl>
 
         <label
           className={cn(
             "flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition-colors",
-            flow.autoRenew ? "border-pine-300 bg-pine-50/60" : "border-ink-900/15 bg-white hover:border-pine-300",
+            flow.autoRenew ? "border-navy-300 bg-navy-50/60" : "border-ink-900/15 bg-white hover:border-navy-300",
           )}
         >
           <input
             type="checkbox"
             checked={flow.autoRenew}
             onChange={(e) => flow.setAutoRenew(e.target.checked)}
-            className="mt-0.5 size-5 shrink-0 accent-pine-900"
+            className="mt-0.5 size-5 shrink-0 accent-navy-900"
           />
           <span>
             <span className="flex items-center gap-1.5 text-[15px] font-medium text-ink-900">
-              <Icon name="refresh" className="size-4 text-pine-700" />
+              <Icon name="refresh" className="size-4 text-navy-700" />
               Renew automatically
             </span>
-            <span className="mt-0.5 block text-xs text-ink-500">
+            <span className="mt-0.5 block text-[13px] text-ink-500 sm:text-xs">
               {low
                 ? `When it unlocks, lock it again for ${lockDays} days while the product is open.`
                 : "When it pays out, put the money back in for another 24 hours while the product is open."}{" "}
@@ -208,7 +200,7 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
           <label
             className={cn(
               "flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition-colors",
-              fields.acceptedRisk ? "border-danger-700 bg-danger-50/40" : flow.acceptedRisk ? "border-pine-300 bg-pine-50/60" : "border-ink-900/15 bg-white hover:border-pine-300",
+              fields.acceptedRisk ? "border-danger-700 bg-danger-50/40" : flow.acceptedRisk ? "border-navy-300 bg-navy-50/60" : "border-ink-900/15 bg-white hover:border-navy-300",
             )}
           >
             <input
@@ -216,11 +208,11 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
               type="checkbox"
               checked={flow.acceptedRisk}
               onChange={(e) => flow.setAcceptedRisk(e.target.checked)}
-              className="mt-0.5 size-5 shrink-0 accent-pine-900"
+              className="mt-0.5 size-5 shrink-0 accent-navy-900"
               {...errorProps(RISK_BOX_ID, fields.acceptedRisk)}
             />
             <span className="text-[15px] text-ink-900">
-              {low ? `I understand my money is locked for ${lockDays} days.` : "I understand I can lose money."}
+              {low ? `I understand my money is locked for ${lockDays} days, and I can't withdraw it before then.` : "I understand I can lose money."}
             </span>
           </label>
           {fields.acceptedRisk && (
@@ -230,22 +222,17 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
           )}
         </div>
 
-        <p className="flex items-center gap-2 text-sm text-ink-500">
-          <Icon name="clock" className="size-4 shrink-0 text-pine-500" />
-          Changed your mind? You can cancel within 15 minutes and get it all back.
-        </p>
-
         <StickyActionBar>
           <button
             type="button"
             onClick={() => void flow.confirm()}
             disabled={flow.investing || flow.reviewing}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-pine-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-pine-700 disabled:cursor-wait disabled:opacity-80"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-80"
           >
             {flow.investing ? "Investing…" : unsure ? "Try again" : `Invest ${money(estimate.amountCents)}`}
-            {!flow.investing && <Icon name="arrowRight" className="size-4 text-lime-400" />}
+            {!flow.investing && <Icon name="arrowRight" className="size-4 text-green-400" />}
           </button>
-          <p className="text-center text-xs text-ink-500">Capital at risk</p>
+          <RiskNote plan={plan} />
         </StickyActionBar>
       </div>
     );
@@ -256,7 +243,9 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
   const max = maxInvestCents(product.limits);
   const toText = (cents: number) => (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2));
   // One tap to a sensible amount: the minimum, round figures that fit, and everything available.
-  const quick = [...new Set([min, ...QUICK_AMOUNTS.filter((c) => c > min && c <= max)])].slice(0, 5);
+  const quick = [...new Set([min, ...QUICK_AMOUNTS.filter((c) => c > min && c <= max)])].slice(0, 4);
+  // Round chips read "$250", not "$250.00".
+  const chipText = (cents: number) => (cents % 100 === 0 ? money(cents).replace(/[.,]00(?=\D*$)/, "") : money(cents));
   const allAvailable = Math.min(summary.availableCents, max);
   return (
     <form onSubmit={flow.review} noValidate className="space-y-7">
@@ -269,7 +258,7 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
       <Block
         title="How much?"
         aside={
-          <p className="text-xs text-ink-500">
+          <p className="text-[13px] text-ink-500 sm:text-xs">
             Available <span className="tabular font-semibold text-ink-900">{money(summary.availableCents)}</span>
           </p>
         }
@@ -299,7 +288,12 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
             {...errorProps("invest-amount", fields.amount)}
           />
         </Field>
-        <div role="group" aria-label="Quick amounts" className="flex flex-wrap gap-2">
+        {/* One row on a phone that scrolls sideways, so the chips don't stack into rows. */}
+        <div
+          role="group"
+          aria-label="Quick amounts"
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+        >
           {quick.map((c) => {
             const on = flow.amountText === toText(c);
             return (
@@ -309,11 +303,11 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
                 aria-pressed={on}
                 onClick={() => flow.setAmountText(toText(c))}
                 className={cn(
-                  "tabular h-10 rounded-full border px-4 text-sm font-semibold transition-colors",
-                  on ? "border-pine-900 bg-pine-900 text-white" : "border-sand-200 bg-white text-ink-900 hover:border-pine-300 hover:bg-pine-50",
+                  "tabular h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors",
+                  on ? "border-navy-900 bg-navy-900 text-white" : "border-sand-200 bg-white text-ink-900 hover:border-navy-300 hover:bg-navy-50",
                 )}
               >
-                {money(c)}
+                {chipText(c)}
                 {c === min && <span className="sr-only"> (minimum)</span>}
               </button>
             );
@@ -324,11 +318,11 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
               aria-pressed={flow.amountText === toText(allAvailable)}
               onClick={() => flow.setAmountText(toText(allAvailable))}
               className={cn(
-                "h-10 rounded-full border px-4 text-sm font-semibold transition-colors",
-                flow.amountText === toText(allAvailable) ? "border-pine-900 bg-pine-900 text-white" : "border-lime-500 bg-lime-100 text-pine-900 hover:bg-lime-200",
+                "tabular h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors",
+                flow.amountText === toText(allAvailable) ? "border-navy-900 bg-navy-900 text-white" : "border-green-500 bg-green-100 text-navy-900 hover:bg-green-200",
               )}
             >
-              {summary.availableCents > max ? `Max ${money(max)}` : "All available"}
+              {summary.availableCents > max ? `Max ${chipText(max)}` : "All available"}
             </button>
           )}
         </div>
@@ -351,7 +345,7 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
             </div>
           ) : (
             <p className="flex items-center gap-2 text-sm text-ink-500">
-              <Icon name="chart" className="size-4 text-pine-500" />
+              <Icon name="chart" className="size-4 text-navy-500" />
               Pick an amount to see what you could get back, and when.
             </p>
           )}
@@ -359,8 +353,8 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
       </Block>
 
       {flow.needCents > 0 && (
-        <p className="flex items-start gap-2 rounded-2xl bg-lime-100 px-4 py-3 text-sm text-pine-950">
-          <Icon name="wallet" className="mt-0.5 size-4 shrink-0 text-pine-700" />
+        <p className="flex items-start gap-2 rounded-2xl bg-green-100 px-4 py-3 text-sm text-navy-950">
+          <Icon name="wallet" className="mt-0.5 size-4 shrink-0 text-navy-700" />
           <span>
             You need <span className="tabular font-semibold">{money(flow.needCents)}</span> more. We&apos;ll take you to Deposit and bring you back here.{" "}
             <Link href="/app/wallet" className="font-semibold underline underline-offset-4">
@@ -374,7 +368,7 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
         <SubmitButton busy={flow.reviewing} busyLabel="Working out the estimate…">
           {flow.needCents > 0 ? `Deposit ${money(flow.needCents)} to invest` : "Review investment"}
         </SubmitButton>
-        <p className="text-center text-xs text-ink-500">Capital at risk</p>
+        <RiskNote plan={plan} />
       </StickyActionBar>
     </form>
   );

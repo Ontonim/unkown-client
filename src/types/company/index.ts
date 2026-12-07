@@ -1,7 +1,7 @@
 import type { ApiSector } from "@/types/opportunity";
 
 /**
- * Company application shapes, as written in the "Vestora — API specification for the backend"
+ * Company application shapes, as written in the "Unisonex — API specification for the backend"
  * doc. Money is integer cents, dates are ISO 8601 strings in UTC.
  */
 

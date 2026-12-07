@@ -13,14 +13,16 @@ import type { NavItem } from "@/types/shared";
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const brand = {
-  name: "Vestora",
-  legalName: "Vestora Capital Ltd.",
+  name: "Unisonex",
+  legalName: "Unisonex Ltd.",
+  slogan: "Build Future Together",
+  descriptor: "Investment & Growth Partnership Platform",
   tagline: "We invest your money in vetted businesses abroad. You keep the profit; we keep 2.5% of it.",
   // TODO: replace with your real regulator and licence number.
   regulator: "[Regulator name]",
   licence: "Licence No. [000000]",
-  email: "invest@vestora.example",
-  supportEmail: "support@vestora.example",
+  email: "invest@unisonex.example",
+  supportEmail: "support@unisonex.example",
   phone: "+000 0000 000000",
   address: "[Registered office address]",
   hours: "Sun–Thu, 9:00–18:00",
@@ -60,7 +62,7 @@ export const nav: NavItem[] = [
 
 /** Navigation shown on /companies pages: the business-facing side of the platform. */
 export const companyNav: NavItem[] = [
-  { label: "Overview", href: "/companies", description: "How Vestora funds businesses with investor capital." },
+  { label: "Overview", href: "/companies", description: "How Unisonex funds businesses with investor capital." },
   { label: "How raising works", href: "/companies#process", description: "From application to funds in your account." },
   { label: "Who can apply", href: "/companies#eligibility", description: "Eligibility and the documents we need." },
   { label: "Terms", href: "/companies#terms", description: "How investors are paid back and what we ask of you." },

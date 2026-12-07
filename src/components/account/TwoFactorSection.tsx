@@ -80,7 +80,7 @@ export function TwoFactorSection({ enabled: initialEnabled }: { enabled: boolean
           disabled={t.busy}
           className={cn(
             "inline-flex h-11 w-full items-center justify-center rounded-full px-5 text-sm font-semibold disabled:cursor-wait disabled:opacity-70 sm:w-auto",
-            t.enabled ? "border border-ink-900/15 text-ink-900 hover:border-ink-900/40" : "bg-pine-900 text-white hover:bg-pine-700",
+            t.enabled ? "border border-ink-900/15 text-ink-900 hover:border-ink-900/40" : "bg-navy-900 text-white hover:bg-navy-700",
           )}
         >
           {t.busy ? "Sending a code…" : t.enabled ? "Turn off two-step sign-in" : "Turn on two-step sign-in"}

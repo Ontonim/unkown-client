@@ -4,7 +4,8 @@ import { getWalletSummary } from "@/lib/api/investor-data";
 import { getDepositOptions, getWithdrawalAddresses } from "@/lib/api/wallet-data";
 import { newAddressHref, WITHDRAW_PATH } from "@/lib/wallet/withdraw";
 import { AppPage } from "@/components/app-shell/AppShell";
-import { BackLink } from "@/components/app-shell/BackLink";
+import { PageHeader, TaskLayout } from "@/components/app-shell/PageLayout";
+import { WithdrawAside } from "@/components/wallet/WalletAsides";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { ButtonLink, EmptyState, ErrorState } from "@/components/ui";
 import { WithdrawFlow } from "@/components/wallet/WithdrawFlow";
@@ -15,16 +16,12 @@ export const metadata: Metadata = { title: "Withdraw · Wallet" };
 export default function WithdrawPage() {
   return (
     <AppPage>
-      <div className="mx-auto max-w-xl">
-        <BackLink fallback="/app/wallet" label="Wallet" />
-        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-900">Withdraw</h1>
-        <p className="mt-1.5 text-[15px] text-ink-500">Send money to your own crypto wallet as USDT or USDC.</p>
-        <div className="mt-6">
-          <Suspense fallback={<WithdrawSkeleton />}>
-            <SignedIn path={WITHDRAW_PATH}>{() => <WithdrawData />}</SignedIn>
-          </Suspense>
-        </div>
-      </div>
+      <PageHeader back={{ href: "/app/wallet", label: "Wallet" }} title="Withdraw" intro="Send money to your own crypto wallet as USDT or USDC." />
+      <TaskLayout className="mt-6" aside={<WithdrawAside />}>
+        <Suspense fallback={<WithdrawSkeleton />}>
+          <SignedIn path={WITHDRAW_PATH}>{() => <WithdrawData />}</SignedIn>
+        </Suspense>
+      </TaskLayout>
     </AppPage>
   );
 }

@@ -103,7 +103,7 @@ address has a QR code, and DESIGN.md has the section 11 changes.
 | Chart library: TradingView Lightweight Charts 5.3.0 | As planned. It loads only on the product page; other charts are small SVG |
 | Server action upload limit raised to 10 MB (`next.config.ts`) | ID photos go through a server action; the browser shrinks them to about 1 MB first |
 | Deposit, Withdraw and Add address are pages, not sheets, and hide the bottom tabs | Each is several steps with its own button bar; a page keeps Back and direct links working |
-| The deposit address QR code sits beside the address on desktop and behind "Show QR code" on a phone; the memo isn't in it | On a phone, Copy is the main way; the QR helps when paying from a second device. Wallets read memos in the code differently, so the memo is copied by hand. Drawn as one SVG path from `uqr` (`lib/wallet/qr.ts`), dark on white |
+| The deposit address QR code is always shown: beside the address on desktop, under the Copy button on a phone; the memo isn't in it | On a phone, Copy is the main way and comes first; the QR, always in view, helps when paying from a second device. Wallets read memos in the code differently, so the memo is copied by hand. Drawn as one SVG path from `uqr` (`lib/wallet/qr.ts`), dark on white |
 | History filters are All, Deposits, Withdrawals, Investments, Payouts | `?type=` takes one type; fees show under All and inside each transaction |
 | Invest is a page, not a sheet, and hides the bottom tabs | Same reason as Deposit and Withdraw: several steps with their own button bar, and Deposit's "Back to invest" link needs a page to return to |
 | The plan and amount are kept in `sessionStorage` while the investor deposits the difference | Coming back from Deposit opens the form as they left it; the saved choice is cleared once read |
@@ -345,7 +345,9 @@ flowchart TD
 | --- | --- |
 | Started from "Invest" | After approval, a notification links straight back to that product |
 | Photo is blurry or cut off | Check on the phone before upload: "Your photo is blurry. Take it again in good light." |
-| Camera permission denied | "Allow camera access, or upload a photo from your gallery." with both options |
+| Photos of the ID and the face | Taken live with the camera in the page, lined up with a card frame or a face oval, checked ("Use photo" or "Retake"). There is no file upload, so a photo is always of the card in hand |
+| Camera permission denied | "Allow the camera to continue", how to allow it in the browser, and "Try again". No gallery option |
+| No camera (a desktop without one) | "Scan this with your phone" QR code of the same step; the answers so far are saved |
 | Connection lost mid-way | Each step is saved. They return to the step they left |
 | Under review for more than 24 hours | Status says "Taking longer than usual" with a contact link |
 | Rejected | Reason, the step to redo, and the other steps kept |
@@ -569,7 +571,7 @@ structure only; colours follow DESIGN.md.
 
 ```
 ┌──────────────────────────┐
-│ Vestora        🔔  $650  │  top bar
+│ Unisonex        🔔  $650  │  top bar
 ├──────────────────────────┤
 │ Finish your identity     │  KYC banner (until approved)
 │ check  → Continue        │
@@ -887,7 +889,7 @@ top of this file.
 
 ## 13. Open questions
 
-- [ ] Does the brand stay Vestora with the pine and lime palette?
+- [ ] Does the brand stay Unisonex with the pine and lime palette?
 - [ ] Should the app be installable (PWA) with push notifications? Several
       flows (payout, unlock) work best with push.
 - [ ] English only, or a second language later?

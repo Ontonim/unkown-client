@@ -7,7 +7,7 @@ import { Icon, type IconName, Card, CheckItem, Container, IconTile, Section, Sec
 
 export const metadata: Metadata = {
   title: "Security",
-  description: "Segregated escrow, KYC on everyone, encryption and a continuity plan: how Vestora protects investors.",
+  description: "Segregated escrow, KYC on everyone, encryption and a continuity plan: how Unisonex protects investors.",
 };
 
 const pillars: { icon: IconName; title: string; body: string }[] = [
@@ -103,12 +103,12 @@ export default function SecurityPage() {
             </dl>
           </Card>
 
-          <div className="reveal flex gap-4 rounded-2xl border border-pine-100 bg-pine-50 p-6 lg:col-span-2">
-            <Icon name="mail" className="mt-0.5 size-5 shrink-0 text-pine-700" />
+          <div className="reveal flex gap-4 rounded-2xl border border-navy-100 bg-navy-50 p-6 lg:col-span-2">
+            <Icon name="mail" className="mt-0.5 size-5 shrink-0 text-navy-700" />
             <p className="text-sm leading-relaxed text-ink-700">
               <strong className="font-semibold text-ink-900">Spotted something suspicious?</strong> We will never ask for
               your password or one-time code. Report phishing or a security concern to{" "}
-              <a href={`mailto:${brand.supportEmail}`} className="font-semibold text-pine-700 underline-offset-4 hover:underline">
+              <a href={`mailto:${brand.supportEmail}`} className="font-semibold text-navy-700 underline-offset-4 hover:underline">
                 {brand.supportEmail}
               </a>
               .

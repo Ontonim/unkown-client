@@ -25,7 +25,7 @@ export function HomeSection({
           {subtitle && <span className="ml-2 text-sm font-normal text-ink-400">{subtitle}</span>}
         </h2>
         {href && (
-          <Link href={href} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-pine-700 underline-offset-4 hover:underline">
+          <Link href={href} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-navy-700 underline-offset-4 hover:underline">
             {linkLabel}
           </Link>
         )}

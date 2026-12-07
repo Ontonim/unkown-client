@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { brand } from "@/data/site";
 import { APP_HOME } from "@/lib/navigation/app";
-import { Monogram } from "@/components/ui";
+import { Logo, Monogram } from "@/components/ui";
 import {
   AccountButton,
   AppTitle,
@@ -31,8 +31,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-sand-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:gap-6 lg:px-10">
           <Link href={APP_HOME} aria-label={`${brand.name} home`} className="-ml-1.5 flex min-h-11 shrink-0 items-center gap-2.5 px-1.5">
-            <Monogram className="size-8" />
-            <span className="hidden text-lg font-bold tracking-[-0.03em] text-ink-900 lg:inline">{brand.name}</span>
+            {/* Phones: the block icon only. Desktop: the full logo. */}
+            <Monogram className="size-8 lg:hidden" />
+            <Logo priority className="hidden lg:block lg:h-10" />
           </Link>
           {/* Phones: the screen's title. Desktop: the links, centred in the bar. */}
           <div className="min-w-0 flex-1 lg:flex lg:justify-center">

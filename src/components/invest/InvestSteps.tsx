@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
-const STEPS = ["Plan and amount", "Review", "Done"] as const;
+const STEPS = ["Amount", "Review", "Done"] as const;
 
 /** Where the investor is in Invest: three named steps, so they know how far is left. */
 export function InvestSteps({ current }: { current: 1 | 2 | 3 }) {
@@ -14,17 +14,17 @@ export function InvestSteps({ current }: { current: 1 | 2 | 3 }) {
         const on = n === current;
         return (
           <Fragment key={label}>
-            {i > 0 && <li aria-hidden="true" className={cn("h-0.5 min-w-4 flex-1 rounded-full", n <= current ? "bg-pine-500" : "bg-sand-200")} />}
+            {i > 0 && <li aria-hidden="true" className={cn("h-0.5 min-w-4 flex-1 rounded-full", n <= current ? "bg-navy-500" : "bg-sand-200")} />}
             <li aria-current={on ? "step" : undefined} className="flex shrink-0 items-center gap-2">
               <span
                 className={cn(
                   "tabular flex size-7 items-center justify-center rounded-full text-xs font-semibold",
-                  done ? "bg-pine-500 text-white" : on ? "bg-pine-900 text-lime-400" : "border border-sand-300 text-ink-400",
+                  done ? "bg-navy-500 text-white" : on ? "bg-navy-900 text-green-400" : "border border-sand-300 text-ink-400",
                 )}
               >
                 {done ? <Icon name="check" className="size-3.5" strokeWidth={2.6} /> : n}
               </span>
-              <span className={cn("text-xs font-semibold sm:text-sm", on ? "text-ink-900" : done ? "text-pine-700" : "text-ink-400", !on && "hidden sm:inline")}>
+              <span className={cn("text-[13px] font-semibold sm:text-sm", on ? "text-ink-900" : done ? "text-navy-700" : "text-ink-500")}>
                 {label}
               </span>
             </li>

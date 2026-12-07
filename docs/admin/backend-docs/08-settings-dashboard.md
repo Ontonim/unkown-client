@@ -209,10 +209,10 @@ emails them ([05](05-investors-kyc.md#what-changes-inside-an-act-as-session)).
 
 | When | To | Says | Link |
 | --- | --- | --- | --- |
-| Application approved (A18) | The new owner | "You're invited to manage {company} on Vestora." Expires in 7 days | The invite page (A7) |
+| Application approved (A18) | The new owner | "You're invited to manage {company} on Unisonex." Expires in 7 days | The invite page (A7) |
 | More information asked (A19) | The application's contact | The admin's message | The public apply page |
 | Application rejected (A20) | The application's contact | The admin's reason | None |
-| Team invite (A31), new owner (A27) | The invited person | "{inviter} invited you to {company} on Vestora." | The invite page |
+| Team invite (A31), new owner (A27) | The invited person | "{inviter} invited you to {company} on Unisonex." | The invite page |
 | Product changes requested (A41) | Company owners | "An admin asked for changes on {product}." | The product |
 | Product approved (A40) | Company owners | "{product} is approved and opens on {startsAt}." | The product |
 | Request decided (A47, A48) | Company owners | "Your request to {type} {product} was approved" or "refused: {reason}" | The request |

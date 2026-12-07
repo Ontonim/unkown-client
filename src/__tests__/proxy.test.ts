@@ -10,7 +10,7 @@ jest.mock("@/lib/api/tokens", () => ({
 const mockedRefresh = jest.mocked(refreshTokens);
 
 const request = (path: string, cookies: Record<string, string> = {}) => {
-  const req = new NextRequest(new URL(path, "https://vestora.test"));
+  const req = new NextRequest(new URL(path, "https://unisonex.test"));
   for (const [name, value] of Object.entries(cookies)) req.cookies.set(name, value);
   return req;
 };
@@ -28,7 +28,7 @@ describe("proxy", () => {
 
   it("sends a visitor with no session from /app to sign in, back to the same page", async () => {
     const res = await proxy(request("/app/wallet?tab=history"));
-    expect(res.headers.get("location")).toBe("https://vestora.test/login?redirect=%2Fapp%2Fwallet%3Ftab%3Dhistory");
+    expect(res.headers.get("location")).toBe("https://unisonex.test/login?redirect=%2Fapp%2Fwallet%3Ftab%3Dhistory");
   });
 
   it("leaves public pages alone for a visitor with no session", async () => {

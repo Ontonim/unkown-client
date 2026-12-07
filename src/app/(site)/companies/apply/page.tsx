@@ -4,7 +4,7 @@ import { CompanyApplyForm } from "@/components/companies/CompanyApplyForm";
 
 export const metadata: Metadata = {
   title: "Apply to raise",
-  description: "Apply to raise capital from Vestora's investors. Review takes three to six weeks.",
+  description: "Apply to raise capital from Unisonex's investors. Review takes three to six weeks.",
 };
 
 const next = [
@@ -25,22 +25,22 @@ export default function CompanyApplyPage() {
           <ol className="border-t border-white/10">
             {next.map(([title, body], i) => (
               <li key={title} className="grid grid-cols-[2.5rem_1fr] border-b border-white/10 py-5">
-                <span className="label-mono pt-1 text-lime-400 tabular">{String(i + 1).padStart(2, "0")}</span>
+                <span className="label-mono pt-1 text-green-400 tabular">{String(i + 1).padStart(2, "0")}</span>
                 <span>
                   <span className="block font-medium text-white">{title}</span>
-                  <span className="mt-1 block text-sm text-pine-200">{body}</span>
+                  <span className="mt-1 block text-sm text-navy-200">{body}</span>
                 </span>
               </li>
             ))}
           </ol>
           <dl className="mt-8 grid grid-cols-2 gap-6">
             <div>
-              <dt className="label-mono text-pine-300">Review time</dt>
+              <dt className="label-mono text-navy-300">Review time</dt>
               <dd className="display mt-2 text-4xl text-white">3–6 wks</dd>
             </div>
             <div>
-              <dt className="label-mono text-pine-300">Raise size</dt>
-              <dd className="display mt-2 text-4xl text-lime-400">$250K+</dd>
+              <dt className="label-mono text-navy-300">Raise size</dt>
+              <dd className="display mt-2 text-4xl text-green-400">$250K+</dd>
             </div>
           </dl>
         </div>

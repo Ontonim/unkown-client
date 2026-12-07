@@ -26,7 +26,7 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
         <span
           className={cn(
             "flex size-9 items-center justify-center rounded-full border border-sand-200 bg-white shadow-sm",
-            ready || pending ? "text-pine-900" : "text-ink-500",
+            ready || pending ? "text-navy-900" : "text-ink-500",
           )}
         >
           <span

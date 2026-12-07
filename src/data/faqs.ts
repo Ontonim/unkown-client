@@ -9,7 +9,7 @@ export const faqCategories: FaqCategory[] = ["Investing", "Fees", "Safety", "Com
 export const faqs: Faq[] = [
   {
     category: "Investing",
-    q: "What exactly does Vestora do with my money?",
+    q: "What exactly does Unisonex do with my money?",
     a: `We act as your broker. You choose a business; we invest your money in it, together with other investors' money, under one agreement. When the business pays profit, we keep ${payoutFeePercent}% of that profit and pay the rest to you.`,
   },
   {
@@ -75,12 +75,12 @@ export const faqs: Faq[] = [
   {
     category: "Companies",
     q: "Who are the investors, and will we deal with each of them?",
-    a: "Verified individuals and family offices who invest through Vestora. You deal only with us: we invest as one shareholder or lender, collect your payments and pay investors ourselves.",
+    a: "Verified individuals and family offices who invest through Unisonex. You deal only with us: we invest as one shareholder or lender, collect your payments and pay investors ourselves.",
   },
   {
     category: "Companies",
     q: "How are investors paid back?",
-    a: "As agreed in your term sheet before the round opens: a share of profit, a share of revenue, note repayments or dividends. You pay Vestora on the agreed dates; we handle every investor payout.",
+    a: "As agreed in your term sheet before the round opens: a share of profit, a share of revenue, note repayments or dividends. You pay Unisonex on the agreed dates; we handle every investor payout.",
   },
   {
     category: "Companies",

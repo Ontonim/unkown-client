@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition, type FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { IChartApi, ISeriesApi, UTCTimestamp } from "lightweight-charts";
 import { loadProduct, loadUnitValue } from "@/actions/browse/browse";
@@ -35,21 +35,28 @@ import type { ActionResult } from "@/types/shared";
 
 /** State for the browse screens (flow F3): Explore, the product page and its tabs. */
 
-/** Explore: the list with Load more, the search box, and the filter sheet's draft. Filters live in the URL. */
+/**
+ * Explore: the list with Load more and the search box. Filters live in the URL.
+ * `shown` is the query the controls display: it changes the moment a chip is
+ * tapped, while the new list loads, so the tap always gets an answer.
+ */
 export function useExplore(initial: ProductList, query: ProductQuery) {
   const router = useRouter();
   const pathname = usePathname();
   const [navigating, startNavigation] = useTransition();
+  const [shown, setShown] = useOptimistic(query);
   const { loadMore, pending } = useLoadMoreProducts();
 
   const [products, setProducts] = useState<ProductSummary[]>(initial.data);
   const [cursor, setCursor] = useState(initial.nextCursor);
   const [moreError, setMoreError] = useState<string | null>(null);
   const [search, setSearch] = useState(query.q ?? "");
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [draft, setDraft] = useState<ProductQuery>(query);
 
-  const go = (next: ProductQuery) => startNavigation(() => router.replace(`${pathname}${toSearch(next)}`, { scroll: false }));
+  const go = (next: ProductQuery) =>
+    startNavigation(() => {
+      setShown(next);
+      router.replace(`${pathname}${toSearch(next)}`, { scroll: false });
+    });
 
   function onSearch(e: FormEvent) {
     e.preventDefault();
@@ -65,7 +72,7 @@ export function useExplore(initial: ProductList, query: ProductQuery) {
     setCursor(res.data.nextCursor);
   }
 
-  return { navigating, pending, products, cursor, moreError, search, setSearch, sheetOpen, setSheetOpen, draft, setDraft, go, onSearch, onMore };
+  return { navigating, shown, pending, products, cursor, moreError, search, setSearch, go, onSearch, onMore };
 }
 
 /** Watchlist: saved products with Load more (endpoint 32a). */
@@ -217,9 +224,9 @@ export function useQuestionForm(slug: string) {
   return { list, body, setBody, fieldError, formError, sent, pending, onSubmit };
 }
 
-/** Pine for a rise, the danger red for a fall: the two colours DESIGN.md allows for gains and losses. */
-const UP = "#2d7258";
-const DOWN = "#a52a1c";
+/** Navy for a rise, the danger red for a fall: the two colours DESIGN.md allows for gains and losses. */
+const UP = "#0b7a5f";
+const DOWN = "#b42318";
 
 /**
  * The unit value chart: loads the chart library after the page, draws the
@@ -247,11 +254,11 @@ export function useUnitValueChart(slug: string, initial: UnitValueSeries | null)
         autoSize: true,
         layout: {
           background: { type: lib.ColorType.Solid, color: "#ffffff" },
-          textColor: "#59665f",
+          textColor: "#5d6b7e",
           fontFamily: "inherit",
           attributionLogo: false,
         },
-        grid: { vertLines: { visible: false }, horzLines: { color: "#edf0ee" } },
+        grid: { vertLines: { visible: false }, horzLines: { color: "#edf0f4" } },
         rightPriceScale: { borderVisible: false },
         timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
         handleScale: false,
