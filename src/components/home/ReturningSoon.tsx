@@ -27,8 +27,8 @@ function TimeLeft({ inv, now }: { inv: Investment; now: number }) {
   const ms = Date.parse(inv.maturesAt) - now;
   if (ms <= 0) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-pine-700">
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-lime-500 motion-safe:animate-pulse" />
+      <span className="inline-flex items-center gap-1.5 text-navy-700">
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
         {inv.plan === "low_risk" ? "Unlocking now" : "Returning now"}
       </span>
     );
@@ -62,34 +62,37 @@ export function ReturningSoon({ investments }: { investments: Investment[] }) {
           const pct = now === null ? 0 : calculating ? 100 : progress(inv, now);
           return (
             <li key={inv.id}>
-              <Link href={`/app/portfolio/${inv.id}`} className="block px-4 py-3 transition-colors hover:bg-pine-50/60">
+              <Link href={`/app/portfolio/${inv.id}`} className="block px-4 py-3 transition-colors hover:bg-navy-50/60">
+                {/* Phones: the status goes under the name, so neither the name nor the amount gets squeezed. */}
                 <span className="flex min-h-10 items-center gap-3">
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-ink-900">{inv.product.name}</span>
-                    <span className="block text-xs text-ink-500">
-                      {planLabels[inv.plan]} · {formatCents(inv.amountCents, inv.currency)} invested
-                    </span>
-                  </span>
-                  <span className="tabular text-right text-sm font-semibold text-ink-900">
-                    {calculating ? (
-                      <span className="inline-flex items-center gap-1.5">
-                        <span aria-hidden="true" className="size-1.5 rounded-full bg-lime-500 motion-safe:animate-pulse" />
-                        Working out your result
+                  <span className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
+                    <span className="block min-w-0 sm:flex-1">
+                      <span className="block truncate text-sm font-medium text-ink-900">{inv.product.name}</span>
+                      <span className="block text-[13px] text-ink-500 sm:text-xs">
+                        {planLabels[inv.plan]} · {formatCents(inv.amountCents, inv.currency)} invested
                       </span>
-                    ) : now === null ? (
-                      formatShortDate(inv.maturesAt)
-                    ) : (
-                      <TimeLeft inv={inv} now={now} />
-                    )}
+                    </span>
+                    <span className="tabular mt-1 block text-sm font-semibold text-ink-900 sm:mt-0 sm:shrink-0 sm:text-right">
+                      {calculating ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span aria-hidden="true" className="size-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
+                          Working out your result
+                        </span>
+                      ) : now === null ? (
+                        formatShortDate(inv.maturesAt)
+                      ) : (
+                        <TimeLeft inv={inv} now={now} />
+                      )}
+                    </span>
                   </span>
                   <LinkPendingChevron />
                 </span>
-                {/* The term so far: pine while it runs, with a lime leading edge, like the funding bars. */}
-                <span aria-hidden="true" className="mt-2 block h-1 overflow-hidden rounded-full bg-pine-50">
+                {/* The term so far: navy while it runs, with a green leading edge, like the funding bars. */}
+                <span aria-hidden="true" className="mt-2 block h-1 overflow-hidden rounded-full bg-navy-50">
                   <span
                     className={cn(
                       "block h-full rounded-full transition-[width] duration-1000 ease-linear",
-                      pct >= 100 ? "bg-lime-500" : "bg-pine-500 shadow-[inset_-4px_0_0_var(--color-lime-400)]",
+                      pct >= 100 ? "bg-green-500" : "bg-navy-500 shadow-[inset_-4px_0_0_var(--color-green-400)]",
                     )}
                     style={{ width: `${pct}%` }}
                   />
@@ -122,13 +125,13 @@ export function AutoRenewNudge({ investments }: { investments: Investment[] }) {
   return (
     <Link
       href={`/app/portfolio/${inv.id}`}
-      className="flex items-center gap-3 rounded-2xl border border-sand-200 px-4 py-3 transition-colors hover:border-pine-300 motion-safe:animate-fade-in"
+      className="flex items-center gap-3 rounded-2xl border border-sand-200 px-4 py-3 transition-colors hover:border-navy-300 motion-safe:animate-fade-in"
     >
-      <Icon name="refresh" className="size-5 shrink-0 text-pine-700" />
+      <Icon name="refresh" className="size-5 shrink-0 text-navy-700" />
       <span className="min-w-0 flex-1 text-sm text-ink-700">
         <span className="font-semibold text-ink-900">{inv.product.name}</span> {inv.plan === "low_risk" ? "unlocks" : "returns"} in{" "}
         <span className="tabular">{minutes} min</span>. Want it to run again by itself?{" "}
-        <span className="font-semibold text-pine-700">Turn on auto-renew</span>
+        <span className="font-semibold text-navy-700">Turn on auto-renew</span>
       </span>
       <Icon name="chevronRight" className="size-4 shrink-0 text-ink-500" />
     </Link>

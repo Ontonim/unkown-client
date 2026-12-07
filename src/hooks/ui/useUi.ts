@@ -50,13 +50,16 @@ export function useCopy(value: string, resetMs = 2000) {
     return () => clearTimeout(t);
   }, [copied, resetMs]);
 
-  async function copy() {
+  /** True when the value reached the clipboard. */
+  async function copy(): Promise<boolean> {
     try {
       await navigator.clipboard.writeText(value);
       setFailed(false);
       setCopied(true);
+      return true;
     } catch {
       setFailed(true);
+      return false;
     }
   }
 
@@ -72,6 +75,41 @@ export function useRefresh() {
 
 const COUNT_UP_MS = 1800;
 const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
+/**
+ * A money figure that never shows a wrong amount: it starts on the real value
+ * and, only when the value changes (a refresh, a live update), rolls from the
+ * old figure to the new one. People who prefer reduced motion see the new
+ * value straight away.
+ */
+export function useValueChange(value: number, durationMs = 900) {
+  const [display, setDisplay] = useState(value);
+  const shown = useRef(value);
+
+  useEffect(() => {
+    const from = shown.current;
+    if (from === value) return;
+    let frame = 0;
+    const show = (v: number) => {
+      shown.current = v;
+      setDisplay(v);
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      frame = requestAnimationFrame(() => show(value));
+    } else {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min((now - start) / durationMs, 1);
+        show(t === 1 ? value : from + (value - from) * easeOutExpo(t));
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    }
+    return () => cancelAnimationFrame(frame);
+  }, [value, durationMs]);
+
+  return display;
+}
 
 /**
  * A number that rolls up from zero the first time its element scrolls into

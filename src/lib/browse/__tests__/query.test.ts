@@ -1,4 +1,4 @@
-import { activeFilterCount, isSlug, parseProductQuery, toSearch } from "@/lib/browse/query";
+import { activeFilterCount, countryFromSearch, isSlug, parseProductQuery, toSearch } from "@/lib/browse/query";
 
 describe("parseProductQuery", () => {
   it("keeps the values the API accepts", () => {
@@ -46,5 +46,14 @@ describe("helpers", () => {
     expect(isSlug("../etc")).toBe(false);
     expect(isSlug("Dhaka")).toBe(false);
     expect(isSlug(3)).toBe(false);
+  });
+});
+
+describe("countryFromSearch", () => {
+  it("turns a country's name or code into its filter", () => {
+    expect(countryFromSearch(" Bangladesh ", ["BD", "GB"])).toBe("BD");
+    expect(countryFromSearch("gb", ["BD", "GB"])).toBe("GB");
+    expect(countryFromSearch("tea", ["BD"])).toBeNull();
+    expect(countryFromSearch("Bangladesh", ["GB"])).toBeNull();
   });
 });

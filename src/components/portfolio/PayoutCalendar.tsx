@@ -100,12 +100,12 @@ export function PayoutCalendar({ investments }: { investments: Investment[] }) {
                   onClick={() => setPicked(d.start)}
                   className={cn(
                     "flex min-h-14 w-full flex-col items-center rounded-xl border py-2 text-center transition-[background-color,border-color,transform] duration-150 active:scale-95",
-                    on ? "border-pine-900 bg-pine-900 text-white" : "border-pine-300 bg-pine-50 text-pine-900 hover:border-pine-900",
+                    on ? "border-navy-900 bg-navy-900 text-white" : "border-navy-300 bg-navy-50 text-navy-900 hover:border-navy-900",
                   )}
                 >
-                  <span className={cn("text-[11px]", on ? "text-pine-100" : "text-pine-700")}>{label}</span>
+                  <span className={cn("text-[11px]", on ? "text-navy-100" : "text-navy-700")}>{label}</span>
                   <span className="tabular text-sm font-semibold">{date}</span>
-                  <span aria-hidden="true" className={cn("mt-1 size-1.5 rounded-full", on ? "bg-lime-400" : "bg-pine-500")} />
+                  <span aria-hidden="true" className={cn("mt-1 size-1.5 rounded-full", on ? "bg-green-400" : "bg-navy-500")} />
                   <span className="sr-only">
                     , {d.items.length} {d.items.length === 1 ? "investment" : "investments"}, {money(d.cents)}
                   </span>
@@ -127,7 +127,7 @@ export function PayoutCalendar({ investments }: { investments: Investment[] }) {
         <ul className="mt-1 pb-1">
           {items.map((inv) => (
             <li key={inv.id}>
-              <Link href={investmentHref(inv.id)} className="flex min-h-12 items-center gap-3 px-4 py-2 transition-colors hover:bg-pine-50/60">
+              <Link href={investmentHref(inv.id)} className="flex min-h-12 items-center gap-3 px-4 py-2 transition-colors hover:bg-navy-50/60">
                 <span className="tabular w-16 shrink-0 text-xs font-medium text-ink-700">{timeOf(inv.maturesAt)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-ink-900">{inv.product.name}</span>

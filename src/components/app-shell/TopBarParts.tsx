@@ -10,8 +10,9 @@ import { AccountMenu, NotificationMenu } from "./TopBarMenus";
  * and a failed read only empties its own part.
  */
 
+// A light chip, so it doesn't compete with the current tab's solid navy pill next to it.
 const chipClass =
-  "inline-flex h-11 items-center gap-2 rounded-full bg-pine-900 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-pine-700 [&_svg]:text-lime-400";
+  "inline-flex h-11 items-center gap-2 rounded-full bg-navy-50 px-3.5 text-sm font-semibold text-ink-900 transition-colors hover:bg-navy-100 [&_svg]:text-green-700";
 
 /** The bell: its unread count comes from the API; the panel itself loads when opened. */
 export async function NotificationBell() {
@@ -45,7 +46,7 @@ export async function BalanceChip() {
   return (
     <Link href="/app/wallet" className={chipClass}>
       <Icon name="wallet" className="size-4" />
-      <span className="sr-only">Available balance</span>
+      <span className="sr-only sm:not-sr-only sm:text-xs sm:font-medium sm:text-ink-500">Available</span>
       <BalanceAmount cents={res.data.availableCents} currency={res.data.currency} />
     </Link>
   );

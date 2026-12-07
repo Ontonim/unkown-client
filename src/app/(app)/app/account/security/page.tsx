@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { getDevices } from "@/lib/api/account-data";
 import type { User } from "@/types/auth";
 import { AppPage } from "@/components/app-shell/AppShell";
-import { BackLink } from "@/components/app-shell/BackLink";
+import { AccountNav, PageHeader, TaskLayout } from "@/components/app-shell/PageLayout";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { DeviceList } from "@/components/account/DeviceList";
 import { PasswordForm } from "@/components/account/PasswordForm";
@@ -16,13 +16,12 @@ export const metadata: Metadata = { title: "Security · Account" };
 export default function SecurityPage() {
   return (
     <AppPage>
-      <BackLink fallback="/app/account" label="Account" />
-      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-900">Security</h1>
-      <div className="mt-6">
+      <PageHeader back={{ href: "/app/account", label: "Account" }} title="Security" />
+      <TaskLayout className="mt-6" aside={<AccountNav current="/app/account/security" />}>
         <Suspense fallback={<SecuritySkeleton />}>
           <SignedIn path="/app/account/security">{(user) => <SecurityData user={user} />}</SignedIn>
         </Suspense>
-      </div>
+      </TaskLayout>
     </AppPage>
   );
 }
@@ -41,7 +40,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 async function SecurityData({ user }: { user: User }) {
   const devices = await getDevices();
   return (
-    <div className="max-w-xl space-y-10">
+    <div className="space-y-10">
       <Section id="two-factor-title" title="Two-step sign-in">
         <TwoFactorSection enabled={user.twoFactorEnabled} />
       </Section>

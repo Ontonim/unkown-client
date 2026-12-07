@@ -84,7 +84,7 @@ export default async function Home() {
         eyebrow="How it works"
         title="We invest for you,"
         accent="you keep the profit."
-        body="Vestora is your broker. We put your money into vetted businesses abroad, collect what they pay and pass it to you after our fee."
+        body="Unisonex is your broker. We put your money into vetted businesses abroad, collect what they pay and pass it to you after our fee."
         steps={moneySteps}
         highlight={3}
         example
@@ -119,11 +119,11 @@ export default async function Home() {
       <AfterYouInvest />
 
       {/* Diligence funnel — dark */}
-      <section aria-labelledby="diligence-title" className="bg-pine-950 text-pine-200">
+      <section aria-labelledby="diligence-title" className="bg-navy-950 text-navy-200">
         <Container className="grid grid-cols-1 gap-16 py-20 sm:py-28 lg:grid-cols-12 lg:gap-12 lg:py-32">
           <div className="reveal lg:col-span-5">
             <Eyebrow tone="light">Due diligence</Eyebrow>
-            <p className="display mt-8 text-[7rem] text-lime-400 sm:text-[10rem] lg:text-[13rem]">
+            <p className="display mt-8 text-[7rem] text-green-400 sm:text-[10rem] lg:text-[13rem]">
               {approval}%
             </p>
             <h2 id="diligence-title" className="display mt-4 max-w-md text-3xl text-white sm:text-4xl">
@@ -143,31 +143,31 @@ export default async function Home() {
               return (
                 <li key={s.title} className="border-t border-white/12 py-5 last:border-b">
                   <div className="flex items-baseline gap-4">
-                    <span className="label-mono w-6 text-pine-300 tabular">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="label-mono w-6 text-navy-300 tabular">{String(i + 1).padStart(2, "0")}</span>
                     <span className="flex-1 text-[15px] text-white">{s.title}</span>
-                    <span className="label-mono hidden text-pine-300 tabular sm:inline">{s.duration}</span>
+                    <span className="label-mono hidden text-navy-300 tabular sm:inline">{s.duration}</span>
                     <span className="w-14 text-right text-[15px] text-white tabular">{formatNumber(s.count)}</span>
                   </div>
                   <div className="mt-3 ml-10 h-1 overflow-hidden rounded-full bg-white/8">
                     <div
-                      className={last ? "grow-x h-full rounded-full bg-lime-400" : "grow-x h-full rounded-full bg-pine-300"}
+                      className={last ? "grow-x h-full rounded-full bg-green-400" : "grow-x h-full rounded-full bg-navy-300"}
                       style={{ width: `${Math.max((s.count / total) * 100, 4)}%`, "--i": i } as CSSProperties}
                     />
                   </div>
                 </li>
               );
             })}
-            <li className="label-mono pt-4 text-pine-300">Applications over the last 24 months</li>
+            <li className="label-mono pt-4 text-navy-300">Applications over the last 24 months</li>
           </ol>
         </Container>
       </section>
 
-      {/* Fee — the one lime band on the page */}
-      <section aria-labelledby="fee-title" className="bg-lime-400 text-pine-950">
+      {/* Fee — the one green band on the page */}
+      <section aria-labelledby="fee-title" className="bg-green-400 text-navy-950">
         <Container className="grid grid-cols-1 gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:items-end lg:gap-12 lg:py-32">
           <div className="reveal lg:col-span-6">
             <p className="label-mono inline-flex items-center gap-2">
-              <span className="size-1.5 bg-pine-950" aria-hidden="true" />
+              <span className="size-1.5 bg-navy-950" aria-hidden="true" />
               Fees
             </p>
             <p className="display mt-8 -mb-[0.1em] text-[7rem] sm:text-[10rem] lg:text-[14rem]">
@@ -177,18 +177,18 @@ export default async function Home() {
           <div className="reveal self-end lg:col-span-6">
             <h2 id="fee-title" className="display text-[2rem] sm:text-5xl">
               of your realised profit.{" "}
-              <span className="text-pine-950/70">That is the whole fee. We earn when you do.</span>
+              <span className="text-navy-950/70">That is the whole fee. We earn when you do.</span>
             </h2>
-            <dl className="mt-10 border-t-2 border-pine-950">
+            <dl className="mt-10 border-t-2 border-navy-950">
               {feeLines.map(([label, value], i) => {
                 const last = i === feeLines.length - 1;
                 return (
                   <div
                     key={label}
-                    className="flex items-baseline justify-between gap-4 border-b border-pine-950/15 py-4 text-[15px]"
+                    className="flex items-baseline justify-between gap-4 border-b border-navy-950/15 py-4 text-[15px]"
                   >
-                    <dt className={last ? "font-semibold" : "text-pine-950/80"}>{label}</dt>
-                    <dd className={last ? "font-semibold tabular" : "label-mono text-pine-950/75"}>{value}</dd>
+                    <dt className={last ? "font-semibold" : "text-navy-950/80"}>{label}</dt>
+                    <dd className={last ? "font-semibold tabular" : "label-mono text-navy-950/75"}>{value}</dd>
                   </div>
                 );
               })}

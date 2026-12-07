@@ -18,6 +18,17 @@ const networkNames: Record<CryptoNetwork, string> = {
   BEP20: "BNB Chain (BEP-20)",
 };
 
+/**
+ * What sending on each network tends to cost, for choosing one. The fee is
+ * the sender's wallet or exchange's, so it is described, never quoted.
+ */
+const sendFees: Record<CryptoNetwork, string> = {
+  TRC20: "Usually a low fee to send",
+  ERC20: "Usually a higher fee to send",
+  BEP20: "Usually a low fee to send",
+};
+export const sendFeeHint = (network: string) => (isNetwork(network) ? sendFees[network] : null);
+
 /** "Tron (TRC-20)"; a network the app doesn't know is shown as the code the API sent. */
 export const networkName = (network: string) => (isNetwork(network) ? networkNames[network] : network);
 

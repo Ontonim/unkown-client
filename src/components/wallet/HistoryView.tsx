@@ -36,7 +36,7 @@ export function HistoryView({ filter, initial }: { filter: TransactionFilter; in
             onClick={() => showFilter(f.id)}
             className={cn(
               "inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
-              f.id === filter ? "border-pine-900 bg-pine-900 text-white" : "border-ink-900/15 text-ink-900 hover:border-ink-900/40",
+              f.id === filter ? "border-navy-900 bg-navy-900 text-white" : "border-ink-900/15 text-ink-900 hover:border-ink-900/40",
             )}
           >
             {f.label}

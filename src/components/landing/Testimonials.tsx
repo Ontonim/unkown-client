@@ -8,9 +8,9 @@ export function Testimonials() {
     <div>
       <figure className="reveal max-w-5xl">
         <blockquote className="display text-[1.85rem] text-ink-900 sm:text-[2.75rem] lg:text-5xl">
-          <span className="text-pine-500">“</span>
+          <span className="text-green-600">“</span>
           {lead.quote}
-          <span className="text-pine-500">”</span>
+          <span className="text-green-600">”</span>
         </blockquote>
         <figcaption className="mt-8 flex items-center gap-3 text-sm">
           <span className="h-px w-8 bg-ink-900/30" aria-hidden="true" />

@@ -38,7 +38,7 @@ export function VerifyPhoneForm() {
 function AccountOpen() {
   return (
     <div role="status" className="animate-fade-in">
-      <span className="flex size-12 items-center justify-center rounded-full bg-lime-400 text-pine-950">
+      <span className="flex size-12 items-center justify-center rounded-full bg-green-400 text-navy-950">
         <Icon name="check" className="size-6" strokeWidth={2.4} />
       </span>
       <h1 className="display mt-8 text-4xl text-ink-900 sm:text-5xl">Your account is open.</h1>
@@ -96,7 +96,7 @@ function PhoneCode({ pending, onDone }: { pending: PendingRegistration; onDone: 
               Phone code
             </label>
             {verified && (
-              <span className="label-mono flex items-center gap-1.5 text-pine-700">
+              <span className="label-mono flex items-center gap-1.5 text-navy-700">
                 <Icon name="check" className="size-3.5" strokeWidth={2.6} />
                 Confirmed
               </span>

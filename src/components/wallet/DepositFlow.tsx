@@ -1,32 +1,44 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import { brand } from "@/data/site";
 import { useNow } from "@/hooks/shared/useNow";
 import { useWalletActivity } from "@/hooks/wallet/useWallet";
 import { useDepositFlow } from "@/hooks/wallet/useWalletScreens";
 import { formatCents } from "@/lib/utils/format";
-import { assetsIn, coinOn, networkName, networksFor } from "@/lib/wallet/crypto";
-import { NOTHING_ARRIVED_AFTER_MS, depositUpdates, type DepositQuery } from "@/lib/wallet/deposit";
+import { assetsIn, coinOn, networkName, networksFor, sendFeeHint } from "@/lib/wallet/crypto";
+import { NOTHING_ARRIVED_AFTER_MS, depositHref, depositUpdates, sharedMinimum, type DepositQuery } from "@/lib/wallet/deposit";
 import { confirmationsText } from "@/lib/wallet/format";
 import type { DepositAddress, DepositOption } from "@/types/wallet";
 import { ButtonLink, ChoiceCard, CopyButton, EmptyState, FormError, Icon, StickyActionBar } from "@/components/ui";
 import { AddressQr } from "./AddressQr";
+import { AddressCheckHint, AddressText, CopyAddressButton } from "./DepositAddressText";
 
 /** A whole number of coins with cents only when needed: "10 USDT", "350.50 USDT". */
 const coins = (cents: number, asset: string) =>
   `${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })} ${asset}`;
 
+const legendClass = "text-[15px] font-semibold text-ink-900";
+const helpClass = "mt-1 text-[13px] text-ink-500 sm:text-xs";
+
 /**
  * Deposit (flow F6): pick the coin and network, then the investor's own
- * address with a Copy button and a warning about the network. While the
- * address is on screen, the balance and latest movements refresh every 15
- * seconds, so the deposit shows as on its way and then received.
+ * address with Copy and a warning about the network. The network is never
+ * picked for them. The address step is in the URL (?asset=&network=), so the
+ * browser's Back returns to the choice. While the address is on screen, the
+ * balance and latest movements refresh every 15 seconds, so the deposit
+ * shows as on its way and then received.
  */
 export function DepositFlow({ currency, options, query }: { currency: string; options: DepositOption[]; query: DepositQuery }) {
-  const { paused, asset, network, option, address, shownAt, error, pending, pickAsset, pickNetwork, showAddress, changeCoin } = useDepositFlow(options);
+  const { paused, asset, network, option, address, shownAt, error, pending, pickAsset, pickNetwork, showAddress, changeCoin } = useDepositFlow(options, query);
+  const params = useSearchParams();
+  // True once this screen added the address step to the history, so "Change" can go back to it.
+  const pushed = useRef(false);
+  const base: DepositQuery = { needCents: query.needCents, product: query.product };
 
-  if (paused || !asset || !network) {
+  if (paused || !asset) {
     return (
       <EmptyState icon="clock" title="Deposits are paused" action={<ButtonLink href="/app/wallet" variant="secondary">Back to wallet</ButtonLink>}>
         We&apos;ve paused deposits for a short while. Your money is safe. Please try again later.
@@ -34,18 +46,30 @@ export function DepositFlow({ currency, options, query }: { currency: string; op
     );
   }
 
-  if (address && shownAt) {
-    return (
-      <DepositAddressView
-        address={address}
-        option={option}
-        currency={currency}
-        query={query}
-        shownAt={shownAt}
-        onBack={changeCoin}
-      />
-    );
+  async function onShow() {
+    if (!asset || !network || !(await showAddress())) return;
+    // Opened on this pair's URL (a reload): it is already in the history.
+    if (params.get("asset") === asset && params.get("network") === network) return;
+    window.history.pushState(null, "", depositHref({ ...base, asset, network }));
+    pushed.current = true;
   }
+
+  function onChange() {
+    if (pushed.current) {
+      pushed.current = false;
+      window.history.back();
+    } else {
+      window.history.replaceState(null, "", depositHref(base));
+    }
+    changeCoin();
+  }
+
+  // The address shows only while the URL names it: Back (which drops ?network) returns to the choice.
+  if (address && shownAt && params.get("asset") === address.asset && params.get("network") === address.network) {
+    return <DepositAddressView address={address} option={option} currency={currency} query={query} shownAt={shownAt} onChange={onChange} />;
+  }
+
+  const minimum = sharedMinimum(options, asset);
 
   return (
     <div className="space-y-6">
@@ -56,9 +80,9 @@ export function DepositFlow({ currency, options, query }: { currency: string; op
       )}
 
       <fieldset>
-        <legend className="text-[13px] font-medium text-ink-900">Coin</legend>
-        <p className="mt-1 text-xs text-ink-500">1 coin adds $1.00 to your balance.</p>
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <legend className={legendClass}>Coin</legend>
+        <p className={helpClass}>1 coin adds $1.00 to your balance.</p>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {assetsIn(options).map((a) => {
             const open = networksFor(options, a).some((o) => o.depositsOpen);
             return (
@@ -78,22 +102,35 @@ export function DepositFlow({ currency, options, query }: { currency: string; op
       </fieldset>
 
       <fieldset>
-        <legend className="text-[13px] font-medium text-ink-900">Network</legend>
-        <p className="mt-1 text-xs text-ink-500">Pick the network your wallet or exchange will send on.</p>
-        <div className="mt-2 space-y-2">
-          {networksFor(options, asset).map((o) => (
-            <ChoiceCard
-              key={o.network}
-              name="deposit-network"
-              checked={network === o.network}
-              disabled={!o.depositsOpen}
-              onChange={() => pickNetwork(o.network)}
-              title={networkName(o.network)}
-              detail={`Usually arrives in about ${o.typicalMinutes} minute${o.typicalMinutes === 1 ? "" : "s"} · smallest deposit ${coins(o.minDepositCents, o.asset)}`}
-              aside={o.depositsOpen ? undefined : "Paused"}
-            />
-          ))}
+        <legend className={legendClass}>Network</legend>
+        <p className={helpClass}>
+          Pick the one your wallet or exchange will send on. Sending on another network can lose the coins.
+          {minimum !== null && <> Smallest deposit: {coins(minimum, asset)}.</>}
+        </p>
+        <div className="mt-3 space-y-2">
+          {networksFor(options, asset).map((o) => {
+            const fee = sendFeeHint(o.network);
+            return (
+              <ChoiceCard
+                key={o.network}
+                name="deposit-network"
+                checked={network === o.network}
+                disabled={!o.depositsOpen}
+                onChange={() => pickNetwork(o.network)}
+                title={networkName(o.network)}
+                detail={[
+                  `Arrives in about ${o.typicalMinutes} minute${o.typicalMinutes === 1 ? "" : "s"}`,
+                  fee,
+                  minimum === null && `smallest deposit ${coins(o.minDepositCents, o.asset)}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                aside={o.depositsOpen ? undefined : "Paused"}
+              />
+            );
+          })}
         </div>
+        <p className={helpClass}>The fee to send is your wallet or exchange&apos;s, not {brand.name}&apos;s.</p>
       </fieldset>
 
       {error && <FormError>{error}</FormError>}
@@ -101,11 +138,11 @@ export function DepositFlow({ currency, options, query }: { currency: string; op
       <StickyActionBar>
         <button
           type="button"
-          onClick={showAddress}
+          onClick={onShow}
           disabled={pending || !option?.depositsOpen}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-pine-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-pine-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {pending ? "Getting your address…" : `Show my ${asset} address`}
+          {pending ? "Getting your address…" : network ? `Show my ${asset} address` : "Pick a network"}
         </button>
       </StickyActionBar>
     </div>
@@ -118,14 +155,14 @@ function DepositAddressView({
   currency,
   query,
   shownAt,
-  onBack,
+  onChange,
 }: {
   address: DepositAddress;
   option: DepositOption | undefined;
   currency: string;
   query: DepositQuery;
   shownAt: string;
-  onBack: () => void;
+  onChange: () => void;
 }) {
   const activity = useWalletActivity(true);
   const now = useNow(60_000);
@@ -161,11 +198,14 @@ function DepositAddressView({
   }
 
   return (
-    <div className="space-y-5">
-      <button type="button" onClick={onBack} className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-ink-500 hover:text-ink-900">
-        <Icon name="arrowRight" className="size-4 rotate-180" />
-        Change coin or network
-      </button>
+    <div data-step="address" className="space-y-5">
+      {/* What is being sent, with the way to change it beside it: one back link on the screen, not two. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <h2 className="text-xl font-semibold text-ink-900">Send {coin}</h2>
+        <button type="button" onClick={onChange} className="-mr-2 inline-flex h-11 items-center rounded-full px-2 text-sm font-semibold text-navy-700 underline-offset-4 hover:underline">
+          Change
+        </button>
+      </div>
 
       <div role="note" className="flex gap-3 rounded-xl border border-caution-700/20 bg-caution-50 px-4 py-3 text-sm text-caution-700">
         <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
@@ -174,51 +214,35 @@ function DepositAddressView({
         </p>
       </div>
 
-      <section aria-labelledby="deposit-address-title" className="rounded-2xl border border-sand-200 p-5">
-        <h2 id="deposit-address-title" className="label-mono text-ink-400">
-          Your {address.asset} address · {networkName(address.network)}
-        </h2>
+      <section aria-label={`Your ${coin} address`} className="rounded-2xl border border-sand-200 p-5">
+        <p className="label-mono text-ink-400">Your {address.asset} address</p>
         <div className="sm:flex sm:items-start sm:gap-6">
           <div className="min-w-0 flex-1">
-            <p className="tabular mt-2 text-lg font-semibold break-all text-ink-900 select-all">{address.address}</p>
-            <CopyButton value={address.address} label="Copy address" variant="primary" className="mt-4 w-full sm:w-auto" />
+            <AddressText id="deposit-address" value={address.address} className="mt-2" />
+            <AddressCheckHint value={address.address} />
+            <div className="mt-4">
+              <CopyAddressButton value={address.address} targetId="deposit-address" label="Copy address" />
+            </div>
           </div>
-          {/* Desktop: scan it with the phone that holds the coins. */}
-          <AddressQr value={address.address} label={`QR code for your ${coin} address`} className="mt-2 hidden shrink-0 ring-1 ring-sand-200 sm:block" />
+          {/* Always shown: beside the address on desktop, under Copy on a phone (for paying from a second device). */}
+          <AddressQr
+            value={address.address}
+            label={`QR code for your ${coin} address`}
+            className="mx-auto mt-5 block size-52 shrink-0 ring-1 ring-sand-200 sm:mx-0 sm:mt-2 sm:size-44"
+          />
         </div>
-        {/* Phone: Copy comes first; the code is there for paying from a second device. */}
-        <details className="group mt-3 sm:hidden">
-          <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-pine-700 [&::-webkit-details-marker]:hidden">
-            <Icon name="chevronRight" className="size-4 transition-transform group-open:rotate-90" />
-            <span className="group-open:hidden">Show QR code</span>
-            <span className="hidden group-open:inline">Hide QR code</span>
-          </summary>
-          <AddressQr value={address.address} label={`QR code for your ${coin} address`} className="mx-auto mt-2 size-56 ring-1 ring-sand-200" />
-        </details>
         {address.memo && (
           <div className="mt-5 border-t border-sand-200 pt-4">
             <p className="text-sm font-medium text-ink-900">Memo</p>
-            <p className="mt-0.5 text-xs text-ink-500">Your wallet must send this too, or we can&apos;t match the coins to you.</p>
-            <p className="tabular mt-2 text-base font-semibold break-all text-ink-900">{address.memo}</p>
+            <p className="mt-0.5 text-[13px] text-ink-500 sm:text-xs">Your wallet must send this too, or we can&apos;t match the coins to you.</p>
+            <p className="mt-2 font-mono text-base font-semibold break-all text-ink-900">{address.memo}</p>
             <CopyButton value={address.memo} label="Copy memo" className="mt-3" />
           </div>
         )}
       </section>
 
-      <ul className="space-y-1.5 text-sm text-ink-700">
-        {query.needCents && (
-          <li>
-            Send at least <span className="tabular font-semibold">{coins(query.needCents, address.asset)}</span> to cover the difference.
-          </li>
-        )}
-        <li>
-          The smallest deposit is <span className="tabular font-semibold">{coins(address.minDepositCents, address.asset)}</span> ({money(address.minDepositCents)}).
-        </li>
-        {option && <li>Usually arrives in about {option.typicalMinutes} minutes. You can leave this screen: we&apos;ll let you know.</li>}
-        <li>Whatever arrives is added to your Available balance, 1 coin = $1.00.</li>
-      </ul>
-
-      <section aria-live="polite" className="rounded-2xl bg-sand-50 px-5 py-4">
+      {/* Right under the address: after sending, this is what people look for. */}
+      <section aria-live="polite" aria-label="Your deposit" className="rounded-2xl bg-sand-50 px-5 py-4">
         {onTheWay.length > 0 ? (
           <ul className="space-y-2">
             {onTheWay.map((tx) => (
@@ -236,18 +260,32 @@ function DepositAddressView({
         ) : waitedTooLong ? (
           <p className="text-sm text-ink-700">
             Nothing has arrived yet. Check you sent it on {networkName(address.network)}. Sent it?{" "}
-            <Link href={`mailto:${brand.supportEmail}`} className="font-semibold text-pine-700 underline underline-offset-4">
+            <Link href={`mailto:${brand.supportEmail}`} className="font-semibold text-navy-700 underline underline-offset-4">
               Contact us
             </Link>{" "}
-            with the transaction ID.
+            with the transaction ID (also called TXID or hash) from your wallet or exchange.
           </p>
         ) : (
           <p className="flex items-center gap-3 text-sm text-ink-700">
-            <span className="size-4 shrink-0 animate-spin rounded-full border-2 border-ink-900/15 border-t-pine-900 motion-reduce:animate-none" aria-hidden="true" />
+            <span className="size-4 shrink-0 animate-spin rounded-full border-2 border-ink-900/15 border-t-navy-900 motion-reduce:animate-none" aria-hidden="true" />
             Waiting for your coins. This screen updates by itself.
           </p>
         )}
       </section>
+
+      <ul className="space-y-1.5 text-sm text-ink-700">
+        {query.needCents && (
+          <li>
+            Send at least <span className="tabular font-semibold">{coins(query.needCents, address.asset)}</span> to cover the difference.
+          </li>
+        )}
+        <li>
+          Send at least <span className="tabular font-semibold">{coins(address.minDepositCents, address.asset)}</span> ({money(address.minDepositCents)}). A smaller
+          amount may not be added to your balance.
+        </li>
+        {option && <li>Usually arrives in about {option.typicalMinutes} minutes. You can leave this screen: we&apos;ll let you know.</li>}
+        <li>Whatever arrives is added to your Available balance, 1 coin = $1.00.</li>
+      </ul>
     </div>
   );
 }

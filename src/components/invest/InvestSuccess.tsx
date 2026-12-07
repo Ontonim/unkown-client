@@ -48,7 +48,7 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
   return (
     <div className="flex flex-col items-center px-2 py-8 text-center">
       <div role="status" className="flex flex-col items-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-lime-400 text-pine-950 ring-8 ring-lime-400/25 motion-safe:animate-pop">
+        <span className="flex size-16 items-center justify-center rounded-full bg-green-400 text-navy-950 ring-8 ring-green-400/25 motion-safe:animate-pop">
           <Icon name="check" className="size-8" strokeWidth={2.4} />
         </span>
         <h2 className="mt-5 text-2xl font-semibold tracking-[-0.02em] text-ink-900">Your investment has started</h2>
@@ -63,12 +63,12 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
           <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white">
             <Countdown to={investment.maturesAt} />
           </p>
-          <p className="mt-1 text-sm text-pine-100">at {formatWhen(investment.maturesAt)}</p>
+          <p className="mt-1 text-sm text-navy-100">at {formatWhen(investment.maturesAt)}</p>
           <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
-            <Icon name="refresh" className="size-3.5 text-lime-400" />
+            <Icon name="refresh" className="size-3.5 text-green-400" />
             Auto-renew is {investment.autoRenew ? "on" : "off"}
           </p>
-          {low && <p className="mt-3 text-xs text-pine-100">You can&apos;t withdraw this money before it unlocks.</p>}
+          {low && <p className="mt-3 text-xs text-navy-100">You can&apos;t withdraw this money before it unlocks.</p>}
         </div>
       </BrandPanel>
 
@@ -82,7 +82,7 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
             <button
               type="button"
               onClick={askCancel}
-              className="mt-2 inline-flex h-11 items-center text-sm font-semibold text-pine-700 underline-offset-4 hover:underline"
+              className="mt-2 inline-flex h-11 items-center text-sm font-semibold text-navy-700 underline-offset-4 hover:underline"
             >
               Cancel investment
             </button>
@@ -103,7 +103,7 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
 
       <p className="mt-8 text-sm text-ink-500">
         Or{" "}
-        <Link href="/app/explore" className="font-medium text-pine-700 underline underline-offset-4">
+        <Link href="/app/explore" className="font-medium text-navy-700 underline underline-offset-4">
           look at other products
         </Link>
         .

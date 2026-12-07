@@ -18,7 +18,7 @@ export function Greeting({ username }: { username: string }) {
     now === null ? null : new Date(now).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
     <div>
-      <p className="h-5 text-sm text-pine-200">{date}</p>
+      <p className="h-5 text-sm text-navy-200">{date}</p>
       <h1 className="mt-1 text-xl font-semibold text-white sm:text-2xl">
         {greetingFor(now)}, {username}
       </h1>

@@ -4,6 +4,8 @@ import { getDepositOptions } from "@/lib/api/wallet-data";
 import { ADDRESSES_PATH, NEW_ADDRESS_PATH, WITHDRAW_PATH, newAddressHref } from "@/lib/wallet/withdraw";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
+import { PageHeader, TaskLayout } from "@/components/app-shell/PageLayout";
+import { AddressesAside } from "@/components/wallet/WalletAsides";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { ErrorState } from "@/components/ui";
 import { AddressForm } from "@/components/wallet/AddressForm";
@@ -14,18 +16,15 @@ export const metadata: Metadata = { title: "Add a withdrawal address · Wallet" 
 export default function NewAddressPage({ searchParams }: PageProps<"/app/wallet/addresses/new">) {
   return (
     <AppPage>
-      <div className="mx-auto max-w-xl">
-        <Suspense fallback={<BackLink fallback={ADDRESSES_PATH} />}>
-          <Back searchParams={searchParams} />
+      <Suspense fallback={<BackLink fallback={ADDRESSES_PATH} />}>
+        <Back searchParams={searchParams} />
+      </Suspense>
+      <PageHeader className="mt-2" title="Add a withdrawal address" intro={<>The wallet we send your money to. We&apos;ll text you a code to confirm it.</>} />
+      <TaskLayout className="mt-6" aside={<AddressesAside />}>
+        <Suspense fallback={<AddressFormSkeleton />}>
+          <NewAddressLoader searchParams={searchParams} />
         </Suspense>
-        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-900">Add a withdrawal address</h1>
-        <p className="mt-1.5 text-[15px] text-ink-500">The wallet we send your money to. We&apos;ll text you a code to confirm it.</p>
-        <div className="mt-6">
-          <Suspense fallback={<AddressFormSkeleton />}>
-            <NewAddressLoader searchParams={searchParams} />
-          </Suspense>
-        </div>
-      </div>
+      </TaskLayout>
     </AppPage>
   );
 }

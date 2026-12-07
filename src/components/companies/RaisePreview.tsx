@@ -37,20 +37,20 @@ export function RaisePreview() {
                 <span
                   className={cn(
                     "absolute top-5 left-[9px] h-[calc(100%-1rem)] w-px",
-                    s.state === "done" ? "bg-pine-900" : "bg-ink-900/15",
+                    s.state === "done" ? "bg-navy-900" : "bg-ink-900/15",
                   )}
                 />
               )}
               <span
                 className={cn(
                   "relative flex size-[19px] shrink-0 items-center justify-center rounded-full border",
-                  s.state === "done" && "border-pine-900 bg-pine-900 text-white",
-                  s.state === "current" && "border-pine-900 bg-lime-400",
+                  s.state === "done" && "border-navy-900 bg-navy-900 text-white",
+                  s.state === "current" && "border-navy-900 bg-green-400",
                   s.state === "next" && "border-ink-900/20 bg-white",
                 )}
               >
                 {s.state === "done" && <Icon name="check" className="size-3" strokeWidth={3} />}
-                {s.state === "current" && <span className="size-1.5 rounded-full bg-pine-900" />}
+                {s.state === "current" && <span className="size-1.5 rounded-full bg-navy-900" />}
               </span>
               <span className="min-w-0">
                 <span className={cn("block text-[13px]", s.state === "next" ? "text-ink-500" : "font-medium text-ink-900")}>
@@ -67,7 +67,7 @@ export function RaisePreview() {
           <p className="label-mono text-ink-400">Committed by investors</p>
           <p className="mt-2 text-4xl tracking-[-0.03em] text-ink-900 tabular">{formatMoney(round.committed)}</p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sand-100">
-            <div className="grow-x-in h-full rounded-full bg-pine-900" style={{ width: `${pct}%` }} />
+            <div className="grow-x-in h-full rounded-full bg-navy-900" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-2 text-[11px] text-ink-500 tabular">
             {pct}% of {formatMoney(round.target)} · {round.daysLeft} days left
@@ -76,7 +76,7 @@ export function RaisePreview() {
           <dl className="mt-5 space-y-2.5 border-t border-ink-900/10 pt-4 text-[13px]">
             {[
               ["Investors in the round", formatNumber(round.investors)],
-              ["New shareholders", "1 (Vestora)"],
+              ["New shareholders", "1 (Unisonex)"],
               ["Money arrives as", "One transfer at close"],
               ["First report due", "30 Jun"],
             ].map(([label, value]) => (

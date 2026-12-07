@@ -70,23 +70,23 @@ export function FeeCalculator() {
       </form>
 
       <div
-        className="flex flex-col justify-between gap-8 border-t border-sand-200 bg-pine-50/60 p-6 sm:p-10 lg:border-t-0 lg:border-l"
+        className="flex flex-col justify-between gap-8 border-t border-sand-200 bg-navy-50/60 p-6 sm:p-10 lg:border-t-0 lg:border-l"
         aria-live="polite"
       >
         <div>
           <p className="text-sm font-medium text-ink-500">In your wallet after payout</p>
-          <p className="mt-2 display text-5xl text-pine-900 tabular sm:text-5xl">
+          <p className="mt-2 display text-5xl text-navy-900 tabular sm:text-5xl">
             {formatMoney(result.payout)}
           </p>
           <div className="mt-6 flex h-3 overflow-hidden rounded-full bg-sand-200" aria-hidden="true">
-            <div className="h-full bg-pine-300 transition-all duration-300" style={{ width: `${principalShare}%` }} />
+            <div className="h-full bg-navy-300 transition-all duration-300" style={{ width: `${principalShare}%` }} />
             <div className="h-full bg-success-500 transition-all duration-300" style={{ width: `${gainShare}%` }} />
-            <div className="h-full bg-lime-500 transition-all duration-300" style={{ width: `${feeShare}%` }} />
+            <div className="h-full bg-green-500 transition-all duration-300" style={{ width: `${feeShare}%` }} />
           </div>
         </div>
 
         <dl className="space-y-4 text-sm">
-          <Line swatch="bg-pine-300" label="Your original investment" value={formatMoney(amount)} />
+          <Line swatch="bg-navy-300" label="Your original investment" value={formatMoney(amount)} />
           <Line
             swatch={isLoss ? "bg-danger-700" : "bg-success-500"}
             label={isLoss ? "Loss" : "Profit before fee"}
@@ -94,19 +94,19 @@ export function FeeCalculator() {
             valueClass={isLoss ? "text-danger-700" : "text-success-700"}
           />
           <Line
-            swatch="bg-lime-500"
+            swatch="bg-green-500"
             label={`Fee at payout (${payoutFeePercent}% of profit)`}
             value={result.fee > 0 ? `−${formatMoney(result.fee)}` : formatMoney(0)}
-            valueClass="text-lime-700"
+            valueClass="text-green-700"
           />
           <Line
             className="border-t border-sand-200 pt-4"
-            swatch="bg-lime-300"
+            swatch="bg-green-300"
             label={`Fee if you withdraw it all (${withdrawalFeePercent}% of profit)`}
             value={result.withdrawalFee > 0 ? `−${formatMoney(result.withdrawalFee)}` : formatMoney(0)}
-            valueClass="text-lime-700"
+            valueClass="text-green-700"
           />
-          <Line swatch="bg-pine-900" label="Reaches you, before the network fee" value={formatMoney(result.withdrawn)} />
+          <Line swatch="bg-navy-900" label="Reaches you, before the network fee" value={formatMoney(result.withdrawn)} />
         </dl>
 
         <p

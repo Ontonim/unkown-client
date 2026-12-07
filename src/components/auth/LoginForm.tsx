@@ -36,7 +36,7 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
   if (signedIn) {
     return (
       <div role="status" className="animate-fade-in">
-        <span className="flex size-12 items-center justify-center rounded-full bg-lime-400 text-pine-950">
+        <span className="flex size-12 items-center justify-center rounded-full bg-green-400 text-navy-950">
           <Icon name="check" className="size-6" strokeWidth={2.4} />
         </span>
         <h1 className="display mt-8 text-4xl text-ink-900">You&apos;re signed in.</h1>
@@ -52,7 +52,7 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
   return (
     <div>
       <p className="label-mono text-ink-500">Investor portal</p>
-      <h1 className="display mt-4 text-4xl text-ink-900 sm:text-5xl">Sign in to Vestora</h1>
+      <h1 className="display mt-4 text-4xl text-ink-900 sm:text-5xl">Sign in to Unisonex</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-ink-500">Access your portfolio, data rooms and statements.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-10 space-y-5">
@@ -105,7 +105,7 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
             type="checkbox"
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
-            className="size-4 rounded accent-pine-900"
+            className="size-4 rounded accent-navy-900"
           />
           Keep me signed in on this device
         </label>
@@ -121,8 +121,8 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
       </form>
 
       <p className="mt-10 border-t border-ink-900/10 pt-6 text-sm text-ink-500">
-        New to Vestora?{" "}
-        <Link href="/register" className="font-medium text-ink-900 underline decoration-lime-500 decoration-2 underline-offset-4">
+        New to Unisonex?{" "}
+        <Link href="/register" className="font-medium text-ink-900 underline decoration-green-500 decoration-2 underline-offset-4">
           Open an account
         </Link>
       </p>

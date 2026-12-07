@@ -1,17 +1,17 @@
 "use client";
 
-import { useCountUp } from "@/hooks/ui/useUi";
+import { useValueChange } from "@/hooks/ui/useUi";
 import { formatCents } from "@/lib/utils/format";
 
 /**
- * A money figure that rolls up to its real value the first time it is seen.
- * The server renders the final amount, screen readers only ever hear that,
- * and people who prefer reduced motion see it straight away.
+ * A balance. It shows the real amount from the first paint, never a figure
+ * rolling up from zero, and rolls only from an old amount to a new one when
+ * the balance changes. Screen readers only ever hear the real amount.
  */
 export function CountUpMoney({ cents, currency, className }: { cents: number; currency: string; className?: string }) {
-  const { ref, display } = useCountUp<HTMLSpanElement>(cents, 1200);
+  const display = useValueChange(cents);
   return (
-    <span ref={ref} className={className}>
+    <span className={className}>
       <span className="sr-only">{formatCents(cents, currency)}</span>
       <span aria-hidden="true">{formatCents(Math.round(display), currency)}</span>
     </span>

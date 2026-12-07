@@ -25,15 +25,15 @@ export function LiveMarket({ className }: { className?: string }) {
 
   return (
     <section
-      aria-label="Live activity on Vestora"
+      aria-label="Live activity on Unisonex"
       className={cn("overflow-hidden rounded-2xl border border-ink-900/10 bg-white shadow-lift", className)}
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-ink-900/10 px-5 py-3">
         <p className="label-mono flex items-center gap-2 text-ink-900">
           <span className="relative flex size-2" aria-hidden="true">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-lime-500 opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-lime-500" />
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-60" />
+            <span className="relative inline-flex size-2 rounded-full bg-green-500" />
           </span>
           Live activity
         </p>
@@ -104,7 +104,7 @@ function FlowChart({ series }: { series: number[] }) {
                 key={i}
                 className={cn(
                   "flex-1 rounded-t-[2px] transition-[height] duration-700 ease-luxe",
-                  live ? "bg-lime-400" : "bg-pine-200",
+                  live ? "bg-green-400" : "bg-navy-200",
                 )}
                 style={{ height: `${Math.max((v / max) * 100, 2)}%` }}
               />
@@ -120,7 +120,7 @@ function FlowChart({ series }: { series: number[] }) {
           <polyline
             points={line}
             fill="none"
-            stroke="var(--color-pine-900)"
+            stroke="var(--color-navy-900)"
             strokeWidth="1.75"
             vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
@@ -133,11 +133,11 @@ function FlowChart({ series }: { series: number[] }) {
         <span>3 min ago</span>
         <span className="flex items-center gap-4">
           <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-[2px] bg-pine-200" />
+            <span className="size-2 rounded-[2px] bg-navy-200" />
             Per 5 seconds
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-0.5 w-3 rounded-full bg-pine-900" />
+            <span className="h-0.5 w-3 rounded-full bg-navy-900" />
             Running total
           </span>
         </span>
@@ -217,7 +217,7 @@ function NextClose({ now, snap }: { now: number | null; snap: LiveSnapshot }) {
         </p>
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sand-100">
-        <div className="h-full rounded-full bg-pine-900" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-navy-900" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -240,7 +240,7 @@ function Activity({
         {events.map((e, i) => (
           <li key={e.id} className="flex items-start gap-2.5 text-[13px] leading-snug">
             <span
-              className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", i === 0 ? "bg-lime-500" : "bg-pine-200")}
+              className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", i === 0 ? "bg-green-500" : "bg-navy-200")}
               aria-hidden="true"
             />
             <span className="min-w-0 flex-1 animate-fade-in text-ink-700">{e.text}</span>

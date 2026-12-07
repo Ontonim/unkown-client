@@ -51,11 +51,11 @@ export default async function DealPage({ params }: PageProps<"/opportunities/[sl
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-500">
               <li className="flex items-center gap-1.5">
-                <Link href="/" className="inline-flex min-h-6 items-center hover:text-pine-700">Home</Link>
+                <Link href="/" className="inline-flex min-h-6 items-center hover:text-navy-700">Home</Link>
                 <Icon name="chevronRight" className="size-3.5 text-ink-400" />
               </li>
               <li className="flex items-center gap-1.5">
-                <Link href="/opportunities" className="inline-flex min-h-6 items-center hover:text-pine-700">Opportunities</Link>
+                <Link href="/opportunities" className="inline-flex min-h-6 items-center hover:text-navy-700">Opportunities</Link>
                 <Icon name="chevronRight" className="size-3.5 text-ink-400" />
               </li>
               <li aria-current="page" className="font-medium text-ink-900">{deal.name}</li>
@@ -139,7 +139,7 @@ export default async function DealPage({ params }: PageProps<"/opportunities/[sl
                 {deal.useOfFunds.map((u, i) => (
                   <div
                     key={u.label}
-                    className={["bg-pine-800", "bg-pine-500", "bg-lime-400", "bg-pine-300"][i % 4]}
+                    className={["bg-navy-800", "bg-navy-500", "bg-green-400", "bg-navy-300"][i % 4]}
                     style={{ width: `${u.percent}%` }}
                   />
                 ))}
@@ -148,7 +148,7 @@ export default async function DealPage({ params }: PageProps<"/opportunities/[sl
                 {deal.useOfFunds.map((u, i) => (
                   <li key={u.label} className="flex items-start gap-2.5 text-sm">
                     <span
-                      className={`mt-1 size-2.5 shrink-0 rounded-sm ${["bg-pine-800", "bg-pine-500", "bg-lime-400", "bg-pine-300"][i % 4]}`}
+                      className={`mt-1 size-2.5 shrink-0 rounded-sm ${["bg-navy-800", "bg-navy-500", "bg-green-400", "bg-navy-300"][i % 4]}`}
                       aria-hidden="true"
                     />
                     <span>
@@ -172,7 +172,7 @@ export default async function DealPage({ params }: PageProps<"/opportunities/[sl
                 {lockedDocs.map((d) => (
                   <li key={d} className="flex items-center justify-between gap-4 py-3.5">
                     <span className="flex items-center gap-3 text-sm text-ink-900">
-                      <Icon name="document" className="size-4 text-lime-500" />
+                      <Icon name="document" className="size-4 text-green-500" />
                       {d}
                     </span>
                     <Icon name="lock" className="size-4 text-ink-400" />
@@ -219,7 +219,7 @@ export default async function DealPage({ params }: PageProps<"/opportunities/[sl
         <Container>
           <div className="flex items-end justify-between gap-4">
             <h2 id="related-title" className="text-2xl font-semibold sm:text-3xl">Other open opportunities</h2>
-            <Link href="/opportunities" className="hidden text-sm font-semibold text-pine-700 hover:text-pine-900 sm:block">
+            <Link href="/opportunities" className="hidden text-sm font-semibold text-navy-700 hover:text-navy-900 sm:block">
               View all
             </Link>
           </div>

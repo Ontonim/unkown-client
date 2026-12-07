@@ -15,16 +15,17 @@ export default function WalletPage() {
       <AppPageTitle>Wallet</AppPageTitle>
       <PullToRefresh>
         <div className="mt-0 space-y-8 lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0">
-          <div className="space-y-4">
+          <div className="space-y-2">
             <Suspense fallback={<BalanceRowsSkeleton />}>
               <SignedIn path="/app/wallet">{() => <BalanceRows />}</SignedIn>
             </Suspense>
+            {/* A setting, used rarely: a quiet link here, and a row in Account. */}
             <Link
               href="/app/wallet/addresses"
-              className="flex min-h-14 items-center justify-between gap-4 rounded-2xl border border-sand-200 px-5 text-sm font-medium text-ink-900 transition-colors hover:border-pine-300 hover:bg-pine-50/60"
+              className="inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-navy-700 underline-offset-4 hover:underline"
             >
-              Withdrawal addresses
-              <Icon name="arrowRight" className="size-4 text-pine-500" />
+              Manage withdrawal addresses
+              <Icon name="chevronRight" className="size-4" />
             </Link>
           </div>
           <Suspense fallback={<RecentActivitySkeleton />}>

@@ -6,7 +6,7 @@ import { useSiteHeader } from "@/hooks/layout/useSiteHeader";
 import { audienceOf } from "@/lib/navigation/audience";
 import { brand, companyNav, nav } from "@/data/site";
 import type { NavItem } from "@/types/shared";
-import { Icon, Monogram, ButtonLink, Container } from "@/components/ui";
+import { Icon, Logo, ButtonLink, Container } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 /** Section links (with #) are never "current"; the company overview is current only on /companies itself. */
@@ -51,9 +51,8 @@ export function SiteHeader({ pathname, signedIn }: { pathname: string | null; si
       >
         <Container className="flex h-16 items-center justify-between gap-6">
           <div className="flex min-w-0 items-center gap-5">
-            <Link href={home} className="flex shrink-0 items-center gap-2.5" aria-label={`${brand.name} home`}>
-              <Monogram />
-              <span className="text-lg font-bold tracking-[-0.03em] text-ink-900">{brand.name}</span>
+            <Link href={home} className="flex shrink-0 items-center" aria-label={`${brand.name} home`}>
+              <Logo priority />
             </Link>
             <AudienceSwitch audience={audience} className="hidden lg:flex" />
           </div>
@@ -69,7 +68,7 @@ export function SiteHeader({ pathname, signedIn }: { pathname: string | null; si
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "relative inline-flex h-9 items-center px-3 text-[13.5px] whitespace-nowrap transition-colors",
-                        "after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:bg-pine-900 after:transition-transform after:duration-300",
+                        "after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:bg-navy-900 after:transition-transform after:duration-300",
                         active
                           ? "font-medium text-ink-900 after:scale-x-100"
                           : "text-ink-500 after:scale-x-0 hover:text-ink-900",
@@ -126,7 +125,7 @@ export function SiteHeader({ pathname, signedIn }: { pathname: string | null; si
         aria-hidden="true"
         onClick={closeMenu}
         className={cn(
-          "fixed inset-0 z-[60] bg-pine-950/40 transition-opacity duration-300 xl:hidden",
+          "fixed inset-0 z-[60] bg-navy-950/40 transition-opacity duration-300 xl:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -178,7 +177,7 @@ export function SiteHeader({ pathname, signedIn }: { pathname: string | null; si
                       </span>
                       <span className="mt-0.5 block text-sm text-ink-500">{item.description}</span>
                     </span>
-                    {active && <span className="size-1.5 shrink-0 self-center bg-pine-900" aria-hidden="true" />}
+                    {active && <span className="size-1.5 shrink-0 self-center bg-navy-900" aria-hidden="true" />}
                   </Link>
                 </li>
               );

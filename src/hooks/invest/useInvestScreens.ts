@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCancelInvestment, useEstimate, useStartInvestment } from "@/hooks/invest/useInvest";
 import { useCountdown } from "@/hooks/shared/useCountdown";
 import { useIdempotencyKey } from "@/hooks/shared/useIdempotencyKey";
@@ -36,6 +36,17 @@ export const UNSURE = new Set(["network_error", "timeout", "server_error", "unex
 
 /** The id of the risk checkbox on the review, focused when it wasn't ticked. */
 export const RISK_BOX_ID = "invest-risk";
+
+/** The review is `?step=review`, so the browser's Back returns to the form with the choices kept. */
+export const REVIEW_STEP = "review";
+
+/** The current URL with `?step=review` added or taken away, keeping any other parameters. */
+function urlWithStep(review: boolean) {
+  const url = new URL(window.location.href);
+  if (review) url.searchParams.set("step", REVIEW_STEP);
+  else url.searchParams.delete("step");
+  return url.pathname + url.search + url.hash;
+}
 
 export const UNSURE_MESSAGE = "We couldn't confirm your investment. Try again: if it already went through, you'll see it here, and it won't be invested twice.";
 
@@ -90,6 +101,31 @@ export function useInvestFlow(product: ProductDetail, summary: WalletSummary) {
   const { invest, pending: investing } = useStartInvestment();
   const idempotency = useIdempotencyKey();
   const asked = useRef(0);
+  const params = useSearchParams();
+  const reviewInUrl = params.get("step") === REVIEW_STEP;
+  // True once this screen added the review to the history, so leaving it can go back.
+  const pushedReview = useRef(false);
+  // True between leaving the review with Back and the URL dropping ?step=review.
+  const goingBack = useRef(false);
+
+  // The review shows while the URL says so. Once the URL has caught up with it, losing
+  // ?step=review (the browser's Back) returns to the form, with the plan and amount kept.
+  const [reviewSeenInUrl, setReviewSeenInUrl] = useState(false);
+  if (stage.name === "review" && reviewInUrl && !reviewSeenInUrl) setReviewSeenInUrl(true);
+  if (stage.name === "review" && !reviewInUrl && reviewSeenInUrl) {
+    setReviewSeenInUrl(false);
+    setStage({ name: "form" });
+    setFields({});
+    setError(null);
+    setNotice(null);
+  }
+
+  // Opened on ?step=review (a reload, or Forward after Back): there is no review to show, so
+  // the URL says the form. The review is asked for again from the form.
+  useEffect(() => {
+    if (!reviewInUrl) goingBack.current = false;
+    else if (stage.name === "form" && !goingBack.current) window.history.replaceState(null, "", urlWithStep(false));
+  }, [stage.name, reviewInUrl]);
 
   const lockDays = plan ? lockFor(plan, lowRiskLock) : null;
   const cents = parseAmount(amountText);
@@ -154,7 +190,7 @@ export function useInvestFlow(product: ProductDetail, summary: WalletSummary) {
     const res = await estimate(product.slug, plan, lockDays, amount);
     setReviewing(false);
     if (!res.ok) {
-      setStage({ name: "form" });
+      if (stage.name === "review") leaveReview();
       if (res.error.fields?.amount) return setFields({ amount: res.error.fields.amount });
       return setError(res.error.message);
     }
@@ -162,6 +198,24 @@ export function useInvestFlow(product: ProductDetail, summary: WalletSummary) {
     setAcceptedRisk(false);
     setNotice(message);
     setStage({ name: "review", estimate: res.data });
+    // Already on the review (a new amount after "only this much space is left"): no new history entry.
+    if (new URLSearchParams(window.location.search).get("step") !== REVIEW_STEP) {
+      window.history.pushState(null, "", urlWithStep(true));
+      pushedReview.current = true;
+    }
+  }
+
+  /** From the review back to the form: Back when the review added a history entry, so Back later leaves Invest. */
+  function leaveReview() {
+    setReviewSeenInUrl(false);
+    setStage({ name: "form" });
+    if (pushedReview.current) {
+      pushedReview.current = false;
+      goingBack.current = true;
+      window.history.back();
+    } else if (new URLSearchParams(window.location.search).get("step") === REVIEW_STEP) {
+      window.history.replaceState(null, "", urlWithStep(false));
+    }
   }
 
   async function review(e: FormEvent) {
@@ -215,11 +269,11 @@ export function useInvestFlow(product: ProductDetail, summary: WalletSummary) {
       return openReview(spaceLeftCents, `Only ${money(spaceLeftCents)} of space is left. We've changed your amount to ${money(spaceLeftCents)}.`);
     }
     if (code === "below_minimum" || code === "above_maximum" || code === "validation_failed") {
-      setStage({ name: "form" });
+      leaveReview();
       return res.error.fields?.amount ? setFields({ amount: res.error.fields.amount }) : setError(message);
     }
     if (code === "insufficient_funds") {
-      setStage({ name: "form" });
+      leaveReview();
       setError(message);
       // The balance changed somewhere else: show the new one.
       return router.refresh();
@@ -264,7 +318,7 @@ export function useInvestFlow(product: ProductDetail, summary: WalletSummary) {
       setError(null);
       setNotice(null);
       setFields({});
-      setStage({ name: "form" });
+      leaveReview();
     },
   };
 }

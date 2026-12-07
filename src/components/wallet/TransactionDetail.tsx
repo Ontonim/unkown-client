@@ -88,13 +88,13 @@ export function TransactionDetail({ tx }: { tx: WalletTransaction }) {
       {tx.investmentId && (
         <Link
           href={investmentHref(tx.investmentId)}
-          className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-sand-200 px-4 py-3 text-sm font-semibold text-ink-900 transition-colors hover:border-pine-300 hover:bg-pine-50/60"
+          className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-sand-200 px-4 py-3 text-sm font-semibold text-ink-900 transition-colors hover:border-navy-300 hover:bg-navy-50/60"
         >
           <span className="flex items-center gap-3">
-            <Icon name="chart" className="size-5 text-pine-700" />
+            <Icon name="chart" className="size-5 text-navy-700" />
             View the investment
           </span>
-          <Icon name="chevronRight" className="size-4 text-pine-500" />
+          <Icon name="chevronRight" className="size-4 text-navy-500" />
         </Link>
       )}
     </div>

@@ -67,7 +67,7 @@ export function ageOn(dateOfBirth: string, today: Date): number {
 export function checkPersonal(input: Partial<KycPersonal> | null | undefined, today = new Date()) {
   const fields: Record<string, string> = {};
   if (!isFilled(input?.fullName)) fields.fullName = "Enter your full name as it appears on your ID.";
-  if (!isCalendarDate(input?.dateOfBirth)) fields.dateOfBirth = "Enter your date of birth, for example 21 4 1990.";
+  if (!isCalendarDate(input?.dateOfBirth)) fields.dateOfBirth = "Enter your date of birth, for example 21 04 1990.";
   else if (ageOn(input.dateOfBirth, today) < MIN_AGE) fields.dateOfBirth = `You must be ${MIN_AGE} or over to invest.`;
   else if (ageOn(input.dateOfBirth, today) > 120) fields.dateOfBirth = "Check the year of your date of birth.";
   if (!isCountryCode(input?.nationality)) fields.nationality = "Choose your nationality.";
@@ -83,14 +83,14 @@ export function checkAddress(input: Partial<KycAddress> | null | undefined) {
   return fields;
 }
 
-/** Photos are made smaller in the browser before upload; this is the most one may be after that. */
+/** Photos are taken with the camera and saved as JPEGs of at most 2000px; this is the most one may be. */
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 
 /** A problem with a photo, or null when it can be sent. */
 export function checkPhoto(file: { size: number; type: string } | null | undefined, what: string): string | null {
-  if (!file || file.size === 0) return `Add a photo of ${what}.`;
-  if (!PHOTO_TYPES.includes(file.type)) return "Use a JPEG, PNG or HEIC photo.";
-  if (file.size > MAX_PHOTO_BYTES) return "This photo is too large. Take it again, or choose a smaller one.";
+  if (!file || file.size === 0) return `Take a photo of ${what}.`;
+  if (!PHOTO_TYPES.includes(file.type)) return "Take the photo again with the camera.";
+  if (file.size > MAX_PHOTO_BYTES) return "This photo is too large. Take it again.";
   return null;
 }

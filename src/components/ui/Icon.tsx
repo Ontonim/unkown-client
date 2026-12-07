@@ -3,6 +3,13 @@ import type { SVGProps } from "react";
 const paths = {
   arrowRight: <path d="M5 12h14m-6-6 6 6-6 6" />,
   arrowDown: <path d="M12 5v14m-6-6 6 6 6-6" />,
+  arrowUp: <path d="M12 19V5m-6 6 6-6 6 6" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5.5M12 7.8v.1" />
+    </>
+  ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   minus: <path d="M6 12h12" />,
   x: <path d="M6 6l12 12M18 6 6 18" />,
@@ -217,19 +224,28 @@ export function Icon({
   );
 }
 
-/** Brand mark: a "V" whose right stroke climbs higher, like a rising line. */
+/**
+ * Brand mark: the Unisonex block icon, six navy blocks forming a "U" and the
+ * green "capital" block lifted above it. From the brand kit (logos/icon.svg).
+ * `inverted` is the version for navy or dark backgrounds (white blocks).
+ */
+const MONOGRAM_BLOCKS: [number, number][] = [
+  [42.39, 64.3],
+  [42.39, 217.66],
+  [42.39, 371.02],
+  [195.75, 371.02],
+  [349.11, 371.02],
+  [349.11, 217.66],
+];
+
 export function Monogram({ className = "size-7", inverted = false }: { className?: string; inverted?: boolean }) {
+  const block = inverted ? "#FFFFFF" : "#0B1F3A";
   return (
-    <svg viewBox="0 0 28 28" aria-hidden="true" className={className}>
-      <rect width="28" height="28" rx="7" fill={inverted ? "#c8f169" : "#0f3326"} />
-      <path
-        d="M7.5 10 13 19.5 20.5 6.5"
-        fill="none"
-        stroke={inverted ? "#0f3326" : "#c8f169"}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg viewBox="0 0 512 512" aria-hidden="true" className={className}>
+      {MONOGRAM_BLOCKS.map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="120.5" height="120.5" rx="21.91" fill={block} />
+      ))}
+      <rect x="349.11" y="20.48" width="120.5" height="120.5" rx="21.91" fill="#10A37F" />
     </svg>
   );
 }
