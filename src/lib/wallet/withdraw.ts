@@ -14,7 +14,7 @@ export type AddressUse = { usable: true; minCents: number } | { usable: false; r
 
 /**
  * Whether money can go to a saved address now: it must have finished its
- * 24-hour cooling-off, and withdrawals must be open for its coin and network.
+ * cooling-off (if the rules set one), and withdrawals must be open for its coin and network.
  */
 export function addressUse(address: WithdrawalAddress, options: DepositOption[], now = new Date()): AddressUse {
   if (address.status !== "ready") return { usable: false, reason: `Ready from ${formatWhen(address.readyAt, now)}` };

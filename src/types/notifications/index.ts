@@ -13,16 +13,32 @@ export type NotificationType =
   | "withdrawal_sent"
   | "withdrawal_rejected"
   | "closing_soon"
+  /** A round: the investment went through. */
+  | "invested"
+  /** A round you invested in stopped taking money. */
+  | "funding_closed"
+  /** A "coming soon" product you asked to hear about is open. */
+  | "product_live"
   | "company_update"
   | "new_device"
+  /** Investor teams. */
+  | "team_invite"
+  | "team_join_request"
+  | "team_request_approved"
+  | "team_request_rejected"
+  | "team_removed"
+  | "team_role_changed"
+  | "team_leader_changed"
+  | "team_closed"
   /** A type this version of the app doesn't know yet: shown, and it opens its link if the link is known. */
   | "other";
 
-/** Where tapping a notification goes (flow F11). `id` is a product slug, an investment id or a transaction id. */
+/** Where tapping a notification goes (flow F11). `id` is a product or team slug, an investment id or a transaction id. */
 export type NotificationLink =
   | { kind: "product"; id: string }
   | { kind: "investment"; id: string }
   | { kind: "transaction"; id: string }
+  | { kind: "team"; id: string }
   | { kind: "kyc" }
   | { kind: "security" }
   | { kind: "none" };

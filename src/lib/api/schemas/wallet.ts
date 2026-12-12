@@ -3,6 +3,9 @@ import type {
   CryptoTransfer,
   DepositAddress,
   DepositOption,
+  DepositRequest,
+  DepositSubmitResult,
+  DepositToken,
   PendingConfirmation,
   WalletTransaction,
   WithdrawalAddress,
@@ -20,6 +23,7 @@ import {
   object,
   oneOf,
   string,
+  withDefault,
   type DecodeFailure,
   type Decoder,
 } from "@/lib/api/decode";
@@ -68,6 +72,46 @@ export const depositAddress: Decoder<DepositAddress> = object({
   minDepositCents: integer,
   confirmationsRequired: nullable(integer),
 });
+
+/** 37b. A deposit request: our address and the amount to send, for 10 minutes. */
+export const depositRequest: Decoder<DepositRequest> = object({
+  id: string,
+  asset,
+  network,
+  address: string,
+  amountCents: integer,
+  exactCents: integer,
+  exactAmount: string,
+  status: oneOf(["open", "paid", "expired", "cancelled"] as const),
+  expiresAt: isoDateTime,
+  createdAt: isoDateTime,
+  paidAt: withDefault(nullable(isoDateTime), null),
+  transactionId: withDefault(nullable(string), null),
+  txHash: withDefault(nullable(string), null),
+  explorerUrl: withDefault(nullable(string), null),
+  failCode: withDefault(nullable(string), null),
+  failNote: withDefault(nullable(string), null),
+  refCode: withDefault(nullable(string), null),
+});
+
+/** 37a. The secret token for one deposit. */
+export const depositToken: Decoder<DepositToken> = object({
+  token: string,
+  network,
+  asset,
+  expiresAt: isoDateTime,
+  minDepositCents: integer,
+});
+
+/** 37c. The answer to Submit. */
+export const depositSubmit: Decoder<DepositSubmitResult> = object({
+  result: oneOf(["paid", "checking", "failed", "review"] as const),
+  code: withDefault(nullable(string), null),
+  message: withDefault(nullable(string), null),
+  request: depositRequest,
+});
+
+export const currentDepositRequest: Decoder<{ request: DepositRequest | null }> = object({ request: nullable(depositRequest) });
 
 const cryptoTransfer: Decoder<CryptoTransfer> = object({
   asset: string,

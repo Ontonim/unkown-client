@@ -52,6 +52,34 @@ These objects appear in several feature files. The fields are the same everywher
 | `unitsSold30d` | Units sold in the last 30 days, from sales data |
 | `campaign.poolCents` | Money invested and not yet paid out or cancelled. The product page's `limits.spaceLeftCents` is `targetCapCents − poolCents` |
 | `watched` | Whether this investor saved it. `false` when signed out |
+| `funding` | `null` for a classic product. For a **funding round**, see below |
+
+`funding` for a funding round (a project that raises money in a fixed window,
+with one plan):
+
+```json
+{
+  "model": "round",
+  "plan": "low_risk",
+  "ownContributionCents": 2000000,
+  "fixedReturnPercent": 6.5,
+  "slotHours": [],
+  "workEndsAt": "2026-12-30T00:00:00Z",
+  "payoutAt": "2026-12-31T00:00:00Z",
+  "releasedAt": null
+}
+```
+
+| Field | Notes |
+| --- | --- |
+| `plan` | The round's one plan |
+| `ownContributionCents` | The company's own money in the project; `null` when not given. The app shows own + `targetCapCents` = project total |
+| `fixedReturnPercent` | Low risk only: the fixed return paid on `payoutAt`. `null` for High risk |
+| `slotHours` | High risk only: the slots to choose from, in hours (4, 8, 12, 16, 24). Each slot's result is set by the company and **never sent** before it ends |
+| `workEndsAt`, `payoutAt` | Low risk only |
+| `releasedAt` | When the money was sent to the company; `null` before |
+
+A round has `estimate: null`.
 
 ### Investment (Portfolio, investment page, invest success)
 
@@ -73,9 +101,17 @@ These objects appear in several feature files. The fields are the same everywher
   "currentValueCents": 101150,
   "result": null,
   "renewedFromId": null,
-  "renewedToId": null
+  "renewedToId": null,
+  "round": null
 }
 ```
+
+`round` is `null` for a classic investment. For a funding round it is
+`{ "slotHours": 8, "returnPercent": null, "resultAt": "2026-12-09T23:00:00Z" }`:
+`slotHours` is `null` for Low risk; `returnPercent` is the locked percent,
+**`null` for High risk until `resultAt` passes**; `resultAt` equals
+`maturesAt`. A round investment has no fee, never auto-renews, and
+`currentValueCents` stays at `amountCents` until payout.
 
 `result` is `null` until payout, then:
 

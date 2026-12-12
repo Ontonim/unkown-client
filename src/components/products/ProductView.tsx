@@ -13,10 +13,14 @@ import { cn } from "@/lib/utils/cn";
 import type { Plan } from "@/types/investment";
 import { planLabels } from "./planLabels";
 import { LiveFunding } from "./LiveFunding";
+import { RoundCard } from "./RoundCard";
 import { ProductTabs } from "./ProductTabs";
 import { UnitValueChart } from "./UnitValueChart";
 import { CompanyLogo, ProductImage } from "./Visuals";
 import { WatchButton } from "./WatchButton";
+import { Gallery } from "./Gallery";
+import { NotifyButton } from "./NotifyButton";
+import { OpensIn } from "./OpensIn";
 
 function Metric({ label, value }: { label: string; value: string | null }) {
   return (
@@ -33,6 +37,16 @@ function Metric({ label, value }: { label: string; value: string | null }) {
 function InvestAction({ product, kycStatus, dark = false }: { product: ProductDetail; kycStatus: KycStatus; dark?: boolean }) {
   const reason = closedReason(product);
   const note = dark ? "text-center text-xs text-navy-100" : "text-center text-xs text-ink-500";
+  if (product.campaign.status === "scheduled")
+    return (
+      <>
+        <p className={cn("rounded-full px-5 py-3 text-center text-sm font-semibold", dark ? "bg-white/10 text-white" : "bg-sand-100 text-ink-900")}>
+          Coming soon · <OpensIn startsAt={product.campaign.startsAt} />
+        </p>
+        <NotifyButton slug={product.slug} name={product.name} watched={product.watched} dark={dark} className="w-full" />
+        <p className={note}>We&apos;ll notify you in the app the moment it opens.</p>
+      </>
+    );
   if (reason)
     return (
       <p className={cn("rounded-full px-5 py-3 text-center text-sm font-medium", dark ? "bg-white/10 text-white" : "bg-sand-100 text-ink-700")}>{reason}</p>
@@ -105,6 +119,7 @@ export function ProductView({
             </p>
           </div>
         </header>
+        <Gallery images={product.images} name={product.name} />
 
         <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-sand-200 py-4 sm:grid-cols-4">
           <Metric label="Sold in 30 days" value={count(m.unitsSold30d)} />
@@ -113,9 +128,12 @@ export function ProductView({
           <Metric label="Profit margin" value={m.marginPercent === null ? null : `${m.marginPercent}%`} />
         </dl>
 
-        <div className="mt-5">
-          <UnitValueChart slug={product.slug} initial={unitValue} live={product.live} />
-        </div>
+        {/* Unit value belongs to the classic model; a round has none. */}
+        {!product.funding && (
+          <div className="mt-5">
+            <UnitValueChart slug={product.slug} initial={unitValue} live={product.live} />
+          </div>
+        )}
 
         {/* Funding on phones; on desktop it sits in the right column. */}
         <BrandPanel className="mt-5 rounded-3xl lg:hidden">
@@ -124,7 +142,7 @@ export function ProductView({
           </section>
         </BrandPanel>
 
-        <PlanOptions product={product} />
+        {product.funding ? <RoundCard product={product} round={product.funding} /> : <PlanOptions product={product} />}
 
         <div className="mt-6">
           <ProductTabs product={product} canAsk={kycStatus === "approved"} initialTab={initialTab} />

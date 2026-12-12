@@ -61,7 +61,7 @@ describe("useLoginForm", () => {
   it("asks for both fields before signing in", async () => {
     const { result } = renderHook(() => useLoginForm());
     await act(() => result.current.handleSubmit(submitEvent()));
-    expect(result.current.error).toBe("Enter your username and password.");
+    expect(result.current.error).toBe("Enter your username or mobile number, and your password.");
     expect(signIn).not.toHaveBeenCalled();
   });
 

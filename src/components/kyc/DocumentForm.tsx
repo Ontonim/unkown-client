@@ -5,6 +5,7 @@ import { nextAfter, pathFor } from "@/lib/kyc/steps";
 import type { KycDocumentType, KycState } from "@/types/kyc";
 import { ButtonLink, ChoiceCard, FormError, Icon, StickyActionBar, SubmitButton, type IconName } from "@/components/ui";
 import { CameraCapture, type Shot } from "./CameraCapture";
+import { PhotoTips } from "./PhotoTips";
 
 const types: Array<{ id: KycDocumentType; label: string; inSentence: string; note: string; icon: IconName }> = [
   { id: "passport", label: "Passport", inSentence: "passport", note: "1 photo: the page with your photo", icon: "globe" },
@@ -35,7 +36,7 @@ export function DocumentForm({ state }: { state: KycState }) {
       {formError && <FormError>{formError}</FormError>}
 
       {saved && !front && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-sand-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-3xl border border-green-200 bg-green-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 text-sm text-ink-700">
             <Icon name="check" className="mt-0.5 size-4 shrink-0 text-success-700" />
             Your {types.find((t) => t.id === saved.type)?.inSentence} is saved. Take new photos only to replace it.
@@ -70,10 +71,13 @@ export function DocumentForm({ state }: { state: KycState }) {
 
       <div>
         <h2 className="text-[15px] font-semibold text-ink-900">Take the photos</h2>
-        <ul className="mt-2 space-y-1 text-[13px] text-ink-500 sm:text-xs">
-          <li>Lay it flat on a dark surface, in good light.</li>
-          <li>All four corners in the frame, no glare, no fingers over the writing.</li>
-        </ul>
+        <PhotoTips
+          tips={[
+            ["sparkle", "Good light, flat on a dark surface"],
+            ["layers", "All four corners inside the frame"],
+            ["eyeOff", "No glare or fingers over the writing"],
+          ]}
+        />
         <div className="mt-4">
         <CameraCapture
           key={type}

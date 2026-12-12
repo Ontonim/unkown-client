@@ -6,7 +6,8 @@ import { integer, map, nullable, object, string, withDefault } from "@/lib/api/d
 import { invalid } from "@/lib/api/errors";
 import { clearPendingMobile, readPendingMobile, savePendingMobile, saveTokens } from "@/lib/api/cookies";
 import { tokenResponse } from "@/lib/api/schemas/account";
-import type { ActionResult, ApiError } from "@/types/shared";
+import { availability } from "@/lib/api/schemas/availability";
+import type { ActionResult, ApiError, Availability } from "@/types/shared";
 import type { PhoneChallenge, RegisterInput, RegisterResponse, User } from "@/types/auth";
 import { isFilled, isOtp, isUsername, meetsPasswordRules, toBdMobile } from "@/lib/utils/validation";
 
@@ -63,6 +64,19 @@ function friendlier(error: ApiError): ApiError {
     default:
       return error;
   }
+}
+
+/** Asked while the form is typed: POST /auth/availability. */
+export async function checkInvestorAvailability(field: "username" | "mobile", value: string): Promise<ActionResult<Availability>> {
+  const clean = field === "mobile" ? toBdMobile(value) : field === "username" && isUsername(value) ? value.trim().toLowerCase() : null;
+  if (!clean) return { ok: false, error: invalid({}) };
+
+  const res = checked(
+    await universalApi({ endpoint: "/auth/availability", method: "POST", data: { [field]: clean } }),
+    availability,
+    "POST /auth/availability",
+  );
+  return res.ok ? { ok: true, data: res.data } : { ok: false, error: res.error };
 }
 
 export async function registerInvestor(input: RegisterInput): Promise<ActionResult<RegisterResponse>> {

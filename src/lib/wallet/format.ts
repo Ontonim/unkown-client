@@ -1,4 +1,5 @@
 import { currency } from "@/data/site";
+import { APP_TIME_ZONE, zoneDayKey, zoneYear } from "@/lib/utils/time";
 import { formatCents } from "@/lib/utils/format";
 import type { CryptoTransfer, TransactionFilter, TransactionStatus, TransactionType, WalletTransaction } from "@/types/wallet";
 
@@ -57,29 +58,28 @@ export function confirmationsText(crypto: Pick<CryptoTransfer, "confirmations" |
 }
 
 const time = (date: Date, locale: string) =>
-  new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(date).replace(/\s?AM$/, " am").replace(/\s?PM$/, " pm");
+  new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: APP_TIME_ZONE }).format(date).replace(/\s?AM$/, " am").replace(/\s?PM$/, " pm");
 
-const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+const dayKey = zoneDayKey;
+
+/** "14 Dec", with the year when it isn't this year in Bangladesh. */
+const shortDay = (date: Date, now: Date, locale: string) =>
+  new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(zoneYear(date) === zoneYear(now) ? {} : { year: "numeric" }), timeZone: APP_TIME_ZONE }).format(date);
 
 /**
- * A moment the investor waits for, in their time zone: "3:17 pm today",
+ * A moment the investor waits for, in Bangladesh time: "3:17 pm today",
  * "3:17 pm tomorrow", or "3:17 pm, 14 Dec".
  */
 export function formatWhen(iso: string, now = new Date(), locale = currency.locale): string {
   const date = new Date(iso);
-  const tomorrow = new Date(now);
-  tomorrow.setDate(now.getDate() + 1);
+  const tomorrow = new Date(now.getTime() + 86_400_000);
   if (dayKey(date) === dayKey(now)) return `${time(date, locale)} today`;
   if (dayKey(date) === dayKey(tomorrow)) return `${time(date, locale)} tomorrow`;
-  const sameYear = date.getFullYear() === now.getFullYear();
-  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(date);
-  return `${time(date, locale)}, ${day}`;
+  return `${time(date, locale)}, ${shortDay(date, now, locale)}`;
 }
 
 /** "28 Nov, 3:17 pm": when a transaction happened. */
 export function formatStamp(iso: string, now = new Date(), locale = currency.locale): string {
   const date = new Date(iso);
-  const sameYear = date.getFullYear() === now.getFullYear();
-  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(date);
-  return `${day}, ${time(date, locale)}`;
+  return `${shortDay(date, now, locale)}, ${time(date, locale)}`;
 }

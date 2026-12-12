@@ -2,12 +2,28 @@
 
 import Link from "next/link";
 import { useRegisterForm } from "@/hooks/auth/useRegisterForm";
-import { Icon, Field, FormError, SubmitButton, TextInput } from "@/components/ui";
+import { AvailabilityHint, Icon, Field, FormError, SubmitButton, TextInput, errorProps } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 /** Investor accounts only. Companies apply separately at /companies/apply. */
 export function RegisterForm() {
-  const { form, set, error, fieldErrors, showPassword, toggleShowPassword, checks, strength, busy, handleSubmit } = useRegisterForm();
+  const {
+    form,
+    set,
+    error,
+    fieldErrors,
+    leave,
+    usernameState,
+    mobileState,
+    usernameError,
+    mobileError,
+    showPassword,
+    toggleShowPassword,
+    checks,
+    strength,
+    busy,
+    handleSubmit,
+  } = useRegisterForm();
 
   return (
     <div>
@@ -28,7 +44,12 @@ export function RegisterForm() {
 
       <form onSubmit={handleSubmit} noValidate className="mt-10 space-y-8">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field id="reg-username" label="Username">
+          <Field
+            id="reg-username"
+            label="Username"
+            error={usernameError}
+            hint={!usernameError && usernameState.status !== "idle" && <AvailabilityHint state={usernameState} available="Username is available" />}
+          >
             <TextInput
               id="reg-username"
               autoComplete="username"
@@ -39,11 +60,17 @@ export function RegisterForm() {
               value={form.username}
               onChange={(e) => set("username", e.target.value)}
               placeholder="e.g. amina_rahman"
-              aria-invalid={fieldErrors.username ? true : undefined}
+              onBlur={() => leave("username")}
+              {...errorProps("reg-username", usernameError)}
             />
           </Field>
 
-          <Field id="reg-mobile" label="Mobile number">
+          <Field
+            id="reg-mobile"
+            label="Mobile number"
+            error={mobileError}
+            hint={!mobileError && mobileState.status !== "idle" && <AvailabilityHint state={mobileState} available="Number can be used" />}
+          >
             <TextInput
               id="reg-mobile"
               type="tel"
@@ -52,7 +79,8 @@ export function RegisterForm() {
               value={form.mobile}
               onChange={(e) => set("mobile", e.target.value)}
               placeholder="01712 345678"
-              aria-invalid={fieldErrors.mobile ? true : undefined}
+              onBlur={() => leave("mobile")}
+              {...errorProps("reg-mobile", mobileError)}
             />
           </Field>
 

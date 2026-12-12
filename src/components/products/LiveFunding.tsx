@@ -3,12 +3,14 @@
 import { currency } from "@/data/site";
 import { useLiveFunding } from "@/hooks/browse/useBrowseScreens";
 import { estimateText } from "@/lib/browse/format";
+import { roundCardText } from "@/lib/invest/round";
 import { formatCents } from "@/lib/utils/format";
 import type { ProductDetail } from "@/types/browse";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { planLabels } from "./planLabels";
 import { TimeLeft } from "./TimeLeft";
+import { OpensIn } from "./OpensIn";
 import { FundingBar } from "./Visuals";
 
 /** A value that flashes when it changes. Keyed on the value, so the flash replays. */
@@ -29,11 +31,14 @@ export function LiveFunding({ initial, where }: { initial: ProductDetail; where:
   const { product, updatedAt } = useLiveFunding(initial, where);
 
   const money = (c: number) => formatCents(c, product.campaign.currency);
-  const estimate = estimateText(product.estimate);
+  const round = product.funding;
+  const estimate = round ? roundCardText(round) : estimateText(product.estimate);
   const facts = [
     { label: "Minimum", value: money(product.limits.minInvestmentCents) },
     { label: "Space left", value: money(product.limits.spaceLeftCents), live: true },
-    { label: "Investors' share", value: `${product.investorSharePercent}% of profit` },
+    round
+      ? { label: "Company's own money", value: round.ownContributionCents === null ? "None" : money(round.ownContributionCents) }
+      : { label: "Investors' share", value: `${product.investorSharePercent}% of profit` },
     { label: "Investors", value: product.campaign.investorCount.toLocaleString(currency.locale), live: true },
   ];
 
@@ -41,9 +46,10 @@ export function LiveFunding({ initial, where }: { initial: ProductDetail; where:
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs text-navy-200">Estimated return</p>
+          <p className="text-xs text-navy-200">{round ? (round.plan === "low_risk" ? "Funding round, return range" : "Funding round, slots") : "Estimated return"}</p>
           <p className="tabular mt-0.5 text-3xl font-semibold tracking-[-0.02em] text-green-400">{estimate ?? "Not yet"}</p>
-          {product.estimate && (
+          {round && <p className="mt-0.5 text-xs text-navy-100">{round.plan === "low_risk" ? "The exact percent is in this range and shown on the payout day." : "Estimates in x. Each slot's result, and why, shows when it ends."}</p>}
+          {!round && product.estimate && (
             <p className="mt-0.5 text-xs text-navy-100">
               {product.estimate.basis === "history_90d" ? "Based on the last 90 days." : "Company forecast."} Not guaranteed.
             </p>
@@ -51,7 +57,7 @@ export function LiveFunding({ initial, where }: { initial: ProductDetail; where:
         </div>
         <p className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
           <Icon name="clock" className="size-3.5 text-green-400" />
-          <TimeLeft endsAt={product.campaign.endsAt} />
+          {product.campaign.status === "scheduled" ? <OpensIn startsAt={product.campaign.startsAt} /> : <TimeLeft endsAt={product.campaign.endsAt} />}
         </p>
       </div>
 

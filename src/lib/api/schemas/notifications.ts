@@ -43,8 +43,19 @@ const TYPES: NotificationType[] = [
   "withdrawal_sent",
   "withdrawal_rejected",
   "closing_soon",
+  "invested",
+  "funding_closed",
+  "product_live",
   "company_update",
   "new_device",
+  "team_invite",
+  "team_join_request",
+  "team_request_approved",
+  "team_request_rejected",
+  "team_removed",
+  "team_role_changed",
+  "team_leader_changed",
+  "team_closed",
   "other",
 ];
 
@@ -60,7 +71,7 @@ const link: Decoder<NotificationLink> = map(
   withDefault(object({ kind: withDefault(string, "none"), id: withDefault(nullable(string), null) }), { kind: "none", id: null }),
   ({ kind, id }): NotificationLink => {
     if (kind === "kyc" || kind === "security") return { kind };
-    if ((kind === "product" || kind === "investment" || kind === "transaction") && id !== null && SAFE_ID.test(id)) return { kind, id };
+    if ((kind === "product" || kind === "investment" || kind === "transaction" || kind === "team") && id !== null && SAFE_ID.test(id)) return { kind, id };
     return { kind: "none" };
   },
 );

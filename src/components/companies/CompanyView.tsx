@@ -1,10 +1,13 @@
 import { currency } from "@/data/site";
 import { categoryLabel, countriesText } from "@/lib/browse/format";
+import { percentText } from "@/lib/invest/round";
+import { planLabels } from "@/components/products/planLabels";
 import { formatCents, formatShortDate } from "@/lib/utils/format";
 import type { CompanyDetail } from "@/types/browse";
 import { BackLink } from "@/components/app-shell/BackLink";
 import { ProductGrid } from "@/components/products/ProductCard";
 import { CompanyLogo } from "@/components/products/Visuals";
+import { CompanyContact, CompanyDocuments, CompanyFacts, Leadership, TrustChecks } from "./CompanyTrust";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -87,11 +90,15 @@ export function CompanyView({ company }: { company: CompanyDetail }) {
                 </span>
               )}
             </div>
+            {company.tagline && <p className="mt-1 text-[15px] text-ink-700">{company.tagline}</p>}
             <p className="mt-1 text-sm text-ink-500">
               {categoryLabel(company.category)}
               {company.foundedYear && <> · Founded {company.foundedYear}</>}
             </p>
-            <p className="mt-0.5 text-sm text-ink-500">Operates in {countriesText(company.countries, 4)}</p>
+            <p className="mt-0.5 text-sm text-ink-500">
+              {company.address.city && <>Based in {company.address.city} · </>}
+              Operates in {countriesText(company.countries, 4)}
+            </p>
           </div>
         </header>
       </div>
@@ -103,19 +110,17 @@ export function CompanyView({ company }: { company: CompanyDetail }) {
         <Figure label="Investors" value={company.investorCount.toLocaleString(currency.locale)} />
       </dl>
 
+      <TrustChecks company={company} />
+
       <section aria-labelledby="about-title" className="space-y-3">
         <h2 id="about-title" className="text-lg font-semibold text-ink-900">About</h2>
         <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink-700">{company.about}</p>
-        <dl className="divide-y divide-sand-200 border-y border-sand-200 text-sm">
-          {company.employees !== null && (
-            <div className="flex justify-between gap-4 py-3"><dt className="text-ink-500">Employees</dt><dd className="tabular font-medium text-ink-900">{company.employees.toLocaleString(currency.locale)}</dd></div>
-          )}
-          {company.salesChannels.length > 0 && (
-            <div className="flex justify-between gap-4 py-3"><dt className="text-ink-500">Sells through</dt><dd className="text-right font-medium text-ink-900">{company.salesChannels.join(", ")}</dd></div>
-          )}
-          <div className="flex justify-between gap-4 py-3"><dt className="text-ink-500">Documents</dt><dd className="font-medium text-ink-900">{company.documents.length} shared</dd></div>
-        </dl>
+        <CompanyFacts company={company} />
       </section>
+
+      <Leadership company={company} />
+
+      <CompanyContact company={company} />
 
       <section aria-labelledby="revenue-title" className="rounded-2xl border border-sand-200 p-4">
         <h2 id="revenue-title" className="text-sm font-semibold text-ink-900">Revenue over 12 months</h2>
@@ -125,13 +130,36 @@ export function CompanyView({ company }: { company: CompanyDetail }) {
       </section>
 
       <section aria-labelledby="live-title" className="space-y-3">
-        <h2 id="live-title" className="text-lg font-semibold text-ink-900">Open for investment</h2>
+        <h2 id="live-title" className="text-lg font-semibold text-ink-900">Open, coming soon and in progress</h2>
         {company.liveCampaigns.length > 0 ? (
           <ProductGrid products={company.liveCampaigns} />
         ) : (
           <p className="text-sm text-ink-500">Nothing open right now.</p>
         )}
       </section>
+
+      {company.pastRounds.length > 0 && (
+        <section aria-labelledby="past-title" className="space-y-3">
+          <h2 id="past-title" className="text-lg font-semibold text-ink-900">Past rounds</h2>
+          <ul className="divide-y divide-sand-200 rounded-2xl border border-sand-200">
+            {company.pastRounds.map((r) => (
+              <li key={`${r.productName}-${r.closedAt}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm">
+                <span>
+                  <span className="block font-medium text-ink-900">{r.productName}</span>
+                  <span className="block text-xs text-ink-500">
+                    {planLabels[r.plan]} · finished {formatShortDate(r.closedAt)} · raised {formatCents(r.raisedCents, company.currency)}
+                  </span>
+                </span>
+                <span className="tabular text-ink-500">
+                  {r.actualPercent === null ? "Paid per slot" : <>Paid <span className="font-semibold text-ink-900">{percentText(r.actualPercent, true)}</span></>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <CompanyDocuments company={company} />
 
       <section aria-labelledby="track-title" className="space-y-3">
         <h2 id="track-title" className="text-lg font-semibold text-ink-900">Track record</h2>

@@ -15,10 +15,37 @@ export type SalesRange = "30D" | "6M" | "12M";
 /** A paged list (contract rule 7). */
 export type Page<T> = { data: T[]; nextCursor: string | null };
 
+/**
+ * A funding round (01, "Funding round"): one project with set dates and one
+ * plan. Low risk pays a fixed percent on the payout day; High risk pays each
+ * slot's result when it ends, a result investors only learn then.
+ */
+export type RoundInfo = {
+  model: "round";
+  plan: Plan;
+  /** The company's own money in the project, shown next to the target. */
+  ownContributionCents: number | null;
+  /** Low risk only: the range the return falls in. The exact percent stays hidden until payout. */
+  returnRange: { minPercent: number; maxPercent: number } | null;
+  /** High risk only: the slot lengths, in hours. */
+  slotHours: number[];
+  /** High risk only: each slot's estimate, as a multiple of the money (0x to 4x; 1x = money back). */
+  slots: RoundSlotRange[];
+  workEndsAt: string | null;
+  payoutAt: string | null;
+  releasedAt: string | null;
+};
+
+/** A High risk slot's estimate: $100 at 0.5x to 1.5x comes back as $50 to $150. */
+export type RoundSlotRange = { slotHours: number; minX: number; maxX: number };
+
 export type ProductSummary = {
   slug: string;
   name: string;
+  /** The cover image (the first of `images`). */
   imageUrl: string | null;
+  /** Up to 6 images, the cover first. */
+  images: string[];
   category: string;
   company: { slug: string; name: string; logoUrl: string | null; countries: string[] };
   plans: Plan[];
@@ -34,6 +61,8 @@ export type ProductSummary = {
     endsAt: string;
   };
   watched: boolean;
+  /** Set when the product is a funding round; `null` for the classic model. */
+  funding: RoundInfo | null;
 };
 
 export type DocumentRef = { id: string; title: string; type: string; sizeBytes: number };
@@ -94,7 +123,32 @@ export type Question = {
   answer: { body: string; answeredAt: string } | null;
 };
 
-export type CompanyDetail = {
+/** What Unisonex checked about a company; each shows as a tick on its page. */
+export type TrustCheck = "registration" | "tax" | "address" | "owner_identity" | "bank_account" | "financials" | "site_visit";
+
+export type SocialNetwork = "linkedin" | "facebook" | "instagram" | "youtube" | "x";
+
+/** The company's trust profile: legal identity, where to reach it, who runs it. The tax number is never sent. */
+export type CompanyTrust = {
+  legalName: string | null;
+  tagline: string | null;
+  legalStructure: string | null;
+  registrationNumber: string | null;
+  tradeLicenseNumber: string | null;
+  website: string | null;
+  address: { line: string | null; city: string | null; postalCode: string | null; country: string | null };
+  contactEmail: string | null;
+  contactPhone: string | null;
+  socialLinks: Partial<Record<SocialNetwork, string>>;
+  leaders: Array<{ name: string; role: string; linkedinUrl: string | null }>;
+  certifications: string[];
+  annualRevenueCents: number | null;
+  auditor: string | null;
+  bankName: string | null;
+  trustChecks: TrustCheck[];
+};
+
+export type CompanyDetail = CompanyTrust & {
   slug: string;
   name: string;
   logoUrl: string | null;
@@ -120,6 +174,8 @@ export type CompanyDetail = {
     actualPercent: number;
     closedAt: string;
   }>;
+  /** Funding rounds that are finished: every investor was paid. `actualPercent` is null for High risk (each slot had its own). */
+  pastRounds: Array<{ productName: string; plan: Plan; raisedCents: number; actualPercent: number | null; closedAt: string }>;
   documents: DocumentRef[];
   following: boolean;
 };

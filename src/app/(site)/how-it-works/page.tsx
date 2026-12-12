@@ -34,7 +34,7 @@ const journeys: Journey[] = [
         title: "We invest it for you",
         time: "At close",
         body: "Add money to escrow. When the round closes, we invest it in the business with other investors' money, under one agreement.",
-        detail: ["USDT or USDC into escrow", "Full refund if the round fails", "Your share confirmed in writing"],
+        detail: ["USDT into escrow", "Full refund if the round fails", "Your share confirmed in writing"],
       },
       {
         title: "Track and get paid",

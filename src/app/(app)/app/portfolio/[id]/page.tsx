@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getInvestment, getInvestmentEvents } from "@/lib/api/portfolio-data";
+import { getInvestment, getInvestmentEvents, getInvestmentProgress } from "@/lib/api/portfolio-data";
 import { isInvestmentId } from "@/lib/portfolio/portfolio";
 import { AppPage } from "@/components/app-shell/AppShell";
 import { BackLink } from "@/components/app-shell/BackLink";
@@ -38,11 +38,11 @@ async function InvestmentLoader({ params }: { params: PageProps<"/app/portfolio/
 }
 
 async function InvestmentData({ id }: { id: string }) {
-  const [investment, events] = await Promise.all([getInvestment(id), getInvestmentEvents(id)]);
+  const [investment, events, progress] = await Promise.all([getInvestment(id), getInvestmentEvents(id), getInvestmentProgress(id)]);
   if (!investment.ok) {
     if (investment.status === 404) notFound();
     return <ErrorState title="This investment didn't load" message={investment.error.message} />;
   }
   // The timeline is extra: if only it fails, the rest of the page still shows.
-  return <InvestmentView initial={investment.data} events={events.ok ? events.data : null} />;
+  return <InvestmentView initial={investment.data} events={events.ok ? events.data : null} progress={progress.ok ? progress.data : null} />;
 }

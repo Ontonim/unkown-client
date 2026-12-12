@@ -88,3 +88,56 @@ export function depositUpdates(latest: WalletTransaction[], sinceIso: string) {
     received: deposits.filter((tx) => tx.status === "completed" && Date.parse(tx.completedAt ?? tx.createdAt) >= since),
   };
 }
+
+/** "482U1j3A62" → "482U 1j3A 62": easier to read out to the admin. */
+export const formatRefCode = (code: string) => code.replace(/(.{4})(?=.)/g, "$1 ");
+
+/**
+ * This browser's own secret for one deposit: 32 random bytes as 64 hex. Only
+ * its SHA-256 goes with the amount; the secret itself goes with Submit, so a
+ * TXID can only be submitted from the browser that started the deposit.
+ */
+export function newDepositSecret(): string {
+  const bytes = new Uint8Array(32);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* Deposit token (37a) and the browser's secret: kept in this tab, so a reload can still Submit. Never in localStorage: they end with the tab. */
+
+const tokenKey = (id: string) => `deposit-token:${id}`;
+const secretKey = (id: string) => `deposit-secret:${id}`;
+
+export function saveDepositToken(id: string, token: string, secret?: string) {
+  try {
+    window.sessionStorage.setItem(tokenKey(id), token);
+    if (secret) window.sessionStorage.setItem(secretKey(id), secret);
+  } catch {
+    // Private mode or storage off: Submit still works until a reload
+  }
+}
+
+export function readDepositSecret(id: string): string | null {
+  try {
+    return window.sessionStorage.getItem(secretKey(id));
+  } catch {
+    return null;
+  }
+}
+
+export function readDepositToken(id: string): string | null {
+  try {
+    return window.sessionStorage.getItem(tokenKey(id));
+  } catch {
+    return null;
+  }
+}
+
+export function forgetDepositToken(id: string) {
+  try {
+    window.sessionStorage.removeItem(tokenKey(id));
+    window.sessionStorage.removeItem(secretKey(id));
+  } catch {
+    // nothing to clear
+  }
+}

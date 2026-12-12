@@ -11,6 +11,7 @@ import {
   initialsOf,
   isOpenToInvest,
   returnsIn,
+  opensIn,
   timeLeft,
 } from "@/lib/browse/format";
 import { makeProductDetail } from "@/test/factories";
@@ -107,8 +108,8 @@ describe("can the investor put money in", () => {
   it.each([
     ["scheduled", "Opens for investment soon."],
     ["fully_funded", "Fully funded. Space opens again when investments pay out."],
-    ["closed", "Closed to new investments."],
-    ["completed", "Closed to new investments."],
+    ["closed", "Funding closed. The round is in progress."],
+    ["completed", "Funding closed. The round is in progress."],
   ] as const)("explains a %s campaign", (status, reason) => {
     expect(isOpenToInvest(withStatus(status))).toBe(false);
     expect(closedReason(withStatus(status))).toBe(reason);
@@ -147,8 +148,18 @@ describe("unitValueSummary", () => {
 });
 
 describe("candleTime", () => {
-  it("shows the hour for hourly candles and the year for daily ones", () => {
-    expect(candleTime("2026-12-01T15:00:00Z", "1h", "en-GB")).toBe("1 Dec, 15");
+  it("shows an hourly candle in Bangladesh time, and a daily one by its date", () => {
+    expect(candleTime("2026-12-01T15:00:00Z", "1h", "en-GB")).toBe("1 Dec, 21");
     expect(candleTime("2026-12-01T00:00:00Z", "1d", "en-GB")).toBe("1 Dec 2026");
+  });
+});
+
+describe("opensIn", () => {
+  const at = Date.parse("2026-12-10T00:00:00Z");
+  it("counts down to a coming soon product's opening", () => {
+    expect(opensIn("2026-12-12T04:00:00Z", at)).toBe("Opens in 2d 4h");
+    expect(opensIn("2026-12-10T03:07:12Z", at)).toBe("Opens in 3h 07m 12s");
+    expect(opensIn("2026-12-10T00:05:09Z", at)).toBe("Opens in 05m 09s");
+    expect(opensIn("2026-12-09T00:00:00Z", at)).toBe("Opening now");
   });
 });

@@ -1,11 +1,12 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { universalApi, type ApiResult } from "@/actions/universal-api";
 import { checked } from "@/lib/api/contract";
 import { isApiConfigured } from "@/lib/api/config";
 import { errors, invalid } from "@/lib/api/errors";
 import { getWalletSummary } from "@/lib/api/investor-data";
-import { pendingConfirmation, walletTransaction, withdrawalAddress, withdrawalQuote } from "@/lib/api/schemas/wallet";
+import { currentDepositRequest, depositRequest, depositSubmit, depositToken, pendingConfirmation, walletTransaction, withdrawalAddress, withdrawalQuote } from "@/lib/api/schemas/wallet";
 import { getDepositAddress, getTransactions } from "@/lib/api/wallet-data";
 import { MAX_AMOUNT_CENTS } from "@/lib/wallet/amount";
 import { checkNewAddress, isAsset, isNetwork } from "@/lib/wallet/crypto";
@@ -16,6 +17,9 @@ import type {
   CryptoAsset,
   CryptoNetwork,
   DepositAddress,
+  DepositRequest,
+  DepositSubmitResult,
+  DepositToken,
   NewWithdrawalAddress,
   PendingConfirmation,
   TransactionFilter,
@@ -35,13 +39,14 @@ import type {
 /** Plain-English messages for the wallet's error codes. */
 const messages: Record<string, string> = {
   quote_expired: "The fees changed. Check the new amount.",
-  address_cooling_off: "You can't withdraw to this address yet. New addresses are ready 24 hours after you add them. This keeps your money safe.",
+  address_cooling_off: "You can't withdraw to this address yet. It isn't ready. Try again in a little while.",
   insufficient_funds: "That's more than your Available balance.",
   duplicate_address: "You've already saved this address for this coin and network.",
   invalid_otp: "That code isn't right. Check the text message and try again.",
   otp_invalid: "That code isn't right. Check the text message and try again.",
   otp_expired: "That code has expired. Go back and start again to get a new one.",
   kyc_required: "Finish your identity check to add money or withdraw.",
+  deposits_busy: "A lot of deposits are open right now. Try again in a few minutes.",
 };
 
 /** The API's message where it says more than ours (below_minimum names the amount). */
@@ -89,6 +94,68 @@ export async function loadWalletActivity(): Promise<ActionResult<WalletActivity>
 export async function loadDepositAddress(asset: CryptoAsset, network: CryptoNetwork): Promise<ActionResult<DepositAddress>> {
   if (!isAsset(asset) || !isNetwork(network)) return bad("network", "Choose a coin and a network.");
   return toAction(await getDepositAddress(asset, network));
+}
+
+/** The secret token is the API's own: letters, digits, "_", "-" and one ".". */
+const isToken = (token: string) => /^dt_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token) && token.length <= 400;
+/** The browser's secret for one deposit: 64 hex. */
+const isSecret = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
+const proofOf = (secret: string) => createHash("sha256").update(secret).digest("hex");
+
+/** 37a. A network was picked: the API gives a secret token for this deposit. */
+export async function startDepositToken(network: CryptoNetwork): Promise<ActionResult<DepositToken>> {
+  if (!isNetwork(network)) return bad("network", "Choose a network.");
+  if (!isApiConfigured()) return notConfigured();
+  return toAction(checked(await universalApi({ endpoint: "/wallet/deposit-tokens", method: "POST", data: { network } }), depositToken, "POST /wallet/deposit-tokens"));
+}
+
+/**
+ * 37b. The amount: one of our addresses for 10 minutes. Only the SHA-256 of
+ * the browser's secret goes to the API now; the secret itself comes with
+ * Submit. Asking again with the same amount, token and secret gives the same one.
+ */
+export async function createDepositRequest(network: CryptoNetwork, amountCents: number, token: string, clientSecret: string): Promise<ActionResult<DepositRequest>> {
+  if (!isNetwork(network)) return bad("network", "Choose a network.");
+  if (!isCents(amountCents)) return bad("amount", "Enter an amount, for example 100.00");
+  if (!isToken(token) || !isSecret(clientSecret)) return bad("token", "This deposit page has expired. Start again.");
+  if (!isApiConfigured()) return notConfigured();
+  const res = await universalApi({ endpoint: "/wallet/deposit-requests", method: "POST", data: { network, amountCents, token, clientProof: proofOf(clientSecret) } });
+  const out = toAction(checked(res, depositRequest, "POST /wallet/deposit-requests"));
+  // The minimum names itself under amountCents; the screen shows it under the amount.
+  if (!out.ok && out.error.fields?.amountCents) return { ok: false, error: { ...out.error, fields: { amount: out.error.fields.amountCents } } };
+  return out;
+}
+
+/** 37c. The TXID: the API checks it on the chain with the token and the browser's secret. "checking" means ask again in a few seconds. */
+export async function submitDepositTx(id: string, token: string, txHash: string, clientSecret?: string | null): Promise<ActionResult<DepositSubmitResult>> {
+  if (!isId(id)) return bad("id", "We could not find that deposit.");
+  if (!isToken(token)) return bad("token", "This deposit page has expired. Start again.");
+  if (clientSecret != null && !isSecret(clientSecret)) return bad("token", "This deposit page has expired. Start again.");
+  const tx = txHash.trim();
+  if (!tx) return bad("txHash", "Paste the transaction ID (TXID).");
+  if (tx.length > 100) return bad("txHash", "That is too long for a TXID.");
+  if (!isApiConfigured()) return notConfigured();
+  const res = await universalApi({
+    endpoint: `/wallet/deposit-requests/${encodeURIComponent(id)}/submit`,
+    method: "POST",
+    data: { token, txHash: tx, ...(clientSecret ? { clientSecret } : {}) },
+  });
+  return toAction(checked(res, depositSubmit, "POST /wallet/deposit-requests/:id/submit"));
+}
+
+/** 37d. The open request, or one paid in the last 15 minutes, or null. The Deposit screen asks every few seconds. */
+export async function loadDepositRequest(): Promise<ActionResult<DepositRequest | null>> {
+  if (!isApiConfigured()) return notConfigured();
+  const res = toAction(checked(await universalApi({ endpoint: "/wallet/deposit-requests/current" }), currentDepositRequest, "GET /wallet/deposit-requests/current"));
+  return res.ok ? { ok: true, data: res.data.request } : res;
+}
+
+/** 37e. Drops the open request (the investor wants another amount). */
+export async function cancelDepositRequest(id: string): Promise<ActionResult<{ id: string }>> {
+  if (!isId(id)) return bad("id", "This deposit can't be cancelled.");
+  if (!isApiConfigured()) return notConfigured();
+  const res = await universalApi({ endpoint: `/wallet/deposit-requests/${encodeURIComponent(id)}`, method: "DELETE" });
+  return res.ok ? { ok: true, data: { id } } : toAction(res);
 }
 
 /* ----------------------------------------------------------------------------
@@ -151,7 +218,7 @@ export async function addWithdrawalAddress(input: NewWithdrawalAddress, idempote
   return toAction(checked(res, pendingConfirmation, "POST /withdrawal-addresses"));
 }
 
-/** 42. Confirms the new address with the SMS code; it then cools off for 24 hours. */
+/** 42. Confirms the new address with the SMS code; it is ready right away (one new address every 4 hours). */
 export async function confirmWithdrawalAddress(id: string, code: string): Promise<ActionResult<WithdrawalAddress>> {
   if (!isId(id)) return bad("code", "Add the address again.");
   if (!isCode(code)) return bad("code", "Enter the code from the text message.");

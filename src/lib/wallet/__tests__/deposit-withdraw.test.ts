@@ -1,4 +1,16 @@
-import { depositHref, depositStart, depositUpdates, parseDepositQuery, sharedMinimum } from "@/lib/wallet/deposit";
+/** @jest-environment jsdom */
+import {
+  depositHref,
+  depositStart,
+  depositUpdates,
+  forgetDepositToken,
+  formatRefCode,
+  newDepositSecret,
+  parseDepositQuery,
+  readDepositSecret,
+  saveDepositToken,
+  sharedMinimum,
+} from "@/lib/wallet/deposit";
 import { addressUse, newAddressHref, quoteExpired } from "@/lib/wallet/withdraw";
 import { makeDepositOption, makeTransaction, makeWithdrawalAddress } from "@/test/factories";
 
@@ -108,5 +120,31 @@ describe("withdraw helpers", () => {
     expect(quoteExpired(quote, Date.parse("2026-11-30T15:31:59.000Z"))).toBe(false);
     expect(quoteExpired(quote, Date.parse("2026-11-30T15:32:00.000Z"))).toBe(true);
     expect(quoteExpired({ expiresAt: "2999-01-01T00:00:00Z" })).toBe(false);
+  });
+});
+
+describe("deposit reference and browser secret", () => {
+  it("groups the reference in fours", () => {
+    expect(formatRefCode("482U1j3A62")).toBe("482U 1j3A 62");
+    expect(formatRefCode("abcd1234")).toBe("abcd 1234");
+  });
+
+  it("makes a new 64-hex secret each time, kept in this tab with the token and cleared together", () => {
+    const a = newDepositSecret();
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(newDepositSecret()).not.toBe(a);
+    saveDepositToken("dr_9", "dt_x.y", a);
+    expect(readDepositSecret("dr_9")).toBe(a);
+    forgetDepositToken("dr_9");
+    expect(readDepositSecret("dr_9")).toBeNull();
+    window.sessionStorage.clear();
+  });
+
+  it("reads nothing when storage is off", () => {
+    const get = jest.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    expect(readDepositSecret("dr_9")).toBeNull();
+    get.mockRestore();
   });
 });

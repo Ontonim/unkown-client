@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils/cn";
 type Node = { icon: IconName; title: string; body: string; tone: "navy" | "gold" | "success" };
 
 const nodes: Node[] = [
-  { icon: "users", title: "Investor", body: "Sends USDT or USDC after KYC", tone: "navy" },
+  { icon: "users", title: "Investor", body: "Sends USDT after KYC", tone: "navy" },
   { icon: "vault", title: "Escrow", body: "Segregated, held by [Custodian]", tone: "gold" },
   { icon: "building", title: "Company", body: "Receives funds at round close", tone: "navy" },
 ];

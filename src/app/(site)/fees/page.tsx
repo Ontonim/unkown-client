@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const schedule = [
   { item: "Opening an account and KYC", fee: "Free" },
   { item: "Browsing listings and data rooms", fee: "Free" },
-  { item: "Depositing USDT or USDC", fee: "Free" },
+  { item: "Depositing USDT", fee: "Free" },
   { item: "Investing in a listing", fee: "No commission" },
   { item: "Holding an investment", fee: "No management fee" },
   { item: "When an investment pays out a profit", fee: `${payoutFeePercent}% of the profit`, highlight: true },

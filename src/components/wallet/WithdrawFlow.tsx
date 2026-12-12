@@ -16,7 +16,7 @@ import { transactionHref } from "./TransactionRow";
 /**
  * Withdraw (flow F9): where to and how much, then a review with every fee
  * named, then the SMS code. Money goes only to an address the investor saved
- * and confirmed at least 24 hours ago.
+ * and confirmed with a code.
  */
 export function WithdrawFlow({ summary, addresses, options }: { summary: WalletSummary; addresses: WithdrawalAddress[]; options: DepositOption[] }) {
   const money = (cents: number) => formatCents(cents, summary.currency);

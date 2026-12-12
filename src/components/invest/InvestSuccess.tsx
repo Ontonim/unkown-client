@@ -15,7 +15,7 @@ import { Countdown } from "./Countdown";
 
 /**
  * After Confirm: the countdown has started, with a way to cancel for the
- * first 15 minutes (flow F7). Once cancelled, the money is back in Available.
+ * cancel window: 15 minutes, 5 for a funding round (flow F7). Once cancelled, the money is back in Available.
  */
 export function InvestSuccess({ initial }: { initial: Investment }) {
   const { investment, cancelled, canCancel, msLeft, open, error, pending, askCancel, keep, confirmCancel } = useCancelFlow(initial);
@@ -23,6 +23,8 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
   useVibrateOnce([20, 40, 30]);
   const money = (cents: number) => formatCents(cents, investment.currency);
   const low = investment.plan === "low_risk";
+  const round = investment.round !== null;
+  const eyebrow = round ? (low ? "Paid out in" : "Result in") : low ? "Unlocks in" : "Returns in";
   const productHref = `/app/products/${encodeURIComponent(investment.product.slug)}`;
 
   if (cancelled) {
@@ -59,16 +61,19 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
 
       <BrandPanel className="mt-6 w-full max-w-sm rounded-3xl">
         <div className="p-6">
-          <PanelEyebrow>{low ? "Unlocks in" : "Returns in"}</PanelEyebrow>
+          <PanelEyebrow>{eyebrow}</PanelEyebrow>
           <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white">
             <Countdown to={investment.maturesAt} />
           </p>
           <p className="mt-1 text-sm text-navy-100">at {formatWhen(investment.maturesAt)}</p>
-          <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
-            <Icon name="refresh" className="size-3.5 text-green-400" />
-            Auto-renew is {investment.autoRenew ? "on" : "off"}
-          </p>
-          {low && <p className="mt-3 text-xs text-navy-100">You can&apos;t withdraw this money before it unlocks.</p>}
+          {!round && (
+            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
+              <Icon name="refresh" className="size-3.5 text-green-400" />
+              Auto-renew is {investment.autoRenew ? "on" : "off"}
+            </p>
+          )}
+          {round && !low && <p className="mt-3 text-xs text-navy-100">You&apos;ll see the result when the slot ends.</p>}
+          {low && <p className="mt-3 text-xs text-navy-100">You can&apos;t withdraw this money before {round ? "it's paid out" : "it unlocks"}.</p>}
         </div>
       </BrandPanel>
 

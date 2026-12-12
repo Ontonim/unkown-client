@@ -44,7 +44,8 @@ function Overview({ product }: { product: ProductDetail }) {
         <Fact label="Smallest investment">{money(product.limits.minInvestmentCents)}</Fact>
         <Fact label="Largest investment">{money(product.limits.maxInvestmentCents)}</Fact>
         <Fact label="Space left">{money(product.limits.spaceLeftCents)}</Fact>
-        <Fact label="Investors' share of profit">{product.investorSharePercent}%</Fact>
+        {/* A round pays its range, not a share of profit. */}
+        {!product.funding && <Fact label="Investors' share of profit">{product.investorSharePercent}%</Fact>}
       </dl>
     </div>
   );
