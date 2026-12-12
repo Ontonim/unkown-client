@@ -244,6 +244,31 @@ started changes only the next renewal. Auto-renew is first chosen on the review
 | `not_found` | 404 | Not this investor's |
 | `validation_failed` | 422 | `autoRenew` isn't a boolean, or the investment is `"paid_out"` or `"cancelled"` |
 
+## Funding rounds
+
+For a product with `funding` ([01](01-shared-objects.md#productsummary-cards-on-home-explore-watchlist)):
+
+- **28** answers the fixed result for a Low risk round (`basis: "fixed"`,
+  the same figure in all three cases). For High risk it answers
+  `409 estimate_unavailable`: the result is hidden. The app works out the Low
+  risk figure itself: `amountCents × (1 + fixedReturnPercent ÷ 100)`, cut to
+  the cent.
+- **44** takes `slotHours` instead of `lockDays`:
+
+  ```json
+  { "productSlug": "ai-data-centre", "plan": "high_risk", "slotHours": 8, "amountCents": 100000, "autoRenew": false, "acceptedRisk": true }
+  ```
+
+  `slotHours` is `null` for Low risk and one of `funding.slotHours` for High
+  risk. `autoRenew` is always off. The investment's `maturesAt` is
+  `funding.payoutAt` (Low risk) or now plus the slot (High risk).
+- **45** works for **5 minutes** (`cancellableUntil`). Once money was sent to
+  the company it answers `409 round_released`.
+- **46** answers `422 validation_failed` "A funding round investment cannot
+  renew." when turning auto-renew on.
+- There is **no fee**: the payout is `amountCents + profitCents`. High risk
+  can lose everything (`profitCents = −amountCents`).
+
 ## Checking your work with the app
 
 1. Set `API_BASE_URL` in the website's `.env.local` to your server and sign in

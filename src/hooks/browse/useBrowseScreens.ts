@@ -17,6 +17,7 @@ import {
   useWatch,
 } from "@/hooks/browse/useBrowse";
 import { toSearch } from "@/lib/browse/query";
+import { CHART_SHIFT_S } from "@/lib/utils/time";
 import type {
   Candle,
   Page,
@@ -274,7 +275,7 @@ export function useUnitValueChart(slug: string, initial: UnitValueSeries | null)
       });
       c.subscribeCrosshairMove((param) => {
         const bar = param.seriesData.get(s) as { open: number; high: number; low: number; close: number; time: UTCTimestamp } | undefined;
-        setPicked(bar ? { t: new Date(bar.time * 1000).toISOString(), o: bar.open, h: bar.high, l: bar.low, c: bar.close } : null);
+        setPicked(bar ? { t: new Date((bar.time - CHART_SHIFT_S) * 1000).toISOString(), o: bar.open, h: bar.high, l: bar.low, c: bar.close } : null);
       });
       chart.current = c;
       candleSeries.current = s;
@@ -295,7 +296,8 @@ export function useUnitValueChart(slug: string, initial: UnitValueSeries | null)
     if (!candleSeries.current || !series) return;
     candleSeries.current.setData(
       series.candles.map((k) => ({
-        time: Math.floor(Date.parse(k.t) / 1000) as UTCTimestamp,
+        // The axis reads in UTC: shifted, it reads in Bangladesh time.
+        time: (Math.floor(Date.parse(k.t) / 1000) + CHART_SHIFT_S) as UTCTimestamp,
         open: k.o,
         high: k.h,
         low: k.l,

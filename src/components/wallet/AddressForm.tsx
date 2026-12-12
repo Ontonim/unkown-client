@@ -10,7 +10,7 @@ import { SmsCodeStep } from "./SmsCodeStep";
 /**
  * Add a withdrawal address (flow F10): a name, coin, network and the address,
  * checked as it is typed or pasted, then an SMS code. The new address can be
- * used 24 hours later.
+ * used as soon as it is confirmed; one new address every 4 hours.
  */
 export function AddressForm({ options, doneHref, doneLabel }: { options: DepositOption[]; doneHref: string; doneLabel: string }) {
   const {

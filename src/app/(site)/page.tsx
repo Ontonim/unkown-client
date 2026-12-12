@@ -17,11 +17,11 @@ import { Testimonials } from "@/components/landing/Testimonials";
 import { Icon, type IconName, ButtonLink, Container, Eyebrow, Index, Section, SectionHeading, TextLink } from "@/components/ui";
 
 const moneySteps = [
-  { title: "You add money", body: "In USDT or USDC, into segregated escrow in your name, never into our own accounts." },
+  { title: "You add money", body: "In USDT, into segregated escrow in your name, never into our own accounts." },
   { title: "We invest it abroad", body: "In a vetted business you choose, together with other investors, under one agreement." },
   { title: "The business pays profit", body: "As agreed up front: a share of profit or revenue, note repayments or dividends." },
   { title: `We keep ${payoutFeePercent}% of the profit`, body: "Only of the profit, never of your money. No profit means no fee." },
-  { title: "You get the rest", body: "Paid to your crypto wallet in USDT or USDC, with a statement for every payout." },
+  { title: "You get the rest", body: "Paid to your crypto wallet in USDT, with a statement for every payout." },
 ];
 
 const feeLines = [

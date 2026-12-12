@@ -5,6 +5,9 @@
 
 export const isEmail = (v: unknown): v is string => typeof v === "string" && /^\S+@\S+\.\S+$/.test(v.trim());
 
+/** A full web address: "https://example.com". */
+export const isWebsite = (v: unknown): v is string => typeof v === "string" && /^https?:\/\/[^\s/]+\.[^\s/.]{2,}(\/\S*)?$/.test(v.trim());
+
 export const isFilled = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 export const isCountryCode = (v: unknown): v is string => typeof v === "string" && /^[A-Z]{2}$/.test(v);

@@ -22,7 +22,7 @@ describe("notificationHref (flow F11)", () => {
   });
 
   it("has an icon for every type", () => {
-    expect(Object.keys(notificationIcon)).toHaveLength(12);
+    expect(Object.keys(notificationIcon)).toHaveLength(23);
   });
 });
 

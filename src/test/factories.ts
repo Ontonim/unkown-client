@@ -3,7 +3,7 @@ import type { DepositOption, WalletSummary, WalletTransaction, WithdrawalAddress
 import type { KycState } from "@/types/kyc";
 import type { OpportunitySummary, OpportunityDetail } from "@/types/opportunity";
 import type { LiveResponse } from "@/types/live";
-import type { CompanyDetail, ProductDetail, ProductSummary } from "@/types/browse";
+import type { CompanyDetail, ProductDetail, ProductSummary, RoundInfo } from "@/types/browse";
 import type { InvestEstimate, Investment } from "@/types/investment";
 
 /** Test data builders: a valid default, with any field overridable. */
@@ -135,6 +135,7 @@ export const makeProductSummary = (over: Partial<ProductSummary> = {}): ProductS
   slug: "dhaka-tea-co-premium-blend",
   name: "Premium tea blend",
   imageUrl: null,
+  images: [],
   category: "food_and_drink",
   company: { slug: "dhaka-tea-co", name: "Dhaka Tea Co", logoUrl: null, countries: ["BD", "GB"] },
   plans: ["high_risk", "low_risk"],
@@ -150,6 +151,7 @@ export const makeProductSummary = (over: Partial<ProductSummary> = {}): ProductS
     endsAt: "2026-12-05T13:00:00.000Z",
   },
   watched: false,
+  funding: null,
   ...over,
 });
 
@@ -174,6 +176,22 @@ export const makeProductDetail = (over: Partial<ProductDetail> = {}): ProductDet
 });
 
 export const makeCompanyDetail = (over: Partial<CompanyDetail> = {}): CompanyDetail => ({
+  legalName: "Dhaka Tea Company Limited",
+  tagline: "Black tea, grown and packed in Sylhet.",
+  legalStructure: "private_limited",
+  registrationNumber: "C-118220",
+  tradeLicenseNumber: "TRAD/DNCC/012345",
+  website: "https://dhakatea.example",
+  address: { line: "House 12, Road 5", city: "Dhaka", postalCode: "1212", country: "BD" },
+  contactEmail: "investors@dhakatea.example",
+  contactPhone: "+8801712345678",
+  socialLinks: { linkedin: "https://linkedin.com/company/dhakatea" },
+  leaders: [{ name: "Nadia Rahman", role: "Managing Director", linkedinUrl: null }],
+  certifications: ["BSTI"],
+  annualRevenueCents: 125_000_000,
+  auditor: "Rahman Rahman Huq",
+  bankName: "BRAC Bank",
+  trustChecks: ["registration", "tax"],
   slug: "dhaka-tea-co",
   name: "Dhaka Tea Co",
   logoUrl: null,
@@ -194,6 +212,7 @@ export const makeCompanyDetail = (over: Partial<CompanyDetail> = {}): CompanyDet
   trackRecord: [
     { productName: "Premium tea blend", round: 2, raisedCents: 6_000_000, estimatedPercent: 6, actualPercent: 6.8, closedAt: "2026-08-01T00:00:00.000Z" },
   ],
+  pastRounds: [],
   documents: [],
   following: false,
   ...over,
@@ -217,6 +236,7 @@ export const makeInvestment = (over: Partial<Investment> = {}): Investment => ({
   result: null,
   renewedFromId: null,
   renewedToId: null,
+  round: null,
   ...over,
 });
 
@@ -278,3 +298,55 @@ export const makeLiveResponse = (over: Partial<LiveResponse> = {}): LiveResponse
   events: [],
   ...over,
 });
+
+/**
+ * A Low risk funding round: the company puts in $20,000 and raises $30,000 at
+ * a 7%–10% return (the exact one hidden), raising until 15 Dec, working until 30 Dec, paid out 31 Dec.
+ */
+export const makeRoundInfo = (over: Partial<RoundInfo> = {}): RoundInfo => ({
+  model: "round",
+  plan: "low_risk",
+  ownContributionCents: 2_000_000,
+  returnRange: { minPercent: 7, maxPercent: 10 },
+  slotHours: [],
+  slots: [],
+  workEndsAt: "2026-12-30T00:00:00.000Z",
+  payoutAt: "2026-12-31T00:00:00.000Z",
+  releasedAt: null,
+  ...over,
+});
+
+/** A High risk funding round with 4, 8 and 24 hour slots, each with an estimate in x. Their exact results are never sent before they end. */
+export const makeSlotRound = (over: Partial<RoundInfo> = {}): RoundInfo =>
+  makeRoundInfo({
+    plan: "high_risk",
+    ownContributionCents: null,
+    returnRange: null,
+    slotHours: [4, 8, 24],
+    slots: [
+      { slotHours: 4, minX: 0.5, maxX: 1.5 },
+      { slotHours: 8, minX: 0, maxX: 2 },
+      { slotHours: 24, minX: 0, maxX: 4 },
+    ],
+    workEndsAt: null,
+    payoutAt: null,
+    ...over,
+  });
+
+/** A product raising money as a funding round, open from 6 to 15 Dec with a $30,000 target. */
+export const makeRoundProduct = (round: RoundInfo = makeRoundInfo(), over: Partial<ProductDetail> = {}): ProductDetail =>
+  makeProductDetail({
+    plans: [round.plan],
+    estimate: null,
+    funding: round,
+    campaign: {
+      status: "live",
+      currency: "USD",
+      targetCapCents: 3_000_000,
+      poolCents: 1_200_000,
+      investorCount: 40,
+      startsAt: "2026-12-06T00:00:00.000Z",
+      endsAt: "2026-12-15T23:59:59.000Z",
+    },
+    ...over,
+  });

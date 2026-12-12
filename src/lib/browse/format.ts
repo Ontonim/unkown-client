@@ -1,4 +1,5 @@
 import { countryName } from "@/lib/api/mappers";
+import { APP_TIME_ZONE } from "@/lib/utils/time";
 import { currency } from "@/data/site";
 import type { Candle, ProductDetail, ProductSummary, UnitValueRange, UnitValueSeries } from "@/types/browse";
 import type { Plan } from "@/types/investment";
@@ -86,6 +87,19 @@ export function payoutDuration(ms: number): string {
   return h > 0 ? `${h}h ${m}m` : `${Math.max(1, m)}m`;
 }
 
+/** "Opens in 2d 4h", "Opens in 3h 07m 12s", "Opening now": the countdown on a "coming soon" product. */
+export function opensIn(startsAt: string, now: number): string {
+  const ms = Date.parse(startsAt) - now;
+  if (ms <= 0) return "Opening now";
+  const d = Math.floor(ms / DAY);
+  const h = Math.floor((ms % DAY) / HOUR);
+  const m = Math.floor((ms % HOUR) / MIN);
+  const s = Math.floor((ms % MIN) / 1000);
+  const two = (n: number) => String(n).padStart(2, "0");
+  if (d > 0) return `Opens in ${d}d ${h}h`;
+  return `Opens in ${h > 0 ? `${h}h ` : ""}${two(m)}m ${two(s)}s`;
+}
+
 /** Whether the Invest button is offered: a live campaign with space left. */
 export function isOpenToInvest(product: Pick<ProductDetail, "campaign" | "limits">): boolean {
   return product.campaign.status === "live" && product.limits.spaceLeftCents > 0;
@@ -100,7 +114,7 @@ export function closedReason(product: Pick<ProductDetail, "campaign" | "limits">
       return "Fully funded. Space opens again when investments pay out.";
     case "closed":
     case "completed":
-      return "Closed to new investments.";
+      return "Funding closed. The round is in progress.";
     default:
       return product.limits.spaceLeftCents > 0 ? null : "Fully funded. Space opens again when investments pay out.";
   }
@@ -149,11 +163,11 @@ export function unitValueSummary(candles: Candle[], range: UnitValueRange): stri
   return `Unit value ${pctChange > 0 ? "up" : "down"} ${Math.abs(pctChange).toFixed(2)}% ${RANGE_WORDS[range]}, ${span}.`;
 }
 
-/** A candle's time for the screen-reader table: with the hour for hourly candles, with the year for daily ones. */
+/** A candle's time for the screen-reader table: an hourly one in Bangladesh time, a daily one as its UTC sales day. */
 export function candleTime(iso: string, interval: UnitValueSeries["interval"], locale = currency.locale): string {
   const options: Intl.DateTimeFormatOptions =
     interval === "1h"
-      ? { day: "numeric", month: "short", hour: "numeric", timeZone: "UTC" }
+      ? { day: "numeric", month: "short", hour: "numeric", timeZone: APP_TIME_ZONE }
       : { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" };
   return new Intl.DateTimeFormat(locale, options).format(new Date(iso));
 }

@@ -7,8 +7,9 @@ import { errors, invalid } from "@/lib/api/errors";
 import { investEstimate, investment } from "@/lib/api/schemas/investment";
 import { isSlug } from "@/lib/browse/query";
 import { isLockFor, isPlan } from "@/lib/invest/invest";
+import { isRoundSlot } from "@/lib/invest/round";
 import { MAX_AMOUNT_CENTS } from "@/lib/wallet/amount";
-import type { InvestEstimate, Investment, NewInvestment, Plan } from "@/types/investment";
+import type { InvestEstimate, Investment, NewInvestment, NewRoundInvestment, Plan } from "@/types/investment";
 import type { ActionResult } from "@/types/shared";
 
 /**
@@ -23,7 +24,7 @@ const messages: Record<string, string> = {
   kyc_required: "Finish your identity check to invest.",
   insufficient_funds: "You don't have enough Available in your wallet for this amount.",
   campaign_closed: "This product just closed to new investments. Your money is still in your wallet.",
-  cancel_window_passed: "This investment can no longer be cancelled. The 15 minutes have passed.",
+  cancel_window_passed: "This investment can no longer be cancelled. The time to cancel has passed.",
 };
 
 /** The API's message where it says more than ours: the limits name the amount. */
@@ -85,7 +86,35 @@ export async function startInvestment(input: NewInvestment, idempotencyKey: stri
   return toAction(checked(res, investment, "POST /investments"));
 }
 
-/** 45. Cancels within the first 15 minutes; the money goes back to Available with no fees. */
+/**
+ * 44, funding round. No lock: Low risk runs to the round's payout day, High
+ * risk runs the chosen slot from now. Never renewed.
+ */
+export async function startRoundInvestment(input: NewRoundInvestment, idempotencyKey: string): Promise<ActionResult<Investment>> {
+  if (!isSlug(input?.productSlug)) return bad("product", "This product can't be found.");
+  if (!isPlan(input.plan)) return bad("plan", "Choose a plan.");
+  if (input.plan === "high_risk" ? !isRoundSlot(input.slotHours) : input.slotHours !== null) return bad("slotHours", "Choose a slot.");
+  if (!isCents(input.amountCents)) return bad("amount", "Enter an amount, for example 250.00");
+  if (input.acceptedRisk !== true) return bad("acceptedRisk", "Tick this to continue");
+  if (!isKey(idempotencyKey)) return bad("amount", PAGE_PROBLEM);
+  if (!isApiConfigured()) return notConfigured();
+  const res = await universalApi({
+    endpoint: "/investments",
+    method: "POST",
+    data: {
+      productSlug: input.productSlug,
+      plan: input.plan,
+      slotHours: input.slotHours,
+      amountCents: input.amountCents,
+      autoRenew: false,
+      acceptedRisk: true,
+    },
+    idempotencyKey,
+  });
+  return toAction(checked(res, investment, "POST /investments"));
+}
+
+/** 45. Cancels within the cancel window (15 minutes, 5 for a funding round); the money goes back to Available with no fees. */
 export async function cancelInvestment(id: string, idempotencyKey: string): Promise<ActionResult<Investment>> {
   if (!isId(id)) return bad("id", "This investment can't be cancelled.");
   if (!isKey(idempotencyKey)) return bad("id", PAGE_PROBLEM);

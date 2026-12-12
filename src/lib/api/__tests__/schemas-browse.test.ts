@@ -143,6 +143,18 @@ describe("companyDetail", () => {
     delete rest.following;
     expect(companyDetail(rest)).toMatchObject({ ok: true, value: { salesChannels: [], documents: [], following: false } });
   });
+
+  it("loads a company without a trust profile, and drops what it doesn't know", () => {
+    const rest: Record<string, unknown> = { ...makeCompanyDetail() };
+    for (const key of ["legalName", "address", "socialLinks", "leaders", "certifications", "trustChecks", "annualRevenueCents"]) delete rest[key];
+    expect(companyDetail(rest)).toMatchObject({
+      ok: true,
+      value: { legalName: null, address: { line: null, city: null, postalCode: null, country: null }, socialLinks: {}, leaders: [], certifications: [], trustChecks: [], annualRevenueCents: null },
+    });
+    const odd = { ...makeCompanyDetail(), socialLinks: { linkedin: "javascript:alert(1)", x: "https://x.com/t", myspace: "https://m.s" }, trustChecks: ["tax", "tax", "mind_reading"] };
+    expect(companyDetail(odd)).toMatchObject({ ok: true, value: { socialLinks: { x: "https://x.com/t" }, trustChecks: ["tax"] } });
+    expect(companyDetail({ ...makeCompanyDetail(), socialLinks: [], trustChecks: "tax" })).toMatchObject({ ok: true, value: { socialLinks: {}, trustChecks: [] } });
+  });
 });
 
 describe("homeFeed and investment", () => {

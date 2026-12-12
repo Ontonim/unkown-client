@@ -1,4 +1,5 @@
 import { currency } from "@/data/site";
+import { APP_TIME_ZONE, zoneYear } from "@/lib/utils/time";
 
 const money = new Intl.NumberFormat(currency.locale, {
   style: "currency",
@@ -33,11 +34,11 @@ export function formatCents(cents: number, currencyCode: string, locale = curren
   }
 }
 
-/** "14 Dec" for a date this year, "14 Dec 2027" otherwise. Shown in the viewer's time zone. */
+/** "14 Dec" for a date this year, "14 Dec 2027" otherwise. Shown in Bangladesh time. */
 export function formatShortDate(iso: string, now = new Date(), locale = currency.locale) {
   const date = new Date(iso);
-  const sameYear = date.getFullYear() === now.getFullYear();
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(date);
+  const sameYear = zoneYear(date) === zoneYear(now);
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), timeZone: APP_TIME_ZONE }).format(date);
 }
 
 /** "April 21, 1990" for a plain "YYYY-MM-DD" date such as a date of birth. No time zone shift. */

@@ -17,13 +17,16 @@ export function LiveStripView({ initial }: { initial: LiveSnapshot }) {
   if (quiet && !live.nextClosing && live.events.length === 0) return null;
 
   return (
-    <section aria-label="Today on Unisonex" className="space-y-2 rounded-2xl bg-sand-50 px-5 py-4">
+    <section aria-label="Today on Unisonex" className="space-y-2 rounded-3xl border border-sand-200 bg-white px-5 py-4 shadow-[0_8px_24px_-18px_rgb(11_31_58/0.25)]">
+      <p aria-hidden="true" className="label-mono inline-flex items-center gap-2 text-green-700">
+        <span className="relative inline-flex size-2">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-60 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2 rounded-full bg-green-500" />
+        </span>
+        Live today
+      </p>
       {(!quiet || live.nextClosing) && (
         <p className="text-[15px] leading-relaxed text-ink-700">
-          <span aria-hidden="true" className="relative mr-2 inline-flex size-2 -translate-y-px align-middle">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-60 motion-reduce:animate-none" />
-            <span className="relative inline-flex size-2 rounded-full bg-green-500" />
-          </span>
           {!quiet && (
             <>
               Today,{" "}
@@ -48,7 +51,7 @@ export function LiveStripView({ initial }: { initial: LiveSnapshot }) {
         </p>
       )}
       {live.events.length > 0 && (
-        <ul className="space-y-0.5 text-sm text-ink-500" aria-live="polite">
+        <ul className="space-y-0.5 border-t border-sand-100 pt-2 text-sm text-ink-500" aria-live="polite">
           {live.events.slice(0, 2).map((e) => (
             <li key={e.id} className="truncate motion-safe:animate-fade-in">
               {e.text}

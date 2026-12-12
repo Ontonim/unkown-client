@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
 import { SECURITY_PATH } from "@/lib/notifications/notifications";
+import { TEAMS_PATH } from "@/lib/teams/teams";
 import type { KycStatus, User } from "@/types/auth";
 import { initialsOf } from "@/lib/browse/format";
 import { BrandPanel } from "@/components/app-shell/BrandPanel";
@@ -61,6 +62,7 @@ export function AccountOverview({ user }: { user: User }) {
       <nav aria-label="Settings">
         <ul className="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200">
           <SettingRow href={IDENTITY_PATH} icon="fingerprint" label="Identity check" aside={badge(kyc.label, kyc.tone)} />
+          <SettingRow href={TEAMS_PATH} icon="users" label="Team" />
           <SettingRow href="/app/wallet/addresses" icon="wallet" label="Withdrawal addresses" />
           <SettingRow
             href={SECURITY_PATH}

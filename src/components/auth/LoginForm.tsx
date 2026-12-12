@@ -12,7 +12,10 @@ export function LoginFormWithParams() {
   return <LoginForm redirect={redirect} />;
 }
 
-/** Sign-in: username and password, then the SMS code when two-step sign-in is on. */
+/** A typed value that looks like a phone number: digits, maybe a leading +, spaces or dashes. */
+const looksLikeMobile = (v: string) => /^\+?[\d\s-]{3,}$/.test(v.trim());
+
+/** Sign-in: username or mobile number and password, then the SMS code when two-step sign-in is on. */
 export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
   const {
     pending,
@@ -56,7 +59,15 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
       <p className="mt-3 text-[15px] leading-relaxed text-ink-500">Access your portfolio, data rooms and statements.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-10 space-y-5">
-        <Field id="login-username" label="Username">
+        <Field id="login-username" label="Username or mobile number" hint="For example amina_rahman or 01712345678">
+          {/* One field for both: the icon turns into a phone once it looks like a number. */}
+          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-400">
+            <Icon
+              key={looksLikeMobile(username) ? "phone" : "user"}
+              name={looksLikeMobile(username) ? "phone" : "user"}
+              className="animate-pop size-[18px]"
+            />
+          </span>
           <TextInput
             id="login-username"
             autoComplete="username"
@@ -65,7 +76,8 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
             spellCheck={false}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="Your username"
+            placeholder="Username or mobile number"
+            className="pl-11"
             aria-invalid={!!error && !username.trim() ? true : undefined}
           />
         </Field>

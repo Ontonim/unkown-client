@@ -19,10 +19,10 @@ import { StartChecklist } from "./StartChecklist";
 /** Home's top panel: the greeting, then either the get-started steps or the balance. */
 function HomePanel({ username, children }: { username: string; children: ReactNode }) {
   return (
-    <BrandPanel className="rounded-3xl">
-      <section className="p-6 sm:p-8">
+    <BrandPanel className="rounded-[28px] shadow-[0_18px_40px_-20px_rgb(11_31_58/0.6)]">
+      <section className="p-5 sm:p-8">
         <Greeting username={username} />
-        <div className="mt-6">{children}</div>
+        <div className="mt-5 sm:mt-6">{children}</div>
       </section>
     </BrandPanel>
   );
@@ -31,7 +31,7 @@ function HomePanel({ username, children }: { username: string; children: ReactNo
 /**
  * Home is the investor's hub (docs/investor-app-plan.md, Home):
  * 1. the panel: the three get-started steps until the first investment, then the balance;
- * 2. four quick money actions, then a search bar that opens Explore with the query;
+ * 2. four quick money actions, then (desktop) a search bar that opens Explore with the query;
  * 3. what is happening on Unisonex today and what is paying out soon;
  * 4. many ways in to products, in mixed layouts: card rows, category chips, ranked lists,
  *    each product shown once (a section with nothing new hides);
@@ -57,13 +57,16 @@ export async function HomeView({ user }: { user: User }) {
       .sort((a, b) => Date.parse(a.maturesAt) - Date.parse(b.maturesAt))[0] ?? null;
 
   return (
-    <div className="stagger space-y-10">
-      <div className="space-y-6">
+    <div className="stagger space-y-8 lg:space-y-10">
+      <div className="space-y-4 lg:space-y-6">
         <HomePanel username={user.username}>
           {started ? <AccountSummary userKey={user.username} nextPayout={nextPayout} /> : <StartChecklist kycStatus={user.kycStatus} hasMoney={hasMoney} hasInvested={hasInvested} />}
         </HomePanel>
         <QuickActions />
-        <HomeSearch />
+        {/* Phones and tablets search from the top bar; desktop keeps the wide field here. */}
+        <div className="hidden lg:block">
+          <HomeSearch />
+        </div>
       </div>
 
       <Suspense fallback={null}>

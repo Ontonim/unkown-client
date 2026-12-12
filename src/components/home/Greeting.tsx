@@ -1,11 +1,12 @@
 "use client";
 
 import { useNow } from "@/hooks/shared/useNow";
+import { APP_TIME_ZONE, zoneHour } from "@/lib/utils/time";
 
-/** "Good morning" in the investor's own time zone; plain "Hello" until the browser knows the time. */
+/** "Good morning" by the clock in Bangladesh; plain "Hello" until the browser knows the time. */
 function greetingFor(now: number | null): string {
   if (now === null) return "Hello";
-  const h = new Date(now).getHours();
+  const h = zoneHour(now);
   if (h < 5) return "Up late";
   if (h < 12) return "Good morning";
   if (h < 17) return "Good afternoon";
@@ -15,7 +16,7 @@ function greetingFor(now: number | null): string {
 export function Greeting({ username }: { username: string }) {
   const now = useNow(60_000);
   const date =
-    now === null ? null : new Date(now).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    now === null ? null : new Date(now).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", timeZone: APP_TIME_ZONE });
   return (
     <div>
       <p className="h-5 text-sm text-navy-200">{date}</p>

@@ -85,6 +85,8 @@ export function useDepositFlow(options: DepositOption[], picked: { asset?: Crypt
   const [address, setAddress] = useState<DepositAddress | null>(null);
   const [shownAt, setShownAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // TRON and BEP-20 deposits have no address of the investor's own: an amount first (useDepositRequest)
+  const [needsAmount, setNeedsAmount] = useState(false);
   const { load, pending } = useDepositAddress();
 
   const option = options.find((o) => o.asset === asset && o.network === network);
@@ -95,11 +97,15 @@ export function useDepositFlow(options: DepositOption[], picked: { asset?: Crypt
     setNetwork(null);
   }
 
-  /** Fetches the address; true when it is ready to show. */
-  async function showAddress(): Promise<boolean> {
+  /** Fetches the address; true when it is ready to show, "amount" when this network asks for the amount first. */
+  async function showAddress(): Promise<boolean | "amount"> {
     if (!asset || !network) return false;
     setError(null);
     const res = await load(asset, network);
+    if (!res.ok && res.error.code === "deposit_request_required") {
+      setNeedsAmount(true);
+      return "amount";
+    }
     if (!res.ok) {
       setError(res.error.message);
       return false;
@@ -112,9 +118,10 @@ export function useDepositFlow(options: DepositOption[], picked: { asset?: Crypt
   function changeCoin() {
     setAddress(null);
     setShownAt(null);
+    setNeedsAmount(false);
   }
 
-  return { paused: !start, asset, network, option, address, shownAt, error, pending, pickAsset, pickNetwork: setNetwork, showAddress, changeCoin };
+  return { paused: !start, asset, network, option, address, shownAt, error, pending, needsAmount, pickAsset, pickNetwork: setNetwork, showAddress, changeCoin };
 }
 
 /* ----------------------------------------------------------------------------

@@ -8,7 +8,7 @@ import Link from "next/link";
 import type { Investment } from "@/types/investment";
 import { NextPayout } from "./NextPayout";
 import { SinceLastVisit } from "./SinceLastVisit";
-import { CountUpMoney, ErrorState, Skeleton } from "@/components/ui";
+import { CountUpMoney, ErrorState, Icon, Skeleton } from "@/components/ui";
 
 /** Inside the dark Home panel: total account value and what is free to use. */
 export async function AccountSummary({ userKey, nextPayout }: { userKey: string; nextPayout: Investment | null }) {
@@ -22,7 +22,16 @@ export async function AccountSummary({ userKey, nextPayout }: { userKey: string;
   const change = p ? p.currentValueCents - p.investedNowCents : 0;
   return (
     <div aria-labelledby="account-value" role="group">
-      <p id="account-value" className="text-sm text-navy-200">Total account value</p>
+      <div className="flex items-center justify-between gap-3">
+        <p id="account-value" className="text-sm text-navy-200">Total account value</p>
+        <Link
+          href="/app/portfolio"
+          className="group inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/10 pr-2.5 pl-3 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+        >
+          Portfolio
+          <Icon name="chevronRight" className="size-3.5 text-green-400 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </div>
       <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
         <CountUpMoney cents={w.totalCents} currency={w.currency} />
       </p>
@@ -42,11 +51,6 @@ export async function AccountSummary({ userKey, nextPayout }: { userKey: string;
         />
       )}
       {/* What is free to use sits in the top bar's balance chip on every screen, so it isn't repeated here. */}
-      <p className="mt-4 text-sm">
-        <Link href="/app/portfolio" className="inline-flex min-h-6 items-center font-medium text-green-400 underline-offset-4 hover:underline">
-          See portfolio
-        </Link>
-      </p>
       {nextPayout && <NextPayout investment={nextPayout} />}
     </div>
   );

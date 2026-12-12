@@ -76,7 +76,7 @@ describe("useDepositFlow", () => {
   it("starts on the first open coin, leaves the network to the investor, and asks again after a coin change", async () => {
     const { result } = renderHook(() => useDepositFlow(options));
     expect(result.current).toMatchObject({ paused: false, asset: "USDT", network: null });
-    let shown: boolean | undefined;
+    let shown: boolean | "amount" | undefined;
     await act(async () => {
       shown = await result.current.showAddress();
     });

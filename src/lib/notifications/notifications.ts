@@ -1,4 +1,6 @@
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
+import { APP_TIME_ZONE, zoneDayKey, zoneYear } from "@/lib/utils/time";
+import { TEAMS_PATH, teamHref } from "@/lib/teams/teams";
 import { investmentHref } from "@/lib/portfolio/portfolio";
 import type { AppNotification, EmailGroup, NotificationType } from "@/types/notifications";
 
@@ -25,6 +27,8 @@ export function notificationHref(n: Pick<AppNotification, "type" | "link">): str
       return investmentHref(link.id);
     case "transaction":
       return `/app/wallet/history/${enc(link.id)}`;
+    case "team":
+      return teamHref(link.id);
     case "kyc":
       return IDENTITY_PATH;
     case "security":
@@ -35,12 +39,13 @@ export function notificationHref(n: Pick<AppNotification, "type" | "link">): str
       if (type === "kyc_rejected") return IDENTITY_PATH;
       if (type === "deposit_received") return "/app/wallet";
       if (type === "new_device") return SECURITY_PATH;
+      if (type === "team_removed" || type === "team_closed") return TEAMS_PATH;
       return null;
   }
 }
 
 /** The small icon beside each notification, so the type reads at a glance. */
-export const notificationIcon: Record<NotificationType, "fingerprint" | "coins" | "chart" | "wallet" | "clock" | "building" | "shield" | "bell"> = {
+export const notificationIcon: Record<NotificationType, "fingerprint" | "coins" | "chart" | "wallet" | "clock" | "building" | "shield" | "bell" | "users"> = {
   kyc_approved: "fingerprint",
   kyc_rejected: "fingerprint",
   deposit_received: "coins",
@@ -50,22 +55,32 @@ export const notificationIcon: Record<NotificationType, "fingerprint" | "coins" 
   withdrawal_sent: "wallet",
   withdrawal_rejected: "wallet",
   closing_soon: "clock",
+  invested: "chart",
+  funding_closed: "clock",
+  product_live: "bell",
   company_update: "building",
   new_device: "shield",
+  team_invite: "users",
+  team_join_request: "users",
+  team_request_approved: "users",
+  team_request_rejected: "users",
+  team_removed: "users",
+  team_role_changed: "users",
+  team_leader_changed: "users",
+  team_closed: "users",
   other: "bell",
 };
 
-const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+const dayKey = zoneDayKey;
 
-/** "Today", "Yesterday", or "28 Nov" (with the year when it isn't this year). */
+/** "Today", "Yesterday", or "28 Nov" (with the year when it isn't this year), by the day in Bangladesh. */
 export function dayLabel(iso: string, now: Date, locale = "en-GB"): string {
   const date = new Date(iso);
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
+  const yesterday = new Date(now.getTime() - 86_400_000);
   if (dayKey(date) === dayKey(now)) return "Today";
   if (dayKey(date) === dayKey(yesterday)) return "Yesterday";
-  const sameYear = date.getFullYear() === now.getFullYear();
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(date);
+  const sameYear = zoneYear(date) === zoneYear(now);
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), timeZone: APP_TIME_ZONE }).format(date);
 }
 
 /** Notifications grouped by day, newest day first, in the order the API sent them within a day. */
@@ -82,7 +97,7 @@ export function groupByDay<T extends Pick<AppNotification, "createdAt">>(items: 
 
 /** "3:17 pm": the time on each row; the day is in the group heading. */
 export function timeOfDay(iso: string, locale = "en-GB"): string {
-  return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hour12: true })
+  return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: APP_TIME_ZONE })
     .format(new Date(iso))
     .replace(/\s?AM$/i, " am")
     .replace(/\s?PM$/i, " pm");

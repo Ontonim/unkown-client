@@ -392,3 +392,108 @@
 @utility animate-dim-in {
   animation: dim-in 0.2s ease-out both;
 }
+
+/* The search dialog: a soft drop and grow from just under the top bar. */
+@keyframes search-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+}
+
+@utility animate-search-in {
+  animation: search-in 0.32s var(--ease-luxe) both;
+}
+
+/* ---------------------------------------------------------------------------
+ * Screen transitions (React <ViewTransition>, see app/(app)/app/template.tsx)
+ * The top bar and tab bar stay still; only the screen between them moves.
+ * ------------------------------------------------------------------------ */
+::view-transition {
+  /* Taps during the short animation reach the live page. */
+  pointer-events: none;
+}
+
+::view-transition-group(app-header),
+::view-transition-group(app-tabbar) {
+  animation: none;
+  z-index: 100;
+}
+/*
+ * A snapshot can't blur what's behind it, so the glass bars would turn
+ * see-through while the screen slides under them. The group boxes blur the
+ * sliding screen instead, in the same shape as the bar.
+ */
+::view-transition-group(app-header) {
+  backdrop-filter: blur(16px);
+}
+::view-transition-group(app-tabbar) {
+  border-radius: 28px;
+  backdrop-filter: blur(64px) saturate(1.8);
+}
+::view-transition-old(app-header),
+::view-transition-old(app-tabbar) {
+  display: none;
+}
+::view-transition-new(app-header),
+::view-transition-new(app-tabbar) {
+  animation: none;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--vt-x, 0) var(--vt-y, 0);
+    scale: var(--vt-scale, 1);
+  }
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* Old screen: fades and drifts the way you are leaving. New screen: glides in. */
+::view-transition-old(.tab-forward),
+::view-transition-old(.tab-back),
+::view-transition-old(.tab-rise),
+::view-transition-old(.search) {
+  animation:
+    160ms ease-in both vt-fade-out,
+    380ms var(--ease-luxe) both vt-slide reverse;
+}
+::view-transition-new(.tab-forward),
+::view-transition-new(.tab-back),
+::view-transition-new(.tab-rise),
+::view-transition-new(.search) {
+  animation:
+    260ms ease-out 90ms both vt-fade-in,
+    480ms var(--ease-luxe) both vt-slide;
+}
+
+::view-transition-old(.tab-forward) { --vt-x: -48px; }
+::view-transition-new(.tab-forward) { --vt-x: 48px; }
+::view-transition-old(.tab-back) { --vt-x: 48px; }
+::view-transition-new(.tab-back) { --vt-x: -48px; }
+::view-transition-old(.tab-rise) { --vt-y: -12px; }
+::view-transition-new(.tab-rise) { --vt-y: 24px; }
+/* A search result settles in from slightly larger, as if brought forward. */
+::view-transition-old(.search) { --vt-scale: 0.98; }
+::view-transition-new(.search) { --vt-y: 18px; --vt-scale: 0.985; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

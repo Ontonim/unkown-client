@@ -33,7 +33,7 @@ describe("signIn", () => {
     expect(apiMock.lastCall()).toEqual({
       endpoint: "/auth/login",
       method: "POST",
-      data: { username: "amina_rahman", password: "Password1", role: "USER" },
+      data: { identifier: "amina_rahman", password: "Password1", role: "USER" },
     });
   });
 

@@ -3,6 +3,7 @@ import { toSearch } from "@/lib/browse/query";
 import type { ProductSort, ProductSummary } from "@/types/browse";
 import Link from "next/link";
 import { estimateText, fundedPercent } from "@/lib/browse/format";
+import { roundCardText } from "@/lib/invest/round";
 import { ProductCard } from "@/components/products/ProductCard";
 import { CompanyLogo } from "@/components/products/Visuals";
 import { Skeleton } from "@/components/ui";
@@ -70,7 +71,7 @@ export function ProductRows({ products, ranked = true }: { products: ProductSumm
               </span>
             </span>
             <span className="shrink-0 text-right">
-              <span className="tabular block text-sm font-semibold text-ink-900">{estimateText(p.estimate) ?? "No estimate"}</span>
+              <span className="tabular block text-sm font-semibold text-ink-900">{p.funding ? roundCardText(p.funding) : (estimateText(p.estimate) ?? "No estimate")}</span>
               <span className="tabular block text-[13px] text-ink-500 sm:text-xs">{fundedPercent(p.campaign)}% funded</span>
             </span>
           </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CountryPicker, Field, FormError, SubmitButton, TextInput, inputClass, Icon, ButtonLink } from "@/components/ui";
+import { AvailabilityHint, CountryPicker, Field, FormError, SubmitButton, TextInput, errorProps, inputClass, Icon, ButtonLink } from "@/components/ui";
 import { useCompanyApplyForm, type CompanyApplyFields } from "@/hooks/companies/useCompanyApplication";
 import { cn } from "@/lib/utils/cn";
 
@@ -42,7 +42,8 @@ const empty: CompanyApplyFields = {
 
 /** Company application: the company-side equivalent of investor registration. */
 export function CompanyApplyForm() {
-  const { form, set, error, reference, pending, handleSubmit } = useCompanyApplyForm(empty);
+  const { form, set, error, reference, pending, leave, emailState, websiteState, emailError, websiteError, handleSubmit } =
+    useCompanyApplyForm(empty);
 
   if (reference !== null) {
     return (
@@ -95,7 +96,12 @@ export function CompanyApplyForm() {
           <Field id="co-reg" label="Company registration number">
             <TextInput id="co-reg" value={form.registration} onChange={(e) => set("registration", e.target.value)} />
           </Field>
-          <Field id="co-web" label="Website (optional)">
+          <Field
+            id="co-web"
+            label="Website (optional)"
+            error={websiteError}
+            hint={!websiteError && websiteState.status !== "idle" && <AvailabilityHint state={websiteState} available="Website can be used" />}
+          >
             <TextInput
               id="co-web"
               type="url"
@@ -104,6 +110,8 @@ export function CompanyApplyForm() {
               placeholder="https://"
               value={form.website}
               onChange={(e) => set("website", e.target.value)}
+              onBlur={() => leave("website")}
+              {...errorProps("co-web", websiteError)}
             />
           </Field>
           <Select id="co-sector" label="Sector" value={form.sector} options={sectors} onChange={(v) => set("sector", v)} />
@@ -132,7 +140,12 @@ export function CompanyApplyForm() {
               onChange={(e) => set("role", e.target.value)}
             />
           </Field>
-          <Field id="co-email" label="Work email">
+          <Field
+            id="co-email"
+            label="Work email"
+            error={emailError}
+            hint={!emailError && emailState.status !== "idle" && <AvailabilityHint state={emailState} available="Email can be used" />}
+          >
             <TextInput
               id="co-email"
               type="email"
@@ -141,6 +154,8 @@ export function CompanyApplyForm() {
               placeholder="you@company.com"
               value={form.email}
               onChange={(e) => set("email", e.target.value)}
+              onBlur={() => leave("email")}
+              {...errorProps("co-email", emailError)}
             />
           </Field>
           <Field id="co-phone" label="Phone number">
