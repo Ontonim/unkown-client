@@ -17,6 +17,17 @@ export function cameraProblem(error: unknown): CameraProblem {
   return "unsupported";
 }
 
+/**
+ * What to ask the browser for, best first. Some webcams and older phones
+ * refuse a large picture or a preferred side with an error instead of giving
+ * what they have, so each next one asks for less.
+ */
+export const cameraRequests = (facing: "environment" | "user"): MediaStreamConstraints[] => [
+  { audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } } },
+  { audio: false, video: { facingMode: { ideal: facing } } },
+  { audio: false, video: true },
+];
+
 /** What to tell the investor, and what to do next. */
 export const cameraProblemText: Record<CameraProblem, { title: string; body: string }> = {
   denied: {

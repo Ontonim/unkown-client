@@ -1,4 +1,4 @@
-import { cameraProblem, isTooSmall, MAX_SIDE, needsAnotherDevice, photoSize } from "@/lib/kyc/camera";
+import { cameraProblem, cameraRequests, isTooSmall, MAX_SIDE, needsAnotherDevice, photoSize } from "@/lib/kyc/camera";
 
 describe("cameraProblem", () => {
   it.each([
@@ -23,6 +23,14 @@ describe("cameraProblem", () => {
     expect(needsAnotherDevice("unsupported")).toBe(true);
     expect(needsAnotherDevice("denied")).toBe(false);
     expect(needsAnotherDevice("in_use")).toBe(false);
+  });
+});
+
+describe("cameraRequests", () => {
+  it("asks for a sharp picture from the right side first, then for any camera", () => {
+    const requests = cameraRequests("environment");
+    expect(requests[0].video).toMatchObject({ facingMode: { ideal: "environment" }, width: { ideal: 1920 } });
+    expect(requests.at(-1)).toEqual({ audio: false, video: true });
   });
 });
 
