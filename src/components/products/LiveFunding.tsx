@@ -1,13 +1,13 @@
 "use client";
 
-import { currency } from "@/data/site";
 import { useLiveFunding } from "@/hooks/browse/useBrowseScreens";
-import { estimateText } from "@/lib/browse/format";
-import { roundCardText } from "@/lib/invest/round";
-import { formatCents } from "@/lib/utils/format";
+import { EXAMPLE_CENTS, profitExample, profitRangeText, totalBack } from "@/lib/browse/profit";
+import { rangeText, roundDate, roundShortText } from "@/lib/invest/round";
+import { formatCents, formatMoney } from "@/lib/utils/format";
 import type { ProductDetail } from "@/types/browse";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
+import { glassTile } from "@/components/app-shell/BrandPanel";
 import { planLabels } from "./planLabels";
 import { TimeLeft } from "./TimeLeft";
 import { OpensIn } from "./OpensIn";
@@ -32,40 +32,48 @@ export function LiveFunding({ initial, where }: { initial: ProductDetail; where:
 
   const money = (c: number) => formatCents(c, product.campaign.currency);
   const round = product.funding;
-  const estimate = round ? roundCardText(round) : estimateText(product.estimate);
-  const facts = [
+  const dollars = (c: number) => formatMoney(c / 100);
+  // The same $1,000 example as the cards on Home, or the most one person can put in when that is less.
+  const exampleCents = Math.min(EXAMPLE_CENTS, product.limits.maxInvestmentCents);
+  const example = profitExample(product, exampleCents);
+  const back = example ? totalBack(example) : null;
+  const canLose = !!back && back.minCents < exampleCents;
+  const why = round
+    ? round.plan === "low_risk"
+      ? [round.returnRange && `${rangeText(round.returnRange)} return`, round.payoutAt ? `Paid ${roundDate(round.payoutAt)}` : "Paid on the payout day"]
+      : [roundShortText(round), "You can lose money"]
+    : [product.estimate && (product.estimate.basis === "history_90d" ? "Based on the last 90 days" : "Company forecast"), canLose ? "You can lose money" : "Not guaranteed"];
+  const facts: { label: string; value: string; live?: boolean }[] = [
     { label: "Minimum", value: money(product.limits.minInvestmentCents) },
     { label: "Space left", value: money(product.limits.spaceLeftCents), live: true },
-    round
-      ? { label: "Company's own money", value: round.ownContributionCents === null ? "None" : money(round.ownContributionCents) }
-      : { label: "Investors' share", value: `${product.investorSharePercent}% of profit` },
-    { label: "Investors", value: product.campaign.investorCount.toLocaleString(currency.locale), live: true },
+    ...(round ? [] : [{ label: "Investors' share", value: `${product.investorSharePercent}% of profit` }]),
   ];
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs text-navy-200">{round ? (round.plan === "low_risk" ? "Funding round, return range" : "Funding round, slots") : "Estimated return"}</p>
-          <p className="tabular mt-0.5 text-3xl font-semibold tracking-[-0.02em] text-green-400">{estimate ?? "Not yet"}</p>
-          {round && <p className="mt-0.5 text-xs text-navy-100">{round.plan === "low_risk" ? "The exact percent is in this range and shown on the payout day." : "Estimates in x. Each slot's result, and why, shows when it ends."}</p>}
-          {!round && product.estimate && (
-            <p className="mt-0.5 text-xs text-navy-100">
-              {product.estimate.basis === "history_90d" ? "Based on the last 90 days." : "Company forecast."} Not guaranteed.
-            </p>
-          )}
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <p className="min-w-0 text-[13px] text-navy-100">{back ? `Put in ${dollars(exampleCents)}, you could get back` : "What could come back"}</p>
+          <p className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
+            <Icon name="clock" className="size-3.5 text-navy-200" />
+            {product.campaign.status === "scheduled" ? <OpensIn startsAt={product.campaign.startsAt} /> : <TimeLeft endsAt={product.campaign.endsAt} />}
+          </p>
         </div>
-        <p className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
-          <Icon name="clock" className="size-3.5 text-green-400" />
-          {product.campaign.status === "scheduled" ? <OpensIn startsAt={product.campaign.startsAt} /> : <TimeLeft endsAt={product.campaign.endsAt} />}
-        </p>
+        {back ? (
+          <>
+            <p className="tabular mt-1 text-3xl font-semibold tracking-[-0.02em] text-white">{profitRangeText(back, dollars, false)}</p>
+            <p className="mt-1 text-[13px] text-navy-100">{why.filter(Boolean).join(" · ")}</p>
+          </>
+        ) : (
+          <p className="mt-1 text-2xl font-semibold text-white">No estimate yet</p>
+        )}
       </div>
 
       <FundingBar campaign={product.campaign} dark />
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4">
+      <dl className="grid grid-cols-2 gap-2">
         {facts.map((f) => (
-          <div key={f.label} className="min-w-0">
+          <div key={f.label} className={cn("min-w-0 p-3", glassTile)}>
             <dt className="text-xs text-navy-200">{f.label}</dt>
             <dd className="tabular mt-0.5 truncate text-sm font-semibold text-white">{f.live && updatedAt ? <Live value={f.value} /> : f.value}</dd>
           </div>

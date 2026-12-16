@@ -48,3 +48,9 @@ export function formatPlainDate(date: string, locale = currency.locale) {
     new Date(Date.UTC(y, m - 1, d)),
   );
 }
+
+/** "$1,234.56" → ["$1,234", ".56"]; an amount without cents stays whole. */
+export function splitFraction(text: string): [string, string] {
+  const at = text.lastIndexOf(".");
+  return at < 0 ? [text, ""] : [text.slice(0, at), text.slice(at)];
+}

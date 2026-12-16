@@ -106,24 +106,73 @@ describe("useLoginForm", () => {
 describe("useRegisterForm", () => {
   const good = { username: "amina_r", mobile: "01712345678", password: "Secret123", confirmPassword: "Secret123", eligible: true, terms: true };
 
-  const fill = (result: { current: ReturnType<typeof useRegisterForm> }, values: Partial<typeof good>) =>
+  const fill = (result: { current: ReturnType<typeof useRegisterForm> }, values: Partial<typeof good & { mobileCountry: string }>) =>
     act(() => {
       for (const [k, v] of Object.entries(values)) result.current.set(k as keyof typeof good, v as never);
     });
 
   it.each([
-    [{}, /complete every field/],
-    [{ ...good, username: "a" }, /username/],
-    [{ ...good, mobile: "123" }, /Bangladesh mobile/],
-    [{ ...good, password: "short", confirmPassword: "short" }, /three rules/],
-    [{ ...good, confirmPassword: "Secret124" }, /don't match/],
-    [{ ...good, terms: false }, /both statements/],
-  ])("refuses %p", async (values, message) => {
+    [{ ...good, username: "a" }, "username", /at least 3/],
+    [{ ...good, mobile: "123" }, "mobile", /Bangladesh mobile/],
+    [{ ...good, password: "shorty", confirmPassword: "shorty" }, "password", /still needs 8\+ characters and a number/],
+    [{ ...good, confirmPassword: "Secret124" }, "confirmPassword", /don't match/],
+    [{ ...good, eligible: false }, "eligible", /understand the risk/],
+    [{ ...good, terms: false }, "terms", /agree/],
+  ] as const)("refuses %p with an error under %s", async (values, field, message) => {
     const { result } = renderHook(() => useRegisterForm());
     fill(result, values);
     await act(() => result.current.handleSubmit(submitEvent()));
-    expect(result.current.error).toMatch(message);
+    expect(result.current.errors[field]).toMatch(message);
+    // Only that field: the rest of the form is fine, and nothing goes in the box.
+    expect(Object.keys(result.current.errors)).toEqual([field]);
+    expect(result.current.error).toBeNull();
     expect(registerInvestor).not.toHaveBeenCalled();
+  });
+
+  it("shows every problem at once when an empty form is sent", async () => {
+    const { result } = renderHook(() => useRegisterForm());
+    expect(result.current.errors).toEqual({});
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(Object.keys(result.current.errors)).toEqual(["username", "mobile", "password", "confirmPassword", "eligible", "terms"]);
+    fill(result, { eligible: true });
+    expect(result.current.errors.eligible).toBeUndefined();
+  });
+
+  it("waits until a field is left before calling a value wrong", () => {
+    const { result } = renderHook(() => useRegisterForm());
+    fill(result, { password: "abc" });
+    expect(result.current.errors.password).toBeUndefined();
+    act(() => result.current.leave("password"));
+    expect(result.current.errors.password).toMatch(/8\+ characters and a number/);
+  });
+
+  it("takes the number with or without its leading 0, since +880 is shown", async () => {
+    jest.mocked(registerInvestor).mockResolvedValue({
+      ok: true,
+      data: { publicId: "p1", phone: { masked: "+880*****678", codeLength: 6, expiresAt: "", resendAvailableAt: "", devCode: null } },
+    });
+    const { result } = renderHook(() => useRegisterForm());
+    fill(result, { ...good, mobile: "1712 345678" });
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(registerInvestor).toHaveBeenCalledWith(expect.objectContaining({ mobile: "+8801712345678" }));
+  });
+
+  it("sends a number from another country with that country's code", async () => {
+    jest.mocked(registerInvestor).mockResolvedValue({
+      ok: true,
+      data: { publicId: "p1", phone: { masked: "+44******456", codeLength: 6, expiresAt: "", resendAvailableAt: "", devCode: null } },
+    });
+    const { result } = renderHook(() => useRegisterForm());
+    expect(result.current.form.mobileCountry).toBe("BD");
+    fill(result, { ...good, mobile: "07911 123456" });
+    await act(() => result.current.handleSubmit(submitEvent()));
+    // A UK number is not a Bangladesh one…
+    expect(result.current.errors.mobile).toMatch(/Bangladesh mobile number/);
+    // …until the UK code is picked.
+    fill(result, { mobileCountry: "GB" });
+    expect(result.current.errors.mobile).toBeUndefined();
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(registerInvestor).toHaveBeenCalledWith(expect.objectContaining({ mobile: "+447911123456" }));
   });
 
   it("registers, keeps the pending sign-up and moves to the code page", async () => {

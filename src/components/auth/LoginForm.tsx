@@ -39,7 +39,7 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
   if (signedIn) {
     return (
       <div role="status" className="animate-fade-in">
-        <span className="flex size-12 items-center justify-center rounded-full bg-green-400 text-navy-950">
+        <span className="flex size-12 items-center justify-center rounded-full bg-green-700 text-white">
           <Icon name="check" className="size-6" strokeWidth={2.4} />
         </span>
         <h1 className="display mt-8 text-4xl text-ink-900">You&apos;re signed in.</h1>
@@ -59,7 +59,7 @@ export function LoginForm({ redirect = "/app" }: { redirect?: string }) {
       <p className="mt-3 text-[15px] leading-relaxed text-ink-500">Access your portfolio, data rooms and statements.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-10 space-y-5">
-        <Field id="login-username" label="Username or mobile number" hint="For example amina_rahman or 01712345678">
+        <Field id="login-username" label="Username or mobile number" hint="Your username, or the mobile number you signed up with, starting with + and your country code.">
           {/* One field for both: the icon turns into a phone once it looks like a number. */}
           <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-400">
             <Icon

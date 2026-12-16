@@ -86,6 +86,7 @@ describe("useCompanyApplyForm", () => {
     name: "",
     role: "",
     email: "",
+    phoneCountry: "",
     phone: "",
     sector: "energy",
     raise: "1m_3m",
@@ -110,19 +111,53 @@ describe("useCompanyApplyForm", () => {
       for (const [k, v] of Object.entries(values)) result.current.set(k as keyof CompanyApplyFields, v as never);
     });
 
-  it("checks required fields, the email and both statements before sending", async () => {
+  it("shows every problem under its own field when an empty form is sent", async () => {
     const { result } = renderHook(() => useCompanyApplyForm(empty));
+    expect(result.current.errors).toEqual({});
     await act(() => result.current.handleSubmit(submitEvent()));
-    expect(result.current.error).toMatch(/complete every field/);
+    expect(Object.keys(result.current.errors)).toEqual([
+      "company",
+      "country",
+      "registration",
+      "name",
+      "role",
+      "authorised",
+      "terms",
+      "email",
+      "phone",
+    ]);
+    expect(result.current.error).toBeNull();
+    fill(result, { company: "Tea Co", authorised: true });
+    expect(result.current.errors.company).toBeUndefined();
+    expect(result.current.errors.authorised).toBeUndefined();
+  });
 
-    fill(result, { ...filled, email: "nope" });
+  it.each([
+    [{ email: "nope" }, "email", /doesn't look right/],
+    [{ website: "tea.example" }, "website", /https:\/\//],
+    [{ phone: "12" }, "phone", /Bangladesh phone number/],
+    [{ terms: false }, "terms", /agree/],
+  ] as const)("refuses %p with an error under %s", async (values, field, message) => {
+    const { result } = renderHook(() => useCompanyApplyForm(empty));
+    fill(result, { ...filled, authorised: true, terms: true, ...values });
     await act(() => result.current.handleSubmit(submitEvent()));
-    expect(result.current.error).toMatch(/email/);
-
-    fill(result, { email: "amina@tea.example" });
-    await act(() => result.current.handleSubmit(submitEvent()));
-    expect(result.current.error).toMatch(/both statements/);
+    expect(result.current.errors[field]).toMatch(message);
+    expect(Object.keys(result.current.errors)).toEqual([field]);
     expect(submitCompanyApplication).not.toHaveBeenCalled();
+  });
+
+  it("puts the API's field errors under their fields", async () => {
+    jest.mocked(submitCompanyApplication).mockResolvedValue({
+      ok: false,
+      error: { code: "validation_failed", message: "Check the form.", fields: { "contact.email": "Already applied." } },
+    });
+    const { result } = renderHook(() => useCompanyApplyForm(empty));
+    fill(result, { ...filled, authorised: true, terms: true });
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(result.current.errors.email).toBe("Already applied.");
+    expect(result.current.error).toBeNull();
+    fill(result, { email: "other@tea.example" });
+    expect(result.current.errors.email).toBeUndefined();
   });
 
   it("sends the application and keeps the reference", async () => {
@@ -137,6 +172,28 @@ describe("useCompanyApplyForm", () => {
       }),
     );
     expect(result.current.reference).toBe("APP-1");
+  });
+
+  it("puts the phone's problem under the field, with the country's code", async () => {
+    jest.mocked(submitCompanyApplication).mockResolvedValue({ ok: true, data: { reference: "APP-2" } } as never);
+    const { result } = renderHook(() => useCompanyApplyForm(empty));
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(result.current.errors.phone).toBe("Enter a phone number.");
+
+    // The code follows the company's country until one is picked for the phone.
+    fill(result, { ...filled, country: "KE", phone: "12", authorised: true, terms: true });
+    expect(result.current.phoneCountry).toBe("KE");
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(result.current.errors.phone).toMatch(/Kenya phone number/);
+    expect(submitCompanyApplication).not.toHaveBeenCalled();
+
+    fill(result, { phone: "0712 345678" });
+    expect(result.current.errors.phone).toBeUndefined();
+    fill(result, { phoneCountry: "GB", phone: "020 7946 0958" });
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(submitCompanyApplication).toHaveBeenCalledWith(
+      expect.objectContaining({ contact: expect.objectContaining({ phone: "+442079460958" }) }),
+    );
   });
 
   it("shows the API's message when it fails", async () => {

@@ -37,6 +37,9 @@ export function isAppNavActive(pathname: string | null, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Account → Help and guides: the investor guides and support, inside the app. */
+export const HELP_PATH = "/app/account/help";
+
 const titles: Array<[prefix: string, title: string]> = [
   ["/app/explore", "Explore"],
   ["/app/products", "Product"],
@@ -56,6 +59,7 @@ const titles: Array<[prefix: string, title: string]> = [
   ["/app/account/security", "Security"],
   ["/app/account/statements", "Statements"],
   ["/app/account/notifications", "Emails"],
+  [HELP_PATH, "Help"],
   ["/app/account", "Account"],
 ];
 

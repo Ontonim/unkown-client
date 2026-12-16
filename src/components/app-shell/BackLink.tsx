@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui";
+import { markNavBack } from "@/lib/navigation/direction";
 
 /**
  * Back to the screen the investor came from (keeping their Explore filters
@@ -14,6 +15,7 @@ export function BackLink({ fallback, label = "Back" }: { fallback: string; label
     <Link
       href={fallback}
       onClick={(e) => {
+        markNavBack();
         if (window.history.length > 1) {
           e.preventDefault();
           router.back();

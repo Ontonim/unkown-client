@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { brand } from "@/data/site";
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
+import { HELP_PATH } from "@/lib/navigation/app";
 import { Icon, type IconName } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { BackLink } from "./BackLink";
@@ -90,6 +91,7 @@ const ACCOUNT_LINKS: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/app/account/security", label: "Security", icon: "shield" },
   { href: "/app/account/statements", label: "Statements", icon: "document" },
   { href: "/app/account/notifications", label: "Notifications", icon: "bell" },
+  { href: HELP_PATH, label: "Help and guides", icon: "quote" },
 ];
 
 /** The account's screens, in the side column of each, with the current one marked. */

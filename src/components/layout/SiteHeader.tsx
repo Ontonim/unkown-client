@@ -99,9 +99,12 @@ export function SiteHeader({ pathname, signedIn }: { pathname: string | null; si
                 <Link href="/login" className="inline-flex h-9 items-center px-3 text-[13.5px] text-ink-700 hover:text-ink-900">
                   Sign in
                 </Link>
-                <ButtonLink href={cta.href} size="sm">
-                  {cta.label}
-                </ButtonLink>
+                {/* Not on the page it leads to: there the form is the call to action. */}
+                {!isActive(pathname, cta.href) && (
+                  <ButtonLink href={cta.href} size="sm">
+                    {cta.label}
+                  </ButtonLink>
+                )}
               </>
             )}
           </div>

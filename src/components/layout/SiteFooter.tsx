@@ -54,7 +54,7 @@ export function SiteFooter() {
 
         {/* Risk warning: regulators expect it on every page, so it stays readable, not buried. */}
         <div className="mt-16 grid grid-cols-1 gap-6 border-t border-white/10 pt-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-          <p className="label-mono text-green-400">Risk warning</p>
+          <p className="label-mono text-white">Risk warning</p>
           <div className="space-y-4 text-[13px] leading-relaxed text-navy-200">
             <p className="text-navy-100">
               {riskWarning}{" "}

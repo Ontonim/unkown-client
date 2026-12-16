@@ -42,6 +42,22 @@ export const TRANSACTION_FILTERS: Array<{ id: TransactionFilter; label: string }
 export const isTransactionFilter = (v: unknown): v is TransactionFilter =>
   TRANSACTION_FILTERS.some((f) => f.id === v);
 
+/** Which filter a movement belongs under. A fee goes with what it was taken from; a cancelled investment stays with investments. */
+const filterOf: Record<TransactionType, Exclude<TransactionFilter, "all"> | null> = {
+  deposit: "deposit",
+  withdrawal: "withdrawal",
+  withdrawal_fee: "withdrawal",
+  network_fee: "withdrawal",
+  invest: "invest",
+  invest_cancel: "invest",
+  payout: "payout",
+  transaction_fee: "payout",
+  other: null,
+};
+
+/** True when the movement shows under the filter, as History's filters show it. */
+export const matchesFilter = (tx: Pick<WalletTransaction, "type">, filter: TransactionFilter) => filter === "all" || filterOf[tx.type] === filter;
+
 /** "+$1,000.00" or "−$1,000.00": money in and out always carry a sign, never colour alone. */
 export function signedCents(cents: number, currencyCode: string) {
   const amount = formatCents(Math.abs(cents), currencyCode);

@@ -88,14 +88,14 @@ function TabLink({ item, active, direction }: { item: AppNavItem; active: boolea
         "transition-[color,background-color,transform] duration-300 ease-luxe active:scale-95",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-900/40",
         active
-          ? // The capsule behind it is the bar's one strong mark; the icon takes the brand green.
+          ? // The capsule behind it is the bar's one strong mark; icon and label are white on it.
             "font-semibold text-white"
           : "font-medium text-ink-500 hover:bg-white/60 hover:text-navy-900",
       )}
     >
       <Icon
         name={item.icon}
-        className={cn("size-[21px] transition-transform duration-300 ease-luxe", active ? "-translate-y-px text-green-400" : "group-hover:-translate-y-px")}
+        className={cn("size-[21px] transition-transform duration-300 ease-luxe", active ? "-translate-y-px text-white" : "group-hover:-translate-y-px")}
         strokeWidth={active ? 2.1 : 1.7}
       />
       {item.label}
@@ -151,7 +151,7 @@ export function AccountButton({ pathname }: { pathname: string | null }) {
       aria-label="Account"
       aria-current={active ? "page" : undefined}
       className={cn(
-        "hidden size-11 items-center justify-center rounded-full bg-green-400 text-navy-950 transition-shadow hover:ring-4 hover:ring-green-400/30 lg:flex",
+        "hidden size-11 items-center justify-center rounded-full bg-green-700 text-white transition-shadow hover:ring-4 hover:ring-green-700/30 lg:flex",
         active && "ring-2 ring-navy-900 ring-offset-2",
       )}
     >

@@ -33,8 +33,8 @@
   --color-ink-500: #475467;
   --color-ink-400: #5d6b7e;
 
-  /* Green: the action colour. 400 is the brand "capital" green #10A37F: fills, accents,
-     text on navy and large text only. Use 700 (5.3:1) for small text on light. */
+  /* Green: the action colour. 400 is the brand "capital" green #10A37F: accents and
+     text on navy. Fills behind text use 700 with white text (5.3:1); 700 is also the small-text green on light. */
   --color-green-50: #f6fcf9;
   --color-green-100: #eff9f4;
   --color-green-200: #e3f5ec;
@@ -86,6 +86,15 @@
        (scrollbar-gutter would do this, but the CSS build drops it.) */
     overflow-y: scroll;
     -webkit-text-size-adjust: 100%;
+    /* App feel: no grey flash on tap; the press state below shows the touch instead. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* App feel: a pill button sinks a little while it is pressed, like a native control. */
+  @media (prefers-reduced-motion: no-preference) {
+    :is(button, a)[class*="rounded-full"]:active:not(:disabled, [aria-disabled="true"]) {
+      scale: 0.97;
+    }
   }
 
   body {
@@ -237,8 +246,13 @@
   animation: pop 0.3s var(--ease-luxe) both;
 }
 
+/*
+ * "backwards", not "both": once it has run, the element keeps no transform, so
+ * a position: fixed child (a picker's full-screen sheet on a phone) is placed
+ * against the window again rather than against this element.
+ */
 @utility animate-fade-in {
-  animation: fade-in 0.9s var(--ease-luxe) both;
+  animation: fade-in 0.9s var(--ease-luxe) backwards;
 }
 
 /* Headline words slide up out of a clipping mask, one after another. */
@@ -283,7 +297,7 @@
 
   /* App screens: blocks settle in one after another when the screen opens, once. */
   .stagger > * {
-    animation: fade-in 0.7s var(--ease-luxe) both;
+    animation: fade-in 0.7s var(--ease-luxe) backwards;
   }
   .stagger > :nth-child(2) { animation-delay: 60ms; }
   .stagger > :nth-child(3) { animation-delay: 120ms; }
@@ -478,6 +492,39 @@
     260ms ease-out 90ms both vt-fade-in,
     480ms var(--ease-luxe) both vt-slide;
 }
+
+/* Any other link: a native-style push. Forward, the new screen comes in from the right;
+   back (data-nav="back"), from the left. Shorter than a tab change, so drilling in feels quick. */
+::view-transition-old(.page) {
+  animation:
+    140ms ease-in both vt-fade-out,
+    320ms var(--ease-luxe) both vt-slide reverse;
+}
+::view-transition-new(.page) {
+  animation:
+    220ms ease-out 70ms both vt-fade-in,
+    420ms var(--ease-luxe) both vt-slide;
+}
+::view-transition-old(.page) { --vt-x: -28px; }
+::view-transition-new(.page) { --vt-x: 36px; }
+:root[data-nav="back"]::view-transition-old(.page) { --vt-x: 28px; }
+:root[data-nav="back"]::view-transition-new(.page) { --vt-x: -36px; }
+
+/* The browser's back and forward buttons: the same push, on the whole screen (see useNavDirection). */
+:root[data-nav-pop]::view-transition-old(root) {
+  animation:
+    140ms ease-in both vt-fade-out,
+    320ms var(--ease-luxe) both vt-slide reverse;
+}
+:root[data-nav-pop]::view-transition-new(root) {
+  animation:
+    220ms ease-out 70ms both vt-fade-in,
+    420ms var(--ease-luxe) both vt-slide;
+}
+:root[data-nav-pop="back"]::view-transition-old(root) { --vt-x: 28px; }
+:root[data-nav-pop="back"]::view-transition-new(root) { --vt-x: -36px; }
+:root[data-nav-pop="forward"]::view-transition-old(root) { --vt-x: -28px; }
+:root[data-nav-pop="forward"]::view-transition-new(root) { --vt-x: 36px; }
 
 ::view-transition-old(.tab-forward) { --vt-x: -48px; }
 ::view-transition-new(.tab-forward) { --vt-x: 48px; }

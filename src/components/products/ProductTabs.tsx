@@ -3,25 +3,15 @@
 import type { ReactNode } from "react";
 import { useDocuments } from "@/hooks/browse/useBrowseScreens";
 import { useChoice } from "@/hooks/ui/useUi";
-import { categoryLabel, countriesText, formatBytes, type ProductTabId } from "@/lib/browse/format";
+import { categoryLabel, countriesText, formatBytes, productTabs, startTab, type ProductTabId } from "@/lib/browse/format";
 import { formatCents } from "@/lib/utils/format";
 import type { ProductDetail } from "@/types/browse";
 import { Icon, Tabs } from "@/components/ui";
 import { QuestionsPanel, UpdatesPanel } from "./Conversation";
-import { planLabels } from "./planLabels";
 import { SalesPanel } from "./SalesPanel";
 
 type TabId = ProductTabId;
 
-const tabs: Array<{ id: TabId; label: string }> = [
-  { id: "overview", label: "Overview" },
-  { id: "sales", label: "Sales" },
-  { id: "profit", label: "How profit is made" },
-  { id: "risks", label: "Risks" },
-  { id: "documents", label: "Documents" },
-  { id: "updates", label: "Updates" },
-  { id: "questions", label: "Q and A" },
-];
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -35,18 +25,24 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 function Overview({ product }: { product: ProductDetail }) {
   const money = (c: number) => formatCents(c, product.campaign.currency);
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink-700">{product.description}</p>
+      {/* The plan, minimum and space left are on the panel above; only what isn't said there. */}
       <dl className="divide-y divide-sand-200 border-y border-sand-200">
         <Fact label="Category">{categoryLabel(product.category)}</Fact>
         <Fact label="Sold in">{countriesText(product.company.countries, 4)}</Fact>
-        <Fact label="Plans">{product.plans.map((p) => planLabels[p]).join(", ") || "None open"}</Fact>
-        <Fact label="Smallest investment">{money(product.limits.minInvestmentCents)}</Fact>
-        <Fact label="Largest investment">{money(product.limits.maxInvestmentCents)}</Fact>
-        <Fact label="Space left">{money(product.limits.spaceLeftCents)}</Fact>
-        {/* A round pays its range, not a share of profit. */}
-        {!product.funding && <Fact label="Investors' share of profit">{product.investorSharePercent}%</Fact>}
+        <Fact label="You can invest">
+          {money(product.limits.minInvestmentCents)} to {money(product.limits.maxInvestmentCents)}
+        </Fact>
       </dl>
+      <section aria-labelledby="risks-title">
+        <h3 id="risks-title" className="text-[15px] font-semibold text-ink-900">
+          Risks
+        </h3>
+        <div className="mt-3">
+          <Risks risks={product.risks} />
+        </div>
+      </section>
     </div>
   );
 }
@@ -137,13 +133,13 @@ function Documents({ product }: { product: ProductDetail }) {
 
 /** The product page's tabs. Sales, Updates and Q and A load when first opened, to keep the page light on phones. */
 export function ProductTabs({ product, canAsk, initialTab = "overview" }: { product: ProductDetail; canAsk: boolean; initialTab?: TabId }) {
-  const { value: tab, choose: setTab } = useChoice<TabId>(initialTab);
+  const tabs = productTabs(product);
+  const { value: tab, choose: setTab } = useChoice<TabId>(startTab(tabs, initialTab));
   return (
     <Tabs label="About this product" tabs={tabs} value={tab} onChange={setTab}>
       {tab === "overview" && <Overview product={product} />}
       {tab === "sales" && <SalesPanel slug={product.slug} />}
       {tab === "profit" && <HowProfit product={product} />}
-      {tab === "risks" && <Risks risks={product.risks} />}
       {tab === "documents" && <Documents product={product} />}
       {tab === "updates" && <UpdatesPanel slug={product.slug} />}
       {tab === "questions" && <QuestionsPanel slug={product.slug} canAsk={canAsk} />}

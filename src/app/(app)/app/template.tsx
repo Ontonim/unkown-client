@@ -8,14 +8,17 @@ import { ViewTransition } from "react";
  *   tab-forward / tab-back  a tab to the right / left in the tab bar
  *   tab-rise                a tab, from a screen that isn't one
  *   search                  a search from the top bar
- * Anything else (browser back, a refresh, other links) swaps without movement.
+ *   page                    any other link: the new screen pushes in from the
+ *                           right; Back and the browser's back slide it in from
+ *                           the left (data-nav="back", see useNavDirection)
+ * A refresh or a change inside one screen doesn't remount it, so it doesn't move.
  */
 const motion = {
   "tab-forward": "tab-forward",
   "tab-back": "tab-back",
   "tab-rise": "tab-rise",
   search: "search",
-  default: "none",
+  default: "page",
 };
 
 export default function AppTemplate({ children }: { children: React.ReactNode }) {

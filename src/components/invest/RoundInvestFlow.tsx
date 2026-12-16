@@ -3,12 +3,11 @@
 import { RISK_BOX_ID } from "@/hooks/invest/useInvestScreens";
 import { useRoundInvestFlow } from "@/hooks/invest/useRoundInvest";
 import { maxInvestCents } from "@/lib/invest/invest";
-import { payoutRangeText, rangeText, ROUND_CANCEL_MINUTES, slotRangeText, slotText } from "@/lib/invest/round";
+import { payoutRangeText, rangeText, ROUND_CANCEL_MINUTES, roundDate, slotRangeText, slotText } from "@/lib/invest/round";
 import { formatCents } from "@/lib/utils/format";
-import { formatWhen } from "@/lib/wallet/format";
 import type { ProductDetail, RoundInfo } from "@/types/browse";
 import type { WalletSummary } from "@/types/wallet";
-import { BrandPanel, PanelEyebrow } from "@/components/app-shell/BrandPanel";
+import { BrandPanel, glassTile, PanelEyebrow } from "@/components/app-shell/BrandPanel";
 import { ButtonLink, EmptyState, Field, FormError, Icon, StickyActionBar, SubmitButton, errorProps, inputClass } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { planLabels } from "@/components/products/planLabels";
@@ -16,10 +15,10 @@ import { InvestSteps } from "./InvestSteps";
 import { InvestSuccess } from "./InvestSuccess";
 
 /** The line under the main button: what can go wrong. */
-function RoundRiskNote({ high }: { high: boolean }) {
+export function RoundRiskNote({ high }: { high: boolean }) {
   return (
     <p className="text-center text-[13px] text-ink-500 sm:text-xs">
-      {high ? "You can lose everything you put in" : "Paid by the company, backed by our reserve fund"}
+      {high ? "You can lose everything you put in" : "Backed by our reserve fund"}
     </p>
   );
 }
@@ -119,17 +118,17 @@ export function RoundInvestFlow({ product, round, summary }: { product: ProductD
             <p className="mt-1 text-sm text-navy-100">
               into the <span className="font-semibold text-white">{product.name}</span> funding round
             </p>
-            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
-              <div>
+            <dl className="mt-5 grid grid-cols-2 gap-2">
+              <div className={cn("min-w-0 p-3", glassTile)}>
                 <dt className="text-xs text-navy-200">Plan</dt>
                 <dd className="mt-0.5 text-sm font-semibold text-white">
                   {high && flow.slot !== null ? `${planLabels.high_risk}, ${slotText(flow.slot)}` : `${planLabels.low_risk}, fixed return`}
                 </dd>
               </div>
-              <div>
+              <div className={cn("min-w-0 p-3", glassTile)}>
                 <dt className="text-xs text-navy-200">{high ? "Result" : "Paid out"}</dt>
                 <dd className="tabular mt-0.5 text-sm font-semibold text-white">
-                  {high ? "When the slot ends" : round.payoutAt ? formatWhen(round.payoutAt) : "On the payout day"}
+                  {high ? "When the slot ends" : round.payoutAt ? roundDate(round.payoutAt) : "On the payout day"}
                 </dd>
               </div>
             </dl>
@@ -184,7 +183,7 @@ export function RoundInvestFlow({ product, round, summary }: { product: ProductD
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-80"
           >
             {flow.investing ? "Investing…" : flow.unsure ? "Try again" : `Invest ${money(stage.amountCents)}`}
-            {!flow.investing && <Icon name="arrowRight" className="size-4 text-green-400" />}
+            {!flow.investing && <Icon name="arrowRight" className="size-4" />}
           </button>
           <RoundRiskNote high={high} />
         </StickyActionBar>
@@ -202,12 +201,11 @@ export function RoundInvestFlow({ product, round, summary }: { product: ProductD
       {high ? (
         <SlotPicker round={round} slot={flow.slot} onSlot={flow.pickSlot} error={fields.slot} />
       ) : (
-        <p className="flex items-start gap-2 rounded-2xl border border-sand-200 bg-white px-4 py-3 text-sm text-ink-700">
-          <Icon name="shield" className="mt-0.5 size-4 shrink-0 text-navy-700" />
+        <p className="flex items-center gap-2 text-sm text-ink-700">
+          <Icon name="shield" className="size-4 shrink-0 text-navy-700" />
           <span>
             {round.returnRange && <span className="font-semibold text-ink-900">{rangeText(round.returnRange)} return</span>}
-            {round.payoutAt && <>, paid on {formatWhen(round.payoutAt)}</>}. The exact percent is inside this range and shown on the payout day. If the round
-            raises less than its target, the work still goes ahead.
+            {round.payoutAt && <>, paid on {roundDate(round.payoutAt)}</>}
           </span>
         </p>
       )}
@@ -251,7 +249,7 @@ export function RoundInvestFlow({ product, round, summary }: { product: ProductD
             <p className="tabular text-ink-900">
               <span className="font-semibold">{money(flow.amountCents)}</span> →{" "}
               <span className="font-semibold text-navy-700">{payoutRangeText(flow.payoutRange, money)}</span>
-              {!high && round.payoutAt && <span className="text-ink-500"> on {formatWhen(round.payoutAt)}</span>}
+              {!high && round.payoutAt && <span className="text-ink-500"> on {roundDate(round.payoutAt)}</span>}
             </p>
             {high && (
               <p className="flex items-start gap-2 text-ink-700">
@@ -270,20 +268,17 @@ export function RoundInvestFlow({ product, round, summary }: { product: ProductD
         )}
       </section>
 
-      {flow.needCents > 0 && (
-        <p className="flex items-start gap-2 rounded-2xl bg-green-100 px-4 py-3 text-sm text-navy-950">
-          <Icon name="wallet" className="mt-0.5 size-4 shrink-0 text-navy-700" />
-          <span>
-            You need <span className="tabular font-semibold">{money(flow.needCents)}</span> more. We&apos;ll take you to Deposit.
-          </span>
-        </p>
-      )}
-
       <StickyActionBar>
         <SubmitButton busy={false} busyLabel="">
           {flow.needCents > 0 ? `Deposit ${money(flow.needCents)} to invest` : "Review investment"}
         </SubmitButton>
-        <RoundRiskNote high={high} />
+        {flow.needCents > 0 ? (
+          <p className="text-center text-[13px] text-ink-500 sm:text-xs">
+            You have <span className="tabular font-semibold text-ink-900">{money(summary.availableCents)}</span>. Your amount is kept while you deposit.
+          </p>
+        ) : (
+          <RoundRiskNote high={high} />
+        )}
       </StickyActionBar>
     </form>
   );

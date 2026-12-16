@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useStartRoundInvestment } from "@/hooks/invest/useInvest";
 import { useIdempotencyKey } from "@/hooks/shared/useIdempotencyKey";
@@ -15,6 +15,38 @@ import { depositHref } from "@/lib/wallet/deposit";
 import type { ProductDetail, RoundInfo } from "@/types/browse";
 import type { Investment } from "@/types/investment";
 import type { WalletSummary } from "@/types/wallet";
+
+/** What the investor typed, kept while they go to Deposit, so coming back doesn't mean typing it again. */
+const roundDraftKey = (slug: string) => `unisonex:round-draft:${slug}`;
+function readRoundDraft(slug: string): string | null {
+  try {
+    return window.sessionStorage.getItem(roundDraftKey(slug));
+  } catch {
+    return null;
+  }
+}
+function writeRoundDraft(slug: string, value: string | null) {
+  try {
+    if (value === null) window.sessionStorage.removeItem(roundDraftKey(slug));
+    else window.sessionStorage.setItem(roundDraftKey(slug), value);
+  } catch {
+    // Storage can be blocked (private browsing); the amount is then typed again.
+  }
+}
+/** `{"slot":8,"amountText":"100"}` → the draft, or null when it is not one. */
+export function parseRoundDraft(raw: string | null): { slot: number | null; amountText: string } | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as { slot?: unknown; amountText?: unknown };
+    if (typeof v.amountText !== "string" || !/^[\d.,]{0,16}$/.test(v.amountText)) return null;
+    const slot = typeof v.slot === "number" && Number.isSafeInteger(v.slot) && v.slot > 0 ? v.slot : null;
+    return { slot, amountText: v.amountText };
+  } catch {
+    return null;
+  }
+}
+// The draft never changes while this page is open, so there is nothing to subscribe to.
+const noSubscribe = () => () => {};
 
 export type RoundStage =
   { name: "form" } | { name: "review"; amountCents: number } | { name: "done"; investment: Investment } | { name: "closed"; message: string };
@@ -38,6 +70,21 @@ export function useRoundInvestFlow(product: ProductDetail, round: RoundInfo, sum
   const [acceptedRisk, setAcceptedRisk] = useState(false);
   const { invest, pending: investing } = useStartRoundInvestment();
   const idempotency = useIdempotencyKey();
+
+  // Coming back from Deposit: the slot and amount they had before, applied while rendering so the empty form never flashes.
+  const draftRaw = useSyncExternalStore(noSubscribe, () => readRoundDraft(product.slug), () => undefined);
+  const [restored, setRestored] = useState(false);
+  if (draftRaw !== undefined && !restored) {
+    setRestored(true);
+    const draft = parseRoundDraft(draftRaw);
+    if (draft) {
+      if (high && draft.slot !== null && round.slotHours.includes(draft.slot)) setSlot(draft.slot);
+      setAmountTextRaw(draft.amountText);
+    }
+  }
+  useEffect(() => {
+    if (restored) writeRoundDraft(product.slug, null);
+  }, [restored, product.slug]);
 
   const cents = parseAmount(amountText);
   const amountProblem = checkInvestAmount(cents, product.limits, money);
@@ -74,7 +121,10 @@ export function useRoundInvestFlow(product: ProductDetail, round: RoundInfo, sum
     if (high && slot === null) return setFields({ slot: "Choose a slot." });
     if (amountProblem || cents === null) return setFields({ amount: amountProblem ?? "Enter an amount, for example 250.00" });
     setFields({});
-    if (needCents > 0) return router.push(depositHref({ needCents, product: product.slug }));
+    if (needCents > 0) {
+      writeRoundDraft(product.slug, JSON.stringify({ slot, amountText }));
+      return router.push(depositHref({ needCents, product: product.slug }));
+    }
     openReview(cents, null);
   }
 

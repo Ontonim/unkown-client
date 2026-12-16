@@ -28,6 +28,9 @@ export const brand = {
   hours: "Sun–Thu, 9:00–18:00",
 };
 
+/** False while the regulator or licence above is still a "[placeholder]": pages then leave the line out. */
+export const hasLicenceDetails = !/\[.*\]/.test(`${brand.regulator} ${brand.licence}`);
+
 /**
  * Institutional facts shown under the hero. Bracketed values are placeholders:
  * name only partners you have signed agreements with.
@@ -48,6 +51,34 @@ export const trustFacts = [
  */
 export const payoutFeePercent = 2.5;
 export const withdrawalFeePercent = 2.5;
+
+/** An investor's four steps, from sign-up to payout: How it works and the app's Home guide. */
+export const investorSteps: { title: string; time: string; body: string; detail: string[] }[] = [
+  {
+    title: "Verify your identity",
+    time: "~10 min",
+    body: "Create an account and complete KYC. We confirm who you are before you can open a data room.",
+    detail: ["National ID or passport", "A selfie for liveness check", "Short suitability questions"],
+  },
+  {
+    title: "Choose a business",
+    time: "Your pace",
+    body: "Every business abroad has a data room with audited financials, legal documents and our diligence report.",
+    detail: ["Analyst report and risk rating", "Financials and bank statements", "Q&A with the founders"],
+  },
+  {
+    title: "We invest it for you",
+    time: "At close",
+    body: "Add money to escrow. When the round closes, we invest it in the business with other investors' money, under one agreement.",
+    detail: ["USDT into escrow", "Full refund if the round fails", "Your share confirmed in writing"],
+  },
+  {
+    title: "Track and get paid",
+    time: "Term length",
+    body: `We collect what the business pays and follow its reports. From any profit we keep ${payoutFeePercent}% and pay you the rest.`,
+    detail: ["Quarterly company reports", "Payout statement for every return", "Tax summary each year"],
+  },
+];
 
 export const currency = { code: "USD", locale: "en-US" };
 

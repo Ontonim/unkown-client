@@ -50,7 +50,7 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
   return (
     <div className="flex flex-col items-center px-2 py-8 text-center">
       <div role="status" className="flex flex-col items-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-green-400 text-navy-950 ring-8 ring-green-400/25 motion-safe:animate-pop">
+        <span className="flex size-16 items-center justify-center rounded-full bg-green-700 text-white ring-8 ring-green-700/25 motion-safe:animate-pop">
           <Icon name="check" className="size-8" strokeWidth={2.4} />
         </span>
         <h2 className="mt-5 text-2xl font-semibold tracking-[-0.02em] text-ink-900">Your investment has started</h2>
@@ -68,7 +68,7 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
           <p className="mt-1 text-sm text-navy-100">at {formatWhen(investment.maturesAt)}</p>
           {!round && (
             <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
-              <Icon name="refresh" className="size-3.5 text-green-400" />
+              <Icon name="refresh" className="size-3.5 text-navy-200" />
               Auto-renew is {investment.autoRenew ? "on" : "off"}
             </p>
           )}

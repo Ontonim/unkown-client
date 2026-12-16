@@ -47,7 +47,7 @@ export async function submitCompanyApplication(
   if (!isFilled(p?.fullName)) fields["contact.fullName"] = "Enter your full name.";
   if (!isFilled(p?.jobTitle)) fields["contact.jobTitle"] = "Enter your job title.";
   if (!isEmail(p?.email)) fields["contact.email"] = "That email address doesn't look right.";
-  if (!phone) fields["contact.phone"] = "Enter your phone number with the country code, e.g. +254 712 345678.";
+  if (!phone) fields["contact.phone"] = "Enter a phone number with its country code.";
   if (input?.confirmedAuthorised !== true || input?.acceptedTerms !== true) fields.acceptedTerms = "Please confirm both statements to continue.";
   if (Object.keys(fields).length) return { ok: false, error: invalid(fields) };
 

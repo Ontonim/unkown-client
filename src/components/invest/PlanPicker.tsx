@@ -29,7 +29,7 @@ function PlanIcon({ plan, className }: { plan: Plan; className?: string }) {
   const high = plan === "high_risk";
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center rounded-xl", high ? "bg-caution-50 text-caution-700" : "bg-navy-900 text-green-400", className)}
+      className={cn("flex shrink-0 items-center justify-center rounded-xl", high ? "bg-caution-50 text-caution-700" : "bg-navy-900 text-white", className)}
     >
       <Icon name={planLines[plan].icon} className="size-5" />
     </span>

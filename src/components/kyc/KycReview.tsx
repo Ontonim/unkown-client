@@ -73,7 +73,7 @@ export function KycReview({ state }: { state: KycState }) {
       </Link>
       <TaskLayout className="mt-5" aside={<KycStepsAside current="review" />}>
         <div className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-green-400 text-navy-950 shadow-[0_8px_18px_-8px_rgb(16_163_127/0.6)]">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-green-700 text-white shadow-[0_8px_18px_-8px_rgb(11_122_95/0.6)]">
             <Icon name="check" className="size-6" strokeWidth={2.4} />
           </span>
           <div className="min-w-0">

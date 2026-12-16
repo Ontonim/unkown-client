@@ -63,7 +63,7 @@ export function KycStepList({ state, editable }: { state: KycState; editable: bo
                     "relative z-10 flex size-10 shrink-0 items-center justify-center rounded-2xl transition-colors",
                     s === "done" && "bg-green-100 text-green-800",
                     s === "redo" && "bg-danger-50 text-danger-700",
-                    s === "next" && "bg-navy-900 text-green-400 shadow-[0_6px_14px_-6px_rgb(11_31_58/0.6)]",
+                    s === "next" && "bg-navy-900 text-white shadow-[0_6px_14px_-6px_rgb(11_31_58/0.6)]",
                     s === "todo" && "bg-sand-100 text-ink-500",
                   )}
                 >

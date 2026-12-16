@@ -45,7 +45,8 @@ export { Sheet } from "./Sheet";
 export { CopyButton } from "./CopyButton";
 
 // Forms
-export { Field, FormError, SubmitButton, TextInput, errorProps, inputClass } from "./FormFields";
+export { Checkbox, Field, FormError, SubmitButton, TextInput, errorProps, inputClass } from "./FormFields";
 export { CountryPicker } from "./CountryPicker";
+export { PhoneInput } from "./PhoneInput";
 export { CountryFlag } from "./CountryFlag";
 export { AvailabilityHint } from "./AvailabilityHint";

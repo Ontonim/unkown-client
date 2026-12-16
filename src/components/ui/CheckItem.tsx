@@ -11,7 +11,7 @@ export function CheckItem({ children, tone = "navy" }: { children: ReactNode; to
           "mt-[0.2rem] size-4 shrink-0",
           tone === "navy" && "text-ink-900",
           tone === "success" && "text-success-700",
-          tone === "light" && "text-green-400",
+          tone === "light" && "text-white",
         )}
         strokeWidth={2}
       />

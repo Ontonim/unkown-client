@@ -35,7 +35,7 @@ export function TeamView({ team, queue, verified }: { team: Team; queue: TeamQue
             </div>
           </div>
           {team.description && <p className="mt-4 max-w-[40rem] text-[15px] break-words text-navy-100">{team.description}</p>}
-          {team.myRole && <p className="mt-4 text-sm font-semibold text-green-400">You&apos;re in this team · {roleLabel[team.myRole]}</p>}
+          {team.myRole && <p className="mt-4 text-sm font-semibold text-white">You&apos;re in this team · {roleLabel[team.myRole]}</p>}
         </section>
       </BrandPanel>
 

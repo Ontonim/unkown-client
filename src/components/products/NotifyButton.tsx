@@ -24,7 +24,7 @@ export function NotifyButton({ slug, name, watched, dark = false, className }: {
             ? "bg-white/10 text-white"
             : "bg-navy-50 text-navy-900"
           : dark
-            ? "bg-green-400 text-navy-950 hover:bg-green-300"
+            ? "bg-green-700 text-white hover:bg-green-800"
             : "bg-navy-900 text-white hover:bg-navy-700",
         failed && "ring-2 ring-danger-700",
         className,

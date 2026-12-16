@@ -36,7 +36,7 @@ export function CompanyLogo({
   return (
     <span
       aria-hidden="true"
-      className={cn("label-mono flex shrink-0 items-center justify-center rounded-lg bg-navy-900 text-green-400", box)}
+      className={cn("label-mono flex shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white", box)}
     >
       {initialsOf(name)}
     </span>
@@ -49,7 +49,7 @@ export function ProductImage({ src, name, className }: { src: string | null; nam
     return (
       <span
         aria-hidden="true"
-        className={cn("flex items-center justify-center bg-navy-900 text-green-400", name ? "text-2xl font-semibold tracking-[-0.02em]" : "", className)}
+        className={cn("flex items-center justify-center bg-navy-900 text-white", name ? "text-2xl font-semibold tracking-[-0.02em]" : "", className)}
       >
         {name ? initialsOf(name) : <Icon name="layers" className="size-8" />}
       </span>

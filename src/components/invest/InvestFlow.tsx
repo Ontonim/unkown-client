@@ -11,7 +11,7 @@ import { formatWhen } from "@/lib/wallet/format";
 import type { ProductDetail } from "@/types/browse";
 import type { Plan } from "@/types/investment";
 import type { WalletSummary } from "@/types/wallet";
-import { BrandPanel, PanelEyebrow } from "@/components/app-shell/BrandPanel";
+import { BrandPanel, glassTile, PanelEyebrow } from "@/components/app-shell/BrandPanel";
 import { ButtonLink, EmptyState, Field, FormError, Icon, Skeleton, StickyActionBar, SubmitButton, errorProps, inputClass } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { planLabels } from "@/components/products/planLabels";
@@ -145,12 +145,12 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
             <p className="mt-1 text-sm text-navy-100">
               into <span className="font-semibold text-white">{product.name}</span>
             </p>
-            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
-              <div>
+            <dl className="mt-5 grid grid-cols-2 gap-2">
+              <div className={cn("min-w-0 p-3", glassTile)}>
                 <dt className="text-xs text-navy-200">Plan</dt>
                 <dd className="mt-0.5 text-sm font-semibold text-white">{low ? `${planLabels[plan]}, ${lockDays} days` : `${planLabels[plan]}, 24 hours`}</dd>
               </div>
-              <div>
+              <div className={cn("min-w-0 p-3", glassTile)}>
                 <dt className="text-xs text-navy-200">{low ? "Unlocks" : "Comes back"}</dt>
                 <dd className="tabular mt-0.5 text-sm font-semibold text-white">{formatWhen(estimate.returnsAt)}</dd>
               </div>
@@ -230,7 +230,7 @@ export function InvestFlow({ product, summary }: { product: ProductDetail; summa
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-80"
           >
             {flow.investing ? "Investing…" : unsure ? "Try again" : `Invest ${money(estimate.amountCents)}`}
-            {!flow.investing && <Icon name="arrowRight" className="size-4 text-green-400" />}
+            {!flow.investing && <Icon name="arrowRight" className="size-4" />}
           </button>
           <RiskNote plan={plan} />
         </StickyActionBar>

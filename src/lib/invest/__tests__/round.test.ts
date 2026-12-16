@@ -3,6 +3,7 @@ import {
   isRoundSlot,
   percentText,
   roundCardText,
+  roundShortText,
   roundDate,
   roundExample,
   roundPayoutCents,
@@ -66,6 +67,13 @@ describe("round text", () => {
     expect(roundCardText(makeSlotRound())).toBe("Slots: 4h, 8h, 24h · 0x–4x");
     expect(roundCardText(makeSlotRound({ slots: [] }))).toBe("Slots: 4h, 8h, 24h");
     expect(roundCardText(makeSlotRound({ slotHours: [] }))).toBe("Slots");
+  });
+
+  it("says a compact card's return in plain words: the range, or the hours for High risk", () => {
+    expect(roundShortText(makeRoundInfo())).toBe("7%–10% return");
+    expect(roundShortText(makeSlotRound())).toBe("4 to 24 hours");
+    expect(roundShortText(makeSlotRound({ slotHours: [24] }))).toBe("24 hours");
+    expect(roundShortText(makeSlotRound({ slotHours: [] }))).toBe("Hours");
   });
 
   it("writes ranges in percent and in x, and what could come back", () => {
