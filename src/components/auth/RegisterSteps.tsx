@@ -25,7 +25,7 @@ export function RegisterSteps({ current }: { current: 0 | 1 }) {
             <span
               className={cn(
                 "mt-0.5 flex size-6 items-center justify-center rounded-full text-[11px] tabular",
-                state === "done" && "bg-green-400 text-navy-950",
+                state === "done" && "bg-green-700 text-white",
                 state === "current" && "border border-green-400 text-green-400",
                 state === "next" && "border border-white/25 text-navy-200",
               )}

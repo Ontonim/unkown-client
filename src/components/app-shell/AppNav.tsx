@@ -151,7 +151,7 @@ export function AccountButton({ pathname }: { pathname: string | null }) {
       aria-label="Account"
       aria-current={active ? "page" : undefined}
       className={cn(
-        "hidden size-11 items-center justify-center rounded-full bg-green-400 text-navy-950 transition-shadow hover:ring-4 hover:ring-green-400/30 lg:flex",
+        "hidden size-11 items-center justify-center rounded-full bg-green-700 text-white transition-shadow hover:ring-4 hover:ring-green-700/30 lg:flex",
         active && "ring-2 ring-navy-900 ring-offset-2",
       )}
     >

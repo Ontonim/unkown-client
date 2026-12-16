@@ -110,7 +110,7 @@ function DealRoomPreview({ deal, stages }: { deal: Deal; stages: Stage[] }) {
               <span className="size-1.5 rounded-full bg-success-500" />
               Verified listing
             </span>
-            <span className="inline-flex h-8 items-center rounded-full bg-green-400 px-3.5 text-xs font-semibold text-navy-950">
+            <span className="inline-flex h-8 items-center rounded-full bg-green-700 px-3.5 text-xs font-semibold text-white">
               Invest
             </span>
           </div>

@@ -7,6 +7,7 @@ import { useSignOut } from "@/hooks/auth/useSignOut";
 import { useBellPanel } from "@/hooks/notifications/useNotificationScreens";
 import { usePopover } from "@/hooks/ui/useUi";
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
+import { HELP_PATH } from "@/lib/navigation/app";
 import { NOTIFICATIONS_PATH, SECURITY_PATH, notificationHref, timeOfDay } from "@/lib/notifications/notifications";
 import { initialsOf } from "@/lib/browse/format";
 import type { KycStatus } from "@/types/auth";
@@ -64,7 +65,7 @@ export function AccountMenu({ username, publicId, kycStatus }: { username: strin
         aria-controls={menuId}
         aria-label="Account menu"
         className={cn(
-          "label-mono flex size-11 items-center justify-center rounded-full bg-green-400 text-sm text-navy-950 transition-shadow hover:ring-4 hover:ring-green-400/30",
+          "label-mono flex size-11 items-center justify-center rounded-full bg-green-700 text-sm text-white transition-shadow hover:ring-4 hover:ring-green-700/30",
           (open || active) && "ring-2 ring-navy-900 ring-offset-2",
         )}
       >
@@ -96,8 +97,8 @@ export function AccountMenu({ username, publicId, kycStatus }: { username: strin
             <MenuLink href="/app/account/notifications" icon="bell" onClick={close}>
               Notification settings
             </MenuLink>
-            <MenuLink href="/faq" icon="quote" onClick={close}>
-              Help
+            <MenuLink href={HELP_PATH} icon="quote" onClick={close}>
+              Help and guides
             </MenuLink>
           </ul>
           <div className="mt-2 border-t border-sand-200 pt-2">
@@ -191,7 +192,7 @@ export function NotificationMenu({ unread }: { unread: number | null }) {
       >
         <Icon name="bell" className="size-6" />
         {unread ? (
-          <span className="tabular absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-400 px-1 text-[10px] font-semibold text-navy-950 ring-2 ring-white">
+          <span className="tabular absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-700 px-1 text-[10px] font-semibold text-white ring-2 ring-white">
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}

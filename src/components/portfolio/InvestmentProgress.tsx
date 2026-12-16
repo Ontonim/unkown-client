@@ -23,7 +23,7 @@ export function InvestmentProgress({ steps }: { steps: InvestmentStep[] }) {
               aria-hidden="true"
               className={cn(
                 "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full",
-                s.state === "done" ? "bg-navy-500 text-white" : s.state === "now" ? "bg-green-400 text-navy-950" : "border border-sand-300",
+                s.state === "done" ? "bg-navy-500 text-white" : s.state === "now" ? "bg-green-700 text-white" : "border border-sand-300",
               )}
             >
               {s.state === "done" && <Icon name="check" className="size-3" strokeWidth={2.6} />}

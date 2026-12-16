@@ -33,8 +33,8 @@
   --color-ink-500: #475467;
   --color-ink-400: #5d6b7e;
 
-  /* Green: the action colour. 400 is the brand "capital" green #10A37F: fills, accents,
-     text on navy and large text only. Use 700 (5.3:1) for small text on light. */
+  /* Green: the action colour. 400 is the brand "capital" green #10A37F: accents and
+     text on navy. Fills behind text use 700 with white text (5.3:1); 700 is also the small-text green on light. */
   --color-green-50: #f6fcf9;
   --color-green-100: #eff9f4;
   --color-green-200: #e3f5ec;

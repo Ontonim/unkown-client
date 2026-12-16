@@ -131,6 +131,18 @@ export function roundCardText(info: RoundInfo): string {
   return `${slots} · ${slotRangeText({ minX: lo, maxX: hi })}`;
 }
 
+/**
+ * The shorter line for a compact card, in plain words: "7%–10% return" for
+ * Low risk, "4 to 24 hours" for High risk (its slots, without the multiples).
+ */
+export function roundShortText(info: RoundInfo): string {
+  if (info.plan === "low_risk") return roundCardText(info);
+  if (!info.slotHours.length) return "Hours";
+  const lo = Math.min(...info.slotHours);
+  const hi = Math.max(...info.slotHours);
+  return lo === hi ? `${hi} hours` : `${lo} to ${hi} hours`;
+}
+
 /** The example on the product page: "$1,000 → $1,070–$1,100". */
 export function roundExample(range: { minPercent: number; maxPercent: number }, format: (cents: number) => string, amountCents = 100_000): string {
   return `${format(amountCents)} → ${payoutRangeText(rangePayout(amountCents, range), format)}`;

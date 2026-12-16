@@ -9,7 +9,6 @@ import { CategoryChips } from "./CategoryChips";
 import { Greeting } from "./Greeting";
 import { HomeSearch } from "./HomeSearch";
 import { HomeSection } from "./HomeSection";
-import { LearnSection } from "./LearnSection";
 import { LiveStrip } from "./LiveStrip";
 import { HomeProductSections, ProductRailSkeleton, ProductRow } from "./ProductRail";
 import { QuickActions } from "./QuickActions";
@@ -31,11 +30,12 @@ function HomePanel({ username, children }: { username: string; children: ReactNo
 /**
  * Home is the investor's hub (docs/investor-app-plan.md, Home):
  * 1. the panel: the three get-started steps until the first investment, then the balance;
- * 2. four quick money actions, then (desktop) a search bar that opens Explore with the query;
+ * 2. four quick money actions once there is money or an investment (before that the
+ *    steps are the one next step), then (desktop) a search bar that opens Explore;
  * 3. what is happening on Unisonex today and what is paying out soon;
- * 4. many ways in to products, in mixed layouts: card rows, category chips, ranked lists,
+ * 4. category chips, then products in compact card rows and ranked lists,
  *    each product shown once (a section with nothing new hides);
- * 5. a short reading list and how to reach support.
+ * The guides and support live in Account → Help and guides, not here.
  * Each data section has its own Suspense boundary and hides itself if its read fails.
  */
 export async function HomeView({ user }: { user: User }) {
@@ -62,7 +62,7 @@ export async function HomeView({ user }: { user: User }) {
         <HomePanel username={user.username}>
           {started ? <AccountSummary userKey={user.username} nextPayout={nextPayout} /> : <StartChecklist kycStatus={user.kycStatus} hasMoney={hasMoney} hasInvested={hasInvested} />}
         </HomePanel>
-        <QuickActions />
+        {(hasMoney || hasInvested) && <QuickActions />}
         {/* Phones and tablets search from the top bar; desktop keeps the wide field here. */}
         <div className="hidden lg:block">
           <HomeSearch />
@@ -76,21 +76,19 @@ export async function HomeView({ user }: { user: User }) {
       {returning.length > 0 && <ReturningSoon investments={returning} />}
       <AutoRenewNudge investments={returning} />
 
+      <Suspense fallback={null}>
+        <CategoryChips />
+      </Suspense>
+
       {suggested.length > 0 && (
         <HomeSection id="suggested-title" title="Picked for you" href="/app/explore">
           <ProductRow products={suggested} />
         </HomeSection>
       )}
 
-      <Suspense fallback={null}>
-        <CategoryChips />
-      </Suspense>
-
       <Suspense fallback={<ProductRailSkeleton />}>
         <HomeProductSections alreadyShown={suggested.map((p) => p.slug)} />
       </Suspense>
-
-      <LearnSection />
     </div>
   );
 }

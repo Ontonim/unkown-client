@@ -4,7 +4,7 @@ import type { ProductSort, ProductSummary } from "@/types/browse";
 import Link from "next/link";
 import { estimateText, fundedPercent } from "@/lib/browse/format";
 import { roundCardText } from "@/lib/invest/round";
-import { ProductCard } from "@/components/products/ProductCard";
+import { CompactProductCard } from "@/components/products/ProductCard";
 import { CompanyLogo } from "@/components/products/Visuals";
 import { Skeleton } from "@/components/ui";
 import { planLabels } from "@/components/products/planLabels";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils/cn";
 import { HomeSection } from "./HomeSection";
 
 /**
- * A row of product cards. Phones swipe sideways (cards snap); from lg the
+ * A row of compact product cards. Phones swipe sideways (cards snap); from lg the
  * first three sit in a grid. With fewer than three, desktop shows them as
  * rows instead, so one card doesn't sit alone in a three-column grid.
  */
@@ -28,9 +28,9 @@ export function ProductRow({ products }: { products: ProductSummary[] }) {
         )}
       >
         {products.map((p) => (
-          <li key={p.slug} className="flex w-[78%] max-w-[320px] shrink-0 snap-start sm:w-[300px] lg:w-auto lg:max-w-none">
+          <li key={p.slug} className="flex w-[86%] max-w-[360px] shrink-0 snap-start sm:w-[340px] lg:w-auto lg:max-w-none">
             <div className="flex w-full [&>article]:w-full">
-              <ProductCard product={p} />
+              <CompactProductCard product={p} />
             </div>
           </li>
         ))}
@@ -134,7 +134,7 @@ export function ProductRailSkeleton() {
       <Skeleton className="h-6 w-48" />
       <div className="flex gap-3 overflow-hidden lg:grid lg:grid-cols-3 lg:gap-4">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-64 w-[78%] max-w-[320px] shrink-0 rounded-2xl sm:w-[300px] lg:w-auto lg:max-w-none" />
+          <Skeleton key={i} className="h-80 w-[86%] max-w-[360px] shrink-0 rounded-3xl sm:w-[340px] lg:w-auto lg:max-w-none" />
         ))}
       </div>
     </div>

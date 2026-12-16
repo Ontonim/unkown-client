@@ -54,14 +54,14 @@ export default function FeesPage() {
         accent="Not before."
         intro={`No sign-up fees, no commission on investing, no management charges. When an investment pays you a profit, we keep ${payoutFeePercent}% of that profit, and ${withdrawalFeePercent}% of the profit part when you withdraw it. If it loses money, we earn nothing.`}
         aside={
-          <div className="rounded-3xl bg-green-400 p-8 text-navy-950">
+          <div className="rounded-3xl bg-green-700 p-8 text-white">
             <p className="label-mono">Our fees, only on profit</p>
             <p className="display mt-4 text-8xl tabular">{payoutFeePercent}%</p>
             <p className="mt-2 text-base font-medium">of the profit, at payout</p>
             <p className="mt-4 text-base font-medium">
               <span className="tabular">{withdrawalFeePercent}%</span> of the profit part, when you withdraw
             </p>
-            <p className="mt-6 border-t border-navy-950/15 pt-5 text-sm">
+            <p className="mt-6 border-t border-white/20 pt-5 text-sm">
               On {formatMoney(1_000)} of profit, {formatMoney(heroExample.payout - 1_000)} reaches your wallet and{" "}
               {formatMoney(heroExample.withdrawn - 1_000)} reaches you if you withdraw it all, before the network fee.
             </p>

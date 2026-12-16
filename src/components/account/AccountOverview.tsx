@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
 import { SECURITY_PATH } from "@/lib/notifications/notifications";
 import { TEAMS_PATH } from "@/lib/teams/teams";
+import { HELP_PATH } from "@/lib/navigation/app";
 import type { KycStatus, User } from "@/types/auth";
 import { initialsOf } from "@/lib/browse/format";
 import { BrandPanel } from "@/components/app-shell/BrandPanel";
@@ -42,7 +43,7 @@ export function AccountOverview({ user }: { user: User }) {
     <div className="space-y-5">
       <BrandPanel className="rounded-3xl">
         <section aria-label="Your details" className="flex items-center gap-4 p-6 sm:p-7">
-          <span aria-hidden="true" className="label-mono flex size-14 shrink-0 items-center justify-center rounded-2xl bg-green-400 text-base text-navy-950">
+          <span aria-hidden="true" className="label-mono flex size-14 shrink-0 items-center justify-center rounded-2xl bg-green-700 text-base text-white">
             {initialsOf(user.username)}
           </span>
           <div className="min-w-0 flex-1">
@@ -72,7 +73,7 @@ export function AccountOverview({ user }: { user: User }) {
           />
           <SettingRow href="/app/account/statements" icon="document" label="Statements" />
           <SettingRow href="/app/account/notifications" icon="bell" label="Notifications" />
-          <SettingRow href="/faq" icon="quote" label="Help" />
+          <SettingRow href={HELP_PATH} icon="quote" label="Help and guides" />
         </ul>
       </nav>
 

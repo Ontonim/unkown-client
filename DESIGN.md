@@ -33,7 +33,7 @@
 | `navy-500` | `#3a5578` | Quiet icons, funding bars on light. |
 | `navy-200` | `#b8c4d6` | Body text on navy; past bars in charts, quiet dots. Never text on light. |
 | `navy-100 … 300` | — | Text and rules on dark. |
-| `green-400` | `#10a37f` | Brand "capital" green. Live/current bar, CTAs on dark (with `navy-950` text), fee band, selection, eyebrow square. Text only on navy or at large sizes. |
+| `green-400` | `#10a37f` | Brand "capital" green. Live/current bar, selection, eyebrow square. Never a fill behind text: use `green-700` with white text for that. Text only on navy or at large sizes. |
 | `green-500` | `#0e9472` | Live dot, newest-event dot, focus ring. |
 | `green-300` | `#34b892` | Accent hover. |
 | `green-600` | `#0c8768` | Headline accent word on light (4.5:1). |
@@ -88,7 +88,7 @@ Caution and danger appear only in risk badges and closing-soon notes. The one ot
   - Primary `bg-navy-900 text-white hover:bg-navy-700`
   - Secondary `border border-ink-900/20 hover:border-ink-900`
   - Light (on dark) `border border-white/25 text-white`
-  - Accent `bg-green-400 text-navy-950 hover:bg-green-300` (on dark only)
+  - Accent `bg-green-700 text-white hover:bg-green-800` (white text on green, 5.3:1; never dark text on green)
 - **Risk line**: under every main CTA pair, 13px `ink-500`: "Free to open · Capital at risk · How we make money", linking to the risk warning and the fees page.
 - **Live panel** (`LiveMarket`): white card, `shadow-lift`, hairline sections:
   1. Header: pulsing `green-500` dot + "Live activity"; a "Sample data" pill while the feed is simulated, otherwise "Updated 3s ago".

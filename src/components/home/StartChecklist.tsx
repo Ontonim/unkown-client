@@ -69,7 +69,7 @@ export function StartChecklist({ kycStatus, hasMoney, hasInvested }: { kycStatus
                   aria-hidden="true"
                   className={cn(
                     "flex size-6 shrink-0 items-center justify-center rounded-full",
-                    s.done ? "bg-green-400 text-navy-950" : isCurrent ? "border-2 border-green-400" : "border border-white/25",
+                    s.done ? "bg-green-700 text-white" : isCurrent ? "border-2 border-green-400" : "border border-white/25",
                   )}
                 >
                   {s.done && <Icon name="check" className="size-3.5" strokeWidth={2.6} />}

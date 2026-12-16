@@ -93,7 +93,7 @@ export function CtaBand({
                   </span>
                   <span className="mt-2 block text-sm leading-relaxed text-navy-200">{p.body}</span>
                 </span>
-                <span className="mt-6 flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors duration-300 group-hover:border-green-400 group-hover:bg-green-400 group-hover:text-navy-950">
+                <span className="mt-6 flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors duration-300 group-hover:border-green-700 group-hover:bg-green-700 group-hover:text-white">
                   <Icon name="arrowRight" className="size-4" />
                 </span>
               </Link>

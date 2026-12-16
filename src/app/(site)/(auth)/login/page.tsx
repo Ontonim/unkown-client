@@ -65,7 +65,7 @@ function PortfolioPreview() {
             {formatMoney(total * 1.104)}
           </p>
         </div>
-        <span className="label-mono rounded-full bg-green-400 px-2.5 py-1 text-navy-950">
+        <span className="label-mono rounded-full bg-green-700 px-2.5 py-1 text-white">
           +10.4%
         </span>
       </div>

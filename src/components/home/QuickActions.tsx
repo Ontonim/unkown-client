@@ -2,16 +2,17 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
-type Action = { label: string; href: string; icon: IconName; primary?: boolean };
+type Action = { label: string; href: string; icon: IconName };
 
 /**
  * The four money tasks people do most. On phones they sit in one white card
  * as four equal tiles, like a banking app; on desktop they become a row of
  * labelled pill buttons, so they read as actions under the wide panel.
- * Everything else lives in the nav.
+ * Everything else lives in the nav. Home shows them once there is money or an
+ * investment; before that the get-started steps are the one next step.
  */
 const actions: Action[] = [
-  { label: "Add money", href: "/app/wallet/deposit", icon: "plus", primary: true },
+  { label: "Add money", href: "/app/wallet/deposit", icon: "plus" },
   { label: "Invest", href: "/app/explore", icon: "compass" },
   { label: "Withdraw", href: "/app/wallet/withdraw", icon: "arrowDown" },
   { label: "History", href: "/app/wallet/history", icon: "clock" },
@@ -36,14 +37,11 @@ export function QuickActions() {
               )}
             >
               <span
-                className={cn(
-                  "flex size-12 items-center justify-center rounded-2xl transition-[background-color,transform] duration-150 group-active:scale-90 lg:size-10 lg:rounded-full",
-                  a.primary ? "bg-green-400 text-navy-950 group-hover:bg-green-300" : "bg-navy-50 text-navy-800 group-hover:bg-navy-100",
-                )}
+                className="flex size-12 items-center justify-center rounded-2xl bg-navy-50 text-navy-800 transition-[background-color,transform] duration-150 group-hover:bg-navy-100 group-active:scale-90 lg:size-10 lg:rounded-full"
               >
                 <Icon name={a.icon} className="size-[22px] lg:size-5" strokeWidth={1.8} />
               </span>
-              <span className="text-xs font-medium text-ink-700 group-hover:text-ink-900 lg:text-sm lg:text-ink-900">{a.label}</span>
+              <span className="text-[13px] font-medium text-ink-700 group-hover:text-ink-900 lg:text-sm lg:text-ink-900">{a.label}</span>
             </Link>
           </li>
         ))}

@@ -13,7 +13,7 @@ export async function CategoryChips() {
   if (categories.length === 0) return null;
 
   return (
-    <HomeSection id="categories-title" title="Browse by category" href="/app/explore" linkLabel="Search all">
+    <HomeSection id="categories-title" title="Browse by category" href="/app/explore">
       <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0">
         {categories.map((c) => (
           <li key={c.id} className="shrink-0">

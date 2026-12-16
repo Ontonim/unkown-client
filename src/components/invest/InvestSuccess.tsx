@@ -50,7 +50,7 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
   return (
     <div className="flex flex-col items-center px-2 py-8 text-center">
       <div role="status" className="flex flex-col items-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-green-400 text-navy-950 ring-8 ring-green-400/25 motion-safe:animate-pop">
+        <span className="flex size-16 items-center justify-center rounded-full bg-green-700 text-white ring-8 ring-green-700/25 motion-safe:animate-pop">
           <Icon name="check" className="size-8" strokeWidth={2.4} />
         </span>
         <h2 className="mt-5 text-2xl font-semibold tracking-[-0.02em] text-ink-900">Your investment has started</h2>
