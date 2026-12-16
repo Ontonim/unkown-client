@@ -28,6 +28,9 @@ export const brand = {
   hours: "Sun–Thu, 9:00–18:00",
 };
 
+/** False while the regulator or licence above is still a "[placeholder]": pages then leave the line out. */
+export const hasLicenceDetails = !/\[.*\]/.test(`${brand.regulator} ${brand.licence}`);
+
 /**
  * Institutional facts shown under the hero. Bracketed values are placeholders:
  * name only partners you have signed agreements with.

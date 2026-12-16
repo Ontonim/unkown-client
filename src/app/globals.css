@@ -237,8 +237,13 @@
   animation: pop 0.3s var(--ease-luxe) both;
 }
 
+/*
+ * "backwards", not "both": once it has run, the element keeps no transform, so
+ * a position: fixed child (a picker's full-screen sheet on a phone) is placed
+ * against the window again rather than against this element.
+ */
 @utility animate-fade-in {
-  animation: fade-in 0.9s var(--ease-luxe) both;
+  animation: fade-in 0.9s var(--ease-luxe) backwards;
 }
 
 /* Headline words slide up out of a clipping mask, one after another. */
@@ -283,7 +288,7 @@
 
   /* App screens: blocks settle in one after another when the screen opens, once. */
   .stagger > * {
-    animation: fade-in 0.7s var(--ease-luxe) both;
+    animation: fade-in 0.7s var(--ease-luxe) backwards;
   }
   .stagger > :nth-child(2) { animation-delay: 60ms; }
   .stagger > :nth-child(3) { animation-delay: 120ms; }

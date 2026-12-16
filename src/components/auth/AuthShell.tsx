@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { brand } from "@/data/site";
+import { brand, hasLicenceDetails } from "@/data/site";
 import { Eyebrow, RiseWords, wordCount } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -30,7 +30,7 @@ export function AuthShell({
           {eyebrow}
         </Eyebrow>
         {/* The form owns the page <h1>; this panel is hidden on mobile. */}
-        <p className="display mt-6 text-5xl text-white xl:text-6xl">
+        <p className="display mt-6 text-4xl text-white xl:text-5xl">
           <RiseWords text={title} />{" "}
           <span className="text-green-400">
             <RiseWords text={accent} start={wordCount(title)} />
@@ -40,7 +40,7 @@ export function AuthShell({
         <div className="mt-12 animate-fade-in [animation-delay:400ms]">{panel}</div>
 
         <p className="label-mono mt-auto pt-12 text-navy-300">
-          {brand.legalName} · {brand.regulator} · {brand.licence}
+          {hasLicenceDetails ? `${brand.legalName} · ${brand.regulator} · ${brand.licence}` : brand.legalName}
         </p>
       </aside>
 

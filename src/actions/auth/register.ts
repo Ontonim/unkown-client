@@ -9,7 +9,8 @@ import { tokenResponse } from "@/lib/api/schemas/account";
 import { availability } from "@/lib/api/schemas/availability";
 import type { ActionResult, ApiError, Availability } from "@/types/shared";
 import type { PhoneChallenge, RegisterInput, RegisterResponse, User } from "@/types/auth";
-import { isFilled, isOtp, isUsername, meetsPasswordRules, toBdMobile } from "@/lib/utils/validation";
+import { toMobileE164 } from "@/lib/utils/phone";
+import { isFilled, isOtp, isUsername, meetsPasswordRules } from "@/lib/utils/validation";
 
 /**
  * Investor registration, in two steps:
@@ -68,7 +69,7 @@ function friendlier(error: ApiError): ApiError {
 
 /** Asked while the form is typed: POST /auth/availability. */
 export async function checkInvestorAvailability(field: "username" | "mobile", value: string): Promise<ActionResult<Availability>> {
-  const clean = field === "mobile" ? toBdMobile(value) : field === "username" && isUsername(value) ? value.trim().toLowerCase() : null;
+  const clean = field === "mobile" ? toMobileE164(value) : field === "username" && isUsername(value) ? value.trim().toLowerCase() : null;
   if (!clean) return { ok: false, error: invalid({}) };
 
   const res = checked(
@@ -80,10 +81,10 @@ export async function checkInvestorAvailability(field: "username" | "mobile", va
 }
 
 export async function registerInvestor(input: RegisterInput): Promise<ActionResult<RegisterResponse>> {
-  const mobile = toBdMobile(input?.mobile);
+  const mobile = toMobileE164(input?.mobile);
   const fields: Record<string, string> = {};
   if (!isUsername(input?.username)) fields.username = "Use 3 to 30 letters, numbers, dots or underscores.";
-  if (!mobile) fields.mobile = "Enter a Bangladesh mobile number, e.g. 01712 345678.";
+  if (!mobile) fields.mobile = "Enter a mobile number with its country code.";
   if (!meetsPasswordRules(input?.password)) fields.password = "Choose a password that meets all three rules.";
   else if (input.password !== input?.confirmPassword) fields.confirmPassword = "The two passwords don't match.";
   if (input?.acceptedRiskWarning !== true || input?.acceptedTerms !== true) fields.acceptedTerms = "Please confirm both statements to continue.";
