@@ -15,6 +15,8 @@ import { isApiConfigured } from "@/lib/api/config";
 import { errors, invalid } from "@/lib/api/errors";
 import { documentLink, productPage, question } from "@/lib/api/schemas/browse";
 import { isSlug, parseProductQuery, SALES_RANGES, toSearch, UNIT_VALUE_RANGES } from "@/lib/browse/query";
+import { cleanSearch } from "@/lib/browse/recent-searches";
+import { SUGGEST_LIMIT, SUGGEST_MIN_LENGTH } from "@/lib/browse/suggestions";
 import type {
   DocumentLink,
   Page,
@@ -47,6 +49,15 @@ export async function loadMoreProducts(query: ProductQuery, cursor: string): Pro
   if (!isCursor(cursor)) return bad("cursor", "Missing page.");
   const clean = parseProductQuery({ ...(query as Record<string, string>) });
   return toAction(await read(`/products${toSearch({ ...clean, cursor }, { includeCursor: true })}`, productPage));
+}
+
+/** A few products matching what is being typed in the top-bar search, for its suggestions. */
+export async function searchSuggestions(term: unknown): Promise<ActionResult<ProductSummary[]>> {
+  if (typeof term !== "string") return bad("q", "Type something to search.");
+  const q = cleanSearch(term);
+  if (q.length < SUGGEST_MIN_LENGTH) return bad("q", "Type at least two letters.");
+  const res = await read(`/products?q=${encodeURIComponent(q)}&limit=${SUGGEST_LIMIT}`, productPage);
+  return res.ok ? { ok: true, data: res.data.data } : { ok: false, error: res.error };
 }
 
 /** The next page of the watchlist (endpoint 32a). */

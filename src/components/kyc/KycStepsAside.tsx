@@ -21,7 +21,7 @@ export function KycStepsAside({ current }: { current: KycStep | "review" }) {
               <span
                 className={cn(
                   "tabular flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                  on ? "bg-navy-900 text-green-400" : "border border-sand-300 text-ink-500",
+                  on ? "bg-navy-900 text-white" : "border border-sand-300 text-ink-500",
                 )}
               >
                 {i + 1}

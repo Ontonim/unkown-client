@@ -171,7 +171,8 @@ describe("paged lists", () => {
 
 describe("useUnitValueChart", () => {
   const candle = { t: "2026-11-30T00:00:00.000Z", o: 1, h: 2, l: 0.5, c: 1.5 };
-  const time = Date.parse(candle.t) / 1000;
+  // The chart reads its axis in UTC, so candles move six hours to read in Bangladesh time.
+  const time = Date.parse(candle.t) / 1000 + 6 * 60 * 60;
   const initial = { range: "1M", interval: "1d", candles: [candle], updatedAt: "" } as never;
 
   it("builds the chart, draws the candles, reports the one picked, and changes range", async () => {

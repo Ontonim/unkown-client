@@ -51,8 +51,17 @@ export const serverPhase = (inv: Pick<Investment, "status" | "maturesAt" | "resu
   inv.status === "active" ? "counting" : investmentPhase(inv, Date.parse(inv.maturesAt));
 
 /** How long the money is in: "24 hours" (High risk), "15 days" (Low risk). */
-export const termText = (inv: Pick<Investment, "plan" | "lockDays">) =>
-  inv.plan === "high_risk" ? "24 hours" : `${inv.lockDays} ${inv.lockDays === 1 ? "day" : "days"}`;
+export function termText(inv: Pick<Investment, "plan" | "lockDays"> & { round?: Investment["round"] }): string {
+  if (inv.round) return inv.round.slotHours ? `${inv.round.slotHours} ${inv.round.slotHours === 1 ? "hour" : "hours"}` : "Funding round";
+  return inv.plan === "high_risk" ? "24 hours" : `${inv.lockDays} ${inv.lockDays === 1 ? "day" : "days"}`;
+}
+
+/** What the countdown leads to: "Unlocks in", "Returns in", and for a funding round "Paid out in" or "Result in". */
+export function countdownLabel(inv: Pick<Investment, "plan" | "round">): string {
+  const low = inv.plan === "low_risk";
+  if (inv.round) return low ? "Paid out in" : "Result in";
+  return low ? "Unlocks in" : "Returns in";
+}
 
 const unitValue = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 

@@ -65,6 +65,15 @@ export function useCameraCapture({
     if (isOpen) viewRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [isOpen]);
 
+  // A screen that is kept and shown again starts with the camera closed (see useCamera).
+  useEffect(
+    () => () => {
+      setCurrent(null);
+      setDraft(null);
+    },
+    [],
+  );
+
   const index = current ? shots.findIndex((s) => s.id === current) : -1;
   const shot = index >= 0 ? shots[index] : null;
 

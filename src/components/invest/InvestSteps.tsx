@@ -19,7 +19,7 @@ export function InvestSteps({ current }: { current: 1 | 2 | 3 }) {
               <span
                 className={cn(
                   "tabular flex size-7 items-center justify-center rounded-full text-xs font-semibold",
-                  done ? "bg-navy-500 text-white" : on ? "bg-navy-900 text-green-400" : "border border-sand-300 text-ink-400",
+                  done ? "bg-navy-500 text-white" : on ? "bg-navy-900 text-white" : "border border-sand-300 text-ink-400",
                 )}
               >
                 {done ? <Icon name="check" className="size-3.5" strokeWidth={2.6} /> : n}

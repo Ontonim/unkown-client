@@ -1,5 +1,6 @@
 import type {
   CompanyDetail,
+  CompanyTrust,
   DocumentLink,
   DocumentRef,
   HomeFeed,
@@ -7,9 +8,11 @@ import type {
   ProductDetail,
   ProductList,
   ProductSummary,
+  RoundInfo,
   ProductUpdate,
   Question,
   SalesSeries,
+  TrustCheck,
   UnitValueSeries,
 } from "@/types/browse";
 import type { Plan } from "@/types/investment";
@@ -45,10 +48,23 @@ const listOf = <T>(item: Decoder<T>, what: string) => array(item, { skipInvalid:
 const planDecoder = oneOf(["high_risk", "low_risk"]);
 const nullableInt = nullable(integer);
 
+const roundInfo: Decoder<RoundInfo> = object({
+  model: oneOf(["round"]),
+  plan: oneOf(["high_risk", "low_risk"]),
+  ownContributionCents: withDefault(nullableInt, null),
+  returnRange: withDefault(nullable(object({ minPercent: number, maxPercent: number })), null),
+  slotHours: withDefault(map(array(integer), (hours) => hours.filter((h) => [4, 8, 12, 16, 24].includes(h))), []),
+  slots: withDefault(array(object({ slotHours: integer, minX: number, maxX: number }), { skipInvalid: true }), []),
+  workEndsAt: withDefault(nullable(isoDateTime), null),
+  payoutAt: withDefault(nullable(isoDateTime), null),
+  releasedAt: withDefault(nullable(isoDateTime), null),
+});
+
 export const productSummary: Decoder<ProductSummary> = object({
   slug: string,
   name: string,
   imageUrl: nullable(string),
+  images: withDefault(array(string, { skipInvalid: true }), []),
   category: string,
   company: object({ slug: string, name: string, logoUrl: nullable(string), countries: array(string) }),
   // A plan the app doesn't know yet is left out rather than failing the product.
@@ -72,6 +88,8 @@ export const productSummary: Decoder<ProductSummary> = object({
     endsAt: isoDateTime,
   }),
   watched: withDefault(boolean, false),
+  // A product from before funding rounds is classic.
+  funding: withDefault(nullable(roundInfo), null),
 });
 
 const documentRef: Decoder<DocumentRef> = object({ id: string, title: string, type: string, sizeBytes: integer });
@@ -156,7 +174,50 @@ export const questionPage: Decoder<Page<Question>> = object({
   nextCursor: nullable(string),
 });
 
+const SOCIAL_NETWORKS = ["linkedin", "facebook", "instagram", "youtube", "x"] as const;
+const TRUST_CHECK_IDS = ["registration", "tax", "address", "owner_identity", "bank_account", "financials", "site_visit"] as const;
+
+/** Only known networks with a web address; anything else is dropped. */
+const socialLinks: Decoder<CompanyTrust["socialLinks"]> = (input) => {
+  const value: CompanyTrust["socialLinks"] = {};
+  if (input && typeof input === "object" && !Array.isArray(input)) {
+    for (const key of SOCIAL_NETWORKS) {
+      const url = (input as Record<string, unknown>)[key];
+      if (typeof url === "string" && /^https?:\/\//i.test(url)) value[key] = url;
+    }
+  }
+  return { ok: true, value };
+};
+
+/** A check the app doesn't know yet is dropped, not shown as a tick. */
+const trustChecks: Decoder<TrustCheck[]> = (input) => ({
+  ok: true,
+  value: Array.isArray(input) ? [...new Set(input.filter((c): c is TrustCheck => (TRUST_CHECK_IDS as readonly unknown[]).includes(c)))] : [],
+});
+
+const optionalText = withDefault(nullable(string), null);
+
 export const companyDetail: Decoder<CompanyDetail> = object({
+  // Trust profile: every field optional, so an older API still loads the page.
+  legalName: optionalText,
+  tagline: optionalText,
+  legalStructure: optionalText,
+  registrationNumber: optionalText,
+  tradeLicenseNumber: optionalText,
+  website: optionalText,
+  address: withDefault(
+    object({ line: nullable(string), city: nullable(string), postalCode: nullable(string), country: nullable(string) }),
+    { line: null, city: null, postalCode: null, country: null },
+  ),
+  contactEmail: optionalText,
+  contactPhone: optionalText,
+  socialLinks,
+  leaders: withDefault(listOf(object({ name: string, role: string, linkedinUrl: nullable(string) }), "leader"), []),
+  certifications: withDefault(array(string), []),
+  annualRevenueCents: withDefault(nullableInt, null),
+  auditor: optionalText,
+  bankName: optionalText,
+  trustChecks,
   slug: string,
   name: string,
   logoUrl: nullable(string),
@@ -174,6 +235,10 @@ export const companyDetail: Decoder<CompanyDetail> = object({
   investorCount: integer,
   revenue12m: listOf(object({ month: string, revenueCents: integer }), "revenue month"),
   liveCampaigns: listOf(productSummary, "live campaign"),
+  pastRounds: withDefault(
+    listOf(object({ productName: string, plan: planDecoder, raisedCents: integer, actualPercent: withDefault(nullable(number), null), closedAt: isoDateTime }), "past round"),
+    [],
+  ),
   trackRecord: listOf(
     object({
       productName: string,

@@ -10,6 +10,8 @@ import { Icon, ButtonLink, Card, Container, Section } from "@/components/ui";
 
 export async function generateStaticParams() {
   const { deals } = await getOpportunities();
+  // Cache Components fails the build on an empty list, so with no open listings build one page that answers "not found".
+  if (deals.length === 0) return [{ slug: "none" }];
   return deals.map((d) => ({ slug: d.slug }));
 }
 

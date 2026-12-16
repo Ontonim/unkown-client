@@ -14,7 +14,7 @@ export function AddressList({ initial }: { initial: WithdrawalAddress[] }) {
   if (addresses.length === 0) {
     return (
       <EmptyState icon="wallet" title="No withdrawal addresses yet" action={<ButtonLink href={newAddressHref("addresses")}>Add a withdrawal address</ButtonLink>}>
-        Save the crypto wallet you want your money sent to. You confirm it with a code, and it is ready 24 hours later.
+        Save the crypto wallet you want your money sent to. You confirm it with a code, and it is ready right away. You can add one new address every 4 hours.
       </EmptyState>
     );
   }
@@ -73,7 +73,7 @@ export function AddressList({ initial }: { initial: WithdrawalAddress[] }) {
             <p className="text-[15px] text-ink-700">
               You won&apos;t be able to withdraw to <strong>{removing.label}</strong> any more. Withdrawals already on their way still arrive.
             </p>
-            <p className="text-[15px] text-ink-700">To use it again later, you&apos;ll add it again and wait 24 hours.</p>
+            <p className="text-[15px] text-ink-700">To use it again later, you&apos;ll add it again with a code.</p>
           </div>
         )}
       </Sheet>

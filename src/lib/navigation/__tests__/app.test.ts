@@ -37,6 +37,7 @@ describe("appTitleFor", () => {
     ["/app/wallet/addresses/new", "Addresses"],
     ["/app/account/security", "Security"],
     ["/app/account/statements", "Statements"],
+    ["/app/account/help", "Help"],
     ["/app/account/notifications", "Emails"],
     ["/app/account", "Account"],
     ["/app/account/identity/selfie", "Identity"],

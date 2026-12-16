@@ -3,6 +3,7 @@ import { IDENTITY_PATH } from "@/lib/kyc/steps";
 import type { KycStatus } from "@/types/auth";
 import { ButtonLink, Icon } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
+import { glassTile } from "@/components/app-shell/BrandPanel";
 
 type Step = {
   title: string;
@@ -62,14 +63,14 @@ export function StartChecklist({ kycStatus, hasMoney, hasInvested }: { kycStatus
             <li
               key={s.title}
               aria-current={isCurrent ? "step" : undefined}
-              className={cn("rounded-2xl", isCurrent ? "bg-white/[0.06] p-4" : "px-4 py-2")}
+              className={cn("rounded-2xl", isCurrent ? cn(glassTile, "p-4") : "px-4 py-2")}
             >
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
                   className={cn(
                     "flex size-6 shrink-0 items-center justify-center rounded-full",
-                    s.done ? "bg-green-400 text-navy-950" : isCurrent ? "border-2 border-green-400" : "border border-white/25",
+                    s.done ? "bg-green-700 text-white" : isCurrent ? "border-2 border-green-400" : "border border-white/25",
                   )}
                 >
                   {s.done && <Icon name="check" className="size-3.5" strokeWidth={2.6} />}
@@ -88,7 +89,7 @@ export function StartChecklist({ kycStatus, hasMoney, hasInvested }: { kycStatus
                     </ButtonLink>
                   )}
                   {kycStatus === "pending" && i === 0 && (
-                    <Link href="/app/explore" className="mt-3 block text-sm font-semibold text-green-400 underline-offset-4 hover:underline sm:ml-4 sm:inline">
+                    <Link href="/app/explore" className="mt-3 block text-sm font-semibold text-white underline underline-offset-4 hover:underline sm:ml-4 sm:inline">
                       Browse products meanwhile
                     </Link>
                   )}

@@ -1,5 +1,5 @@
 import type { Page } from "@/types/browse";
-import type { InvestEstimate, Investment, InvestmentEvent, PortfolioSummary } from "@/types/investment";
+import type { InvestEstimate, Investment, InvestmentEvent, InvestmentStep, PortfolioSummary } from "@/types/investment";
 import {
   array,
   boolean,
@@ -13,6 +13,7 @@ import {
   object,
   oneOf,
   string,
+  withDefault,
   type DecodeFailure,
   type Decoder,
 } from "@/lib/api/decode";
@@ -51,6 +52,11 @@ export const investment: Decoder<Investment> = object({
   ),
   renewedFromId: nullable(string),
   renewedToId: nullable(string),
+  // A classic investment, or an API from before funding rounds, has none.
+  round: withDefault(
+    nullable(object({ slotHours: nullable(integer), returnPercent: nullable(number), resultAt: isoDateTime, reason: withDefault(nullable(string), null) })),
+    null,
+  ),
 });
 
 /**
@@ -64,7 +70,7 @@ export const investEstimate: Decoder<InvestEstimate> = object({
   goodCents: integer,
   expectedCents: integer,
   poorCents: integer,
-  basis: oneOf(["history_90d", "company_forecast"], "company_forecast"),
+  basis: oneOf(["history_90d", "company_forecast", "range"], "company_forecast"),
 });
 
 /** 47. GET /portfolio/summary */
@@ -94,3 +100,13 @@ export const investmentEvents: Decoder<InvestmentEvent[]> = either(
   eventList,
   map(object({ data: eventList }), ({ data }) => data),
 );
+
+const investmentStep: Decoder<InvestmentStep> = object({
+  key: string,
+  label: string,
+  at: withDefault(nullable(isoDateTime), null),
+  state: oneOf(["done", "now", "next"], "next"),
+});
+
+/** GET /investments/{id}/progress: `{ steps: [...] }`. */
+export const investmentSteps: Decoder<InvestmentStep[]> = map(object({ steps: listOf(investmentStep, "investment step") }), ({ steps }) => steps);

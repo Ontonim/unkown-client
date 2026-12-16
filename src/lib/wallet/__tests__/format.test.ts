@@ -1,4 +1,5 @@
 import {
+  matchesFilter,
   confirmationsText,
   formatStamp,
   formatWhen,
@@ -67,5 +68,16 @@ describe("formatWhen", () => {
   it("uses the default clock when none is given", () => {
     expect(formatWhen(new Date().toISOString())).toMatch(/today$/);
     expect(formatStamp(new Date().toISOString())).toMatch(/\d/);
+  });
+});
+
+describe("matchesFilter", () => {
+  it("puts a fee with what it was taken from", () => {
+    expect(matchesFilter({ type: "network_fee" }, "withdrawal")).toBe(true);
+    expect(matchesFilter({ type: "transaction_fee" }, "payout")).toBe(true);
+    expect(matchesFilter({ type: "invest_cancel" }, "invest")).toBe(true);
+    expect(matchesFilter({ type: "deposit" }, "withdrawal")).toBe(false);
+    expect(matchesFilter({ type: "other" }, "deposit")).toBe(false);
+    expect(matchesFilter({ type: "other" }, "all")).toBe(true);
   });
 });

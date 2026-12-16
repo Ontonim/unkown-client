@@ -1,4 +1,5 @@
 import { currency } from "@/data/site";
+import { APP_TIME_ZONE, zoneYear } from "@/lib/utils/time";
 
 const money = new Intl.NumberFormat(currency.locale, {
   style: "currency",
@@ -33,11 +34,11 @@ export function formatCents(cents: number, currencyCode: string, locale = curren
   }
 }
 
-/** "14 Dec" for a date this year, "14 Dec 2027" otherwise. Shown in the viewer's time zone. */
+/** "14 Dec" for a date this year, "14 Dec 2027" otherwise. Shown in Bangladesh time. */
 export function formatShortDate(iso: string, now = new Date(), locale = currency.locale) {
   const date = new Date(iso);
-  const sameYear = date.getFullYear() === now.getFullYear();
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(date);
+  const sameYear = zoneYear(date) === zoneYear(now);
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), timeZone: APP_TIME_ZONE }).format(date);
 }
 
 /** "April 21, 1990" for a plain "YYYY-MM-DD" date such as a date of birth. No time zone shift. */
@@ -46,4 +47,10 @@ export function formatPlainDate(date: string, locale = currency.locale) {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(y, m - 1, d)),
   );
+}
+
+/** "$1,234.56" → ["$1,234", ".56"]; an amount without cents stays whole. */
+export function splitFraction(text: string): [string, string] {
+  const at = text.lastIndexOf(".");
+  return at < 0 ? [text, ""] : [text.slice(0, at), text.slice(at)];
 }

@@ -53,10 +53,10 @@ export function ReturningSoon({ investments }: { investments: Investment[] }) {
   useRefreshWhenDue(investments.map((i) => i.maturesAt));
   return (
     <section aria-labelledby="returning-title">
-      <h2 id="returning-title" className="text-lg font-semibold text-ink-900">
+      <h2 id="returning-title" className="text-[17px] font-semibold tracking-[-0.015em] text-ink-900 lg:text-lg">
         Returning soon
       </h2>
-      <ul className="mt-3 divide-y divide-sand-200 rounded-2xl border border-sand-200">
+      <ul className="mt-3 divide-y divide-sand-200 overflow-hidden rounded-3xl border border-sand-200 bg-white">
         {investments.map((inv) => {
           const calculating = inv.status === "calculating";
           const pct = now === null ? 0 : calculating ? 100 : progress(inv, now);

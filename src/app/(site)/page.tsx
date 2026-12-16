@@ -17,11 +17,11 @@ import { Testimonials } from "@/components/landing/Testimonials";
 import { Icon, type IconName, ButtonLink, Container, Eyebrow, Index, Section, SectionHeading, TextLink } from "@/components/ui";
 
 const moneySteps = [
-  { title: "You add money", body: "In USDT or USDC, into segregated escrow in your name, never into our own accounts." },
+  { title: "You add money", body: "In USDT, into segregated escrow in your name, never into our own accounts." },
   { title: "We invest it abroad", body: "In a vetted business you choose, together with other investors, under one agreement." },
   { title: "The business pays profit", body: "As agreed up front: a share of profit or revenue, note repayments or dividends." },
   { title: `We keep ${payoutFeePercent}% of the profit`, body: "Only of the profit, never of your money. No profit means no fee." },
-  { title: "You get the rest", body: "Paid to your crypto wallet in USDT or USDC, with a statement for every payout." },
+  { title: "You get the rest", body: "Paid to your crypto wallet in USDT, with a statement for every payout." },
 ];
 
 const feeLines = [
@@ -163,11 +163,11 @@ export default async function Home() {
       </section>
 
       {/* Fee — the one green band on the page */}
-      <section aria-labelledby="fee-title" className="bg-green-400 text-navy-950">
+      <section aria-labelledby="fee-title" className="bg-green-700 text-white">
         <Container className="grid grid-cols-1 gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:items-end lg:gap-12 lg:py-32">
           <div className="reveal lg:col-span-6">
             <p className="label-mono inline-flex items-center gap-2">
-              <span className="size-1.5 bg-navy-950" aria-hidden="true" />
+              <span className="size-1.5 bg-white" aria-hidden="true" />
               Fees
             </p>
             <p className="display mt-8 -mb-[0.1em] text-[7rem] sm:text-[10rem] lg:text-[14rem]">
@@ -175,20 +175,20 @@ export default async function Home() {
             </p>
           </div>
           <div className="reveal self-end lg:col-span-6">
-            <h2 id="fee-title" className="display text-[2rem] sm:text-5xl">
+            <h2 id="fee-title" className="display text-[2rem] text-white sm:text-5xl">
               of your realised profit.{" "}
-              <span className="text-navy-950/70">That is the whole fee. We earn when you do.</span>
+              <span className="text-white/80">That is the whole fee. We earn when you do.</span>
             </h2>
-            <dl className="mt-10 border-t-2 border-navy-950">
+            <dl className="mt-10 border-t-2 border-white">
               {feeLines.map(([label, value], i) => {
                 const last = i === feeLines.length - 1;
                 return (
                   <div
                     key={label}
-                    className="flex items-baseline justify-between gap-4 border-b border-navy-950/15 py-4 text-[15px]"
+                    className="flex items-baseline justify-between gap-4 border-b border-white/20 py-4 text-[15px]"
                   >
-                    <dt className={last ? "font-semibold" : "text-navy-950/80"}>{label}</dt>
-                    <dd className={last ? "font-semibold tabular" : "label-mono text-navy-950/75"}>{value}</dd>
+                    <dt className={last ? "font-semibold" : "text-white/85"}>{label}</dt>
+                    <dd className={last ? "font-semibold tabular" : "label-mono text-white/80"}>{value}</dd>
                   </div>
                 );
               })}
