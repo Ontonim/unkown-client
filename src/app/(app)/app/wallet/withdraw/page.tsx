@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Withdraw · Wallet" };
 export default function WithdrawPage() {
   return (
     <AppPage>
-      <PageHeader back={{ href: "/app/wallet", label: "Wallet" }} title="Withdraw" intro="Send money to your own crypto wallet as USDT or USDC." />
+      <PageHeader back={{ href: "/app/wallet", label: "Wallet" }} title="Withdraw" intro="Send money to your own crypto wallet as USDT." />
       <TaskLayout className="mt-6" aside={<WithdrawAside />}>
         <Suspense fallback={<WithdrawSkeleton />}>
           <SignedIn path={WITHDRAW_PATH}>{() => <WithdrawData />}</SignedIn>
@@ -35,7 +35,7 @@ async function WithdrawData() {
   if (addresses.data.length === 0) {
     return (
       <EmptyState icon="wallet" title="Add a withdrawal address first" action={<ButtonLink href={newAddressHref("withdraw")}>Add a withdrawal address</ButtonLink>}>
-        We only send money to a wallet you have saved and confirmed with a code. New addresses can be used 24 hours after you add them.
+        We only send money to a wallet you have saved and confirmed with a code. You can add one new address every 4 hours.
       </EmptyState>
     );
   }

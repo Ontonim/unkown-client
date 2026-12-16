@@ -13,16 +13,14 @@ import type { KycAddress, KycDocumentType, KycPersonal, KycState, KycStep } from
  * its checks, saving, and moving on. The components only render.
  */
 
-/** After a step saves: on to the next unsaved step, or to review when all are saved. */
+/**
+ * After a step saves: on to the next unsaved step, or to review when all are
+ * saved. The step screens are rendered per request, so the push alone loads
+ * the fresh state; a refresh on top would render the page twice.
+ */
 export function useGoToNextStep(step: KycStep) {
   const router = useRouter();
-  return useCallback(
-    (state: KycState) => {
-      router.push(pathFor(nextAfter(state, step)));
-      router.refresh();
-    },
-    [router, step],
-  );
+  return useCallback((state: KycState) => router.push(pathFor(nextAfter(state, step))), [router, step]);
 }
 
 const pad = (v: string) => v.trim().padStart(2, "0");

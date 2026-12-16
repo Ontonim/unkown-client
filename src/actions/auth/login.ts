@@ -14,7 +14,7 @@ import type { LoginInput, User } from "@/types/auth";
 import { isFilled, isOtp } from "@/lib/utils/validation";
 
 /**
- * Sign-in and sign-out. Sign-in is username and password; when two-step
+ * Sign-in and sign-out. Sign-in is a username or mobile number, and a password; when two-step
  * sign-in is on, the API answers with a challenge instead of tokens and the
  * investor types the SMS code (verifyLoginCode). The tokens are kept in
  * HttpOnly cookies (src/lib/api/cookies.ts).
@@ -37,7 +37,7 @@ const codeMessages: Record<string, string> = {
 /** Signs in. Answers the user, or a challenge when the account needs a code too. */
 export async function signIn(input: LoginInput): Promise<ActionResult<User | LoginChallenge>> {
   const fields: Record<string, string> = {};
-  if (!isFilled(input?.username)) fields.username = "Enter your username.";
+  if (!isFilled(input?.username)) fields.username = "Enter your username or mobile number.";
   if (!isFilled(input?.password)) fields.password = "Enter your password.";
   if (Object.keys(fields).length) return { ok: false, error: invalid(fields) };
 
@@ -46,7 +46,8 @@ export async function signIn(input: LoginInput): Promise<ActionResult<User | Log
       endpoint: "/auth/login",
       method: "POST",
       // role: this is the investor app, so only investor (USER) accounts may sign in here.
-      data: { username: input.username.trim().toLowerCase(), password: input.password, role: "USER" },
+      // `identifier`: a username or a mobile number; the API tells them apart and normalises the number.
+      data: { identifier: input.username.trim().toLowerCase(), password: input.password, role: "USER" },
     }),
     loginAnswer,
     "POST /auth/login",
@@ -54,9 +55,9 @@ export async function signIn(input: LoginInput): Promise<ActionResult<User | Log
 
   if (!res.ok) {
     const { code } = res.error;
-    // One message whether the username or the password was wrong, as the API intends.
+    // One message whether the username, number or password was wrong, as the API intends.
     if (code === "invalid_credentials") {
-      return { ok: false, error: { ...res.error, message: "That username and password don't match. Check them and try again." } };
+      return { ok: false, error: { ...res.error, message: "Those details don't match. Check your username or mobile number and password." } };
     }
     if (code === "otp_required") {
       return { ok: false, error: { ...res.error, message: "This account's phone number isn't confirmed yet. Register again with the same username and number to get a new code." } };

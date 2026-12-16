@@ -5,6 +5,7 @@ const p = (slug: string, estimate: [number, number] | null = [1, 2]): ProductSum
   slug,
   name: slug,
   imageUrl: null,
+  images: [],
   category: "food_and_drink",
   company: { slug: "co", name: "Co", logoUrl: null, countries: ["BD"] },
   plans: ["low_risk"],
@@ -20,6 +21,7 @@ const p = (slug: string, estimate: [number, number] | null = [1, 2]): ProductSum
     endsAt: "2026-12-31T00:00:00Z",
   },
   watched: false,
+  funding: null,
 });
 
 const slugs = (ps: ProductSummary[] | null) => ps?.map((x) => x.slug) ?? null;

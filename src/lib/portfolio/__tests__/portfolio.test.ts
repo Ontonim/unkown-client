@@ -1,5 +1,6 @@
 import {
   calculatingText,
+  countdownLabel,
   feeText,
   formatUnitValue,
   investmentHref,
@@ -79,6 +80,14 @@ describe("words", () => {
     expect(termText({ plan: "high_risk", lockDays: 1 })).toBe("24 hours");
     expect(termText({ plan: "low_risk", lockDays: 15 })).toBe("15 days");
     expect(termText({ plan: "low_risk", lockDays: 1 })).toBe("1 day");
+    const slot = { slotHours: 8, returnPercent: null, resultAt: "2026-12-09T23:00:00.000Z", reason: null };
+    expect(termText({ plan: "high_risk", lockDays: 0, round: slot })).toBe("8 hours");
+    expect(termText({ plan: "high_risk", lockDays: 0, round: { ...slot, slotHours: 1 } })).toBe("1 hour");
+    expect(termText({ plan: "low_risk", lockDays: 25, round: { ...slot, slotHours: null } })).toBe("Funding round");
+    expect(countdownLabel({ plan: "low_risk", round: null })).toBe("Unlocks in");
+    expect(countdownLabel({ plan: "high_risk", round: null })).toBe("Returns in");
+    expect(countdownLabel({ plan: "low_risk", round: slot })).toBe("Paid out in");
+    expect(countdownLabel({ plan: "high_risk", round: slot })).toBe("Result in");
     expect(formatUnitValue(120)).toBe("120.00");
     expect(formatUnitValue(0.04123)).toBe("0.0412");
   });

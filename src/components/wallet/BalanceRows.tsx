@@ -10,8 +10,11 @@ import { BrandPanel, PanelEyebrow } from "@/components/app-shell/BrandPanel";
 import { cn } from "@/lib/utils/cn";
 import { BalanceRow } from "./BalanceRow";
 import { TransactionRow, transactionHref } from "./TransactionRow";
+import { WithdrawToCard } from "./WithdrawToCard";
 
 const linkClass = "font-semibold text-navy-700 underline-offset-4 hover:underline";
+/** A link inside a dark tile. */
+const darkLinkClass = "font-semibold text-white underline underline-offset-4 decoration-white/30 hover:decoration-white";
 
 /** "1 deposit arriving · 1 withdrawal being sent", so Pending says which way the money is going. */
 function pendingNote(pending: WalletTransaction[], pendingCents: number, unlisted: boolean): string {
@@ -55,26 +58,24 @@ export async function BalanceRows() {
         w.availableCents > 0 ? (
           <>
             Ready to use.{" "}
-            <Link href="/app/explore" className={cn("-my-1 inline-flex min-h-6 items-center", linkClass)}>
+            <Link href="/app/explore" className={cn("-my-1 inline-flex min-h-6 items-center", darkLinkClass)}>
               Invest it
             </Link>
           </>
-        ) : (
-          "Add money to start investing"
-        ),
+        ) : null,
       explain: `Money you can invest or withdraw now.${
         w.unwithdrawnProfitCents > 0 ? ` ${money(w.unwithdrawnProfitCents)} of it is profit: withdrawing profit has a ${withdrawalFeePercent}% fee on the profit part only.` : ""
       }`,
     },
     {
-      label: "Locked, low risk",
+      label: "Low risk",
       dot: "bg-navy-300",
       value: w.lockedLowRiskCents,
       note: w.nextUnlockAt ? `Next unlock ${formatShortDate(w.nextUnlockAt)}` : null,
       explain: "Money in Low risk investments. It comes back to Available, with any profit, when each one unlocks after 7 or 15 days.",
     },
     {
-      label: "In high risk",
+      label: "High risk",
       dot: "bg-caution-400",
       value: w.inHighRiskCents,
       note: w.nextPayoutAt
@@ -113,13 +114,22 @@ export async function BalanceRows() {
   ];
 
   return (
-    <section aria-labelledby="wallet-total" className="overflow-hidden rounded-3xl border border-sand-200">
-      <BrandPanel className="p-6 sm:p-7">
+    <section aria-labelledby="wallet-total">
+      <BrandPanel className="rounded-3xl p-5 pt-6 sm:p-7">
         <PanelEyebrow id="wallet-total">Total balance</PanelEyebrow>
-        <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-          <CountUpMoney cents={w.totalCents} currency={w.currency} />
+        <p className="tabular mt-1 text-[44px] leading-tight font-semibold tracking-[-0.035em] text-white sm:text-6xl">
+          <CountUpMoney cents={w.totalCents} currency={w.currency} fractionClassName="text-navy-300" />
         </p>
-        {/* Where the money is, as one bar in the same colours as the rows below. Decorative: the rows say it in words. */}
+        <p className="mt-1 text-sm text-navy-200">
+          {w.availableCents > 0 ? (
+            <>
+              <span className="tabular font-semibold text-white">{money(w.availableCents)}</span> ready to invest or withdraw. Fees only on profit.
+            </>
+          ) : (
+            "Add money to start investing."
+          )}
+        </p>
+        {/* Where the money is, as one bar in the same colours as the tiles below. Decorative: the tiles say it in words. */}
         {w.totalCents > 0 && (
           <div aria-hidden="true" className="mt-5 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/10">
             {rows.map((r) =>
@@ -127,41 +137,43 @@ export async function BalanceRows() {
             )}
           </div>
         )}
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:flex">
+        <div className="mt-6 grid grid-cols-2 gap-2">
           <ButtonLink href="/app/wallet/deposit" variant="accent">
             Deposit
           </ButtonLink>
-          <ButtonLink href="/app/wallet/withdraw" variant="light">
+          <ButtonLink href="/app/wallet/withdraw" variant="light" className="bg-white/[0.06] backdrop-blur-md">
             Withdraw
           </ButtonLink>
         </div>
+        {/* Where the money goes out, then where every dollar is: all on the one dark surface, as one object. */}
+        <div className="mt-5">
+          <WithdrawToCard />
+        </div>
+        <ul className="mt-2 grid grid-cols-2 gap-2">
+          {rows.map((r) => (
+            <li key={r.label}>
+              <BalanceRow label={r.label} value={money(r.value)} note={r.note} explain={r.explain} dot={r.dot} details={"details" in r ? r.details : undefined} />
+            </li>
+          ))}
+        </ul>
       </BrandPanel>
-      <ul className="divide-y divide-sand-200 bg-white">
-        {rows.map((r) => (
-          <li key={r.label}>
-            <BalanceRow label={r.label} value={money(r.value)} note={r.note} explain={r.explain} dot={r.dot} details={"details" in r ? r.details : undefined} />
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
 
 export function BalanceRowsSkeleton() {
   return (
-    <div className="overflow-hidden rounded-3xl border border-sand-200">
-      <div className="bg-navy-900 p-6 sm:p-7">
-        <Skeleton className="h-3 w-24 bg-white/10!" />
-        <Skeleton className="mt-3 h-10 w-44 bg-white/10!" />
-        <Skeleton className="mt-5 h-2 w-full rounded-full bg-white/10!" />
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:flex">
-          <Skeleton className="h-11 rounded-full bg-white/10! sm:w-28" />
-          <Skeleton className="h-11 rounded-full bg-white/10! sm:w-28" />
-        </div>
+    <div className="rounded-3xl bg-navy-950 p-5 pt-6 sm:p-7">
+      <Skeleton className="h-3 w-24 bg-white/10!" />
+      <Skeleton className="mt-3 h-11 w-44 bg-white/10!" />
+      <div className="mt-6 grid grid-cols-2 gap-2">
+        <Skeleton className="h-11 rounded-full bg-white/10!" />
+        <Skeleton className="h-11 rounded-full bg-white/10!" />
       </div>
-      <div className="space-y-4 p-5">
+      <Skeleton className="mt-5 h-16 w-full rounded-2xl bg-white/10!" />
+      <div className="mt-2 grid grid-cols-2 gap-2">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-10 w-full" />
+          <Skeleton key={i} className="h-24 w-full rounded-2xl bg-white/10!" />
         ))}
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { splitFraction } from "@/lib/utils/format";
 import { formatCents, formatPlainDate, formatShortDate } from "@/lib/utils/format";
 
 describe("formatCents", () => {
@@ -35,5 +36,13 @@ describe("formatPlainDate", () => {
   it("writes a date of birth out in full, without a time zone shift", () => {
     expect(formatPlainDate("1990-04-21")).toBe("April 21, 1990");
     expect(formatPlainDate("2000-01-01")).toBe("January 1, 2000");
+  });
+});
+
+describe("splitFraction", () => {
+  it("splits the cents off an amount so they can show quieter", () => {
+    expect(splitFraction("$1,234.56")).toEqual(["$1,234", ".56"]);
+    expect(splitFraction("$0.00")).toEqual(["$0", ".00"]);
+    expect(splitFraction("$12")).toEqual(["$12", ""]);
   });
 });

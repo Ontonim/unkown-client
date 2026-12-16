@@ -20,7 +20,7 @@ export const faqs: Faq[] = [
   {
     category: "Investing",
     q: "Am I exposed to exchange rates?",
-    a: "Yes. The businesses earn in their own currencies. We invest in US dollars and pay out in USDT or USDC, worth $1 each, so currency movements and any transfer restrictions in the business's country can reduce what reaches you.",
+    a: "Yes. The businesses earn in their own currencies. We invest in US dollars and pay out in USDT, worth $1 each, so currency movements and any transfer restrictions in the business's country can reduce what reaches you.",
   },
   {
     category: "Fees",
@@ -105,7 +105,7 @@ export const faqs: Faq[] = [
   {
     category: "Account",
     q: "How do I add and withdraw money?",
-    a: "In USDT or USDC only, on Tron (TRC-20), Ethereum (ERC-20) or BNB Smart Chain (BEP-20). Each coin counts as $1, and your balance is always shown in US dollars. To add money, send coins to the deposit address in your wallet. To withdraw, save one of your own wallet addresses and confirm it with a code by SMS. We don't take cards or bank transfers.",
+    a: "In USDT only, on Tron (TRC-20) or BNB Smart Chain (BEP-20). Each coin counts as $1, and your balance is always shown in US dollars. To add money, send coins to the deposit address in your wallet. To withdraw, save one of your own wallet addresses and confirm it with a code by SMS. We don't take cards or bank transfers.",
   },
   {
     category: "Account",

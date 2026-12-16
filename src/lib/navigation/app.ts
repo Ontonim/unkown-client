@@ -22,11 +22,12 @@ export const appNav: AppNavItem[] = [
 /**
  * Desktop (lg and up): the links in the top bar. Account moves to the avatar
  * button on the right and Notifications to the bell, so they are not here;
- * Watchlist, which has no tab on phones, is.
+ * Watchlist and Team, which have no tab on phones, are.
  */
 export const appTopNav: AppNavItem[] = [
   ...appNav.filter((item) => item.href !== APP_ACCOUNT),
   { label: "Watchlist", href: "/app/watchlist", icon: "bookmark" },
+  { label: "Team", href: "/app/teams", icon: "users" },
 ];
 
 /** Home is current only on /app itself; every other item also covers its sub-pages. */
@@ -35,6 +36,9 @@ export function isAppNavActive(pathname: string | null, href: string): boolean {
   if (href === APP_HOME) return pathname === APP_HOME;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/** Account → Help and guides: the investor guides and support, inside the app. */
+export const HELP_PATH = "/app/account/help";
 
 const titles: Array<[prefix: string, title: string]> = [
   ["/app/explore", "Explore"],
@@ -48,11 +52,14 @@ const titles: Array<[prefix: string, title: string]> = [
   ["/app/wallet/addresses", "Addresses"],
   ["/app/wallet", "Wallet"],
   ["/app/watchlist", "Watchlist"],
+  ["/app/teams/new", "New team"],
+  ["/app/teams", "Team"],
   ["/app/notifications", "Notifications"],
   ["/app/account/identity", "Identity"],
   ["/app/account/security", "Security"],
   ["/app/account/statements", "Statements"],
   ["/app/account/notifications", "Emails"],
+  [HELP_PATH, "Help"],
   ["/app/account", "Account"],
 ];
 

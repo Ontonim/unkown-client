@@ -78,8 +78,8 @@ export function ExploreSkeleton() {
 export function NotificationsSkeleton() {
   return (
     <div className="space-y-5">
-      <Skeleton className="h-11 w-40" />
-      <Skeleton className="h-4 w-16" />
+      <Skeleton className="h-11 w-72 rounded-full" />
+      <Skeleton className="h-4 w-20" />
       {[0, 1, 2, 3].map((i) => (
         <Skeleton key={i} className="h-20 w-full rounded-2xl" />
       ))}
@@ -281,7 +281,7 @@ export function WalletSkeleton() {
 export function AccountSkeleton() {
   return (
     <div className="mt-0 space-y-6 lg:mt-6">
-      <Skeleton className="h-28 w-full rounded-3xl bg-navy-900!" />
+      <Skeleton className="h-28 w-full rounded-3xl bg-navy-950!" />
       <div className="divide-y divide-sand-200 rounded-2xl border border-sand-200">
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="flex min-h-16 items-center gap-3 px-4">

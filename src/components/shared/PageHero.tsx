@@ -82,7 +82,7 @@ export function PageHero({
               {accent && (
                 <>
                   {" "}
-                  <span className="text-green-400">
+                  <span className="text-navy-200">
                     {typeof accent === "string" && typeof title === "string" ? (
                       <RiseWords text={accent} start={wordCount(title)} />
                     ) : (

@@ -7,6 +7,7 @@ import {
   loadUnitValue,
   loadUpdates,
   openDocument,
+  searchSuggestions,
   setWatched,
 } from "@/actions/browse/browse";
 import { isApiConfigured } from "@/lib/api/config";
@@ -32,6 +33,19 @@ describe("browse actions", () => {
     const res = await loadMoreProducts({ plan: "low_risk", q: "tea", country: "Bangladesh" as never }, "c2");
     expect(res).toMatchObject({ ok: true, data: { data: [makeProductSummary()] } });
     expect(apiMock.lastCall()).toEqual({ endpoint: "/products?q=tea&plan=low_risk&cursor=c2" });
+  });
+
+  it("asks for a few matching products for the search suggestions", async () => {
+    apiMock.succeedsWith({ data: [makeProductSummary()], nextCursor: null });
+    const res = await searchSuggestions("  green   tea ");
+    expect(res).toMatchObject({ ok: true, data: [makeProductSummary()] });
+    expect(apiMock.lastCall()).toEqual({ endpoint: "/products?q=green%20tea&limit=8" });
+  });
+
+  it("doesn't ask for suggestions for one letter or a non-string", async () => {
+    await expect(searchSuggestions("t")).resolves.toMatchObject({ ok: false });
+    await expect(searchSuggestions(42)).resolves.toMatchObject({ ok: false });
+    expect(apiMock.callCount()).toBe(0);
   });
 
   it("refuses Load more without a cursor", async () => {

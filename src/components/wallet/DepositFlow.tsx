@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { brand } from "@/data/site";
 import { useNow } from "@/hooks/shared/useNow";
-import { useWalletActivity } from "@/hooks/wallet/useWallet";
+import { useDepositRequest, useWalletActivity } from "@/hooks/wallet/useWallet";
 import { useDepositFlow } from "@/hooks/wallet/useWalletScreens";
 import { formatCents } from "@/lib/utils/format";
 import { assetsIn, coinOn, networkName, networksFor, sendFeeHint } from "@/lib/wallet/crypto";
@@ -15,6 +15,7 @@ import type { DepositAddress, DepositOption } from "@/types/wallet";
 import { ButtonLink, ChoiceCard, CopyButton, EmptyState, FormError, Icon, StickyActionBar } from "@/components/ui";
 import { AddressQr } from "./AddressQr";
 import { AddressCheckHint, AddressText, CopyAddressButton } from "./DepositAddressText";
+import { DepositAmountForm, DepositRequestView } from "./DepositRequestView";
 
 /** A whole number of coins with cents only when needed: "10 USDT", "350.50 USDT". */
 const coins = (cents: number, asset: string) =>
@@ -32,7 +33,9 @@ const helpClass = "mt-1 text-[13px] text-ink-500 sm:text-xs";
  * shows as on its way and then received.
  */
 export function DepositFlow({ currency, options, query }: { currency: string; options: DepositOption[]; query: DepositQuery }) {
-  const { paused, asset, network, option, address, shownAt, error, pending, pickAsset, pickNetwork, showAddress, changeCoin } = useDepositFlow(options, query);
+  const { paused, asset, network, option, address, shownAt, error, pending, needsAmount, pickAsset, pickNetwork, showAddress, changeCoin } = useDepositFlow(options, query);
+  // USDT on TRON or BEP-20: a token, the amount, our address for 10 minutes, then the TXID (37a to 37c)
+  const chain = useDepositRequest(options.some((o) => o.asset === "USDT" && (o.network === "TRC20" || o.network === "BEP20") && o.depositsOpen));
   const params = useSearchParams();
   // True once this screen added the address step to the history, so "Change" can go back to it.
   const pushed = useRef(false);
@@ -46,8 +49,38 @@ export function DepositFlow({ currency, options, query }: { currency: string; op
     );
   }
 
+  if (chain.request) {
+    return <DepositRequestView request={chain.request} currency={currency} product={query.product} deposit={chain} />;
+  }
+
+  if (needsAmount && asset && network) {
+    return (
+      <DepositAmountForm
+        asset={asset}
+        network={network}
+        minDepositCents={option?.minDepositCents ?? null}
+        currency={currency}
+        needCents={query.needCents}
+        amountText={chain.amountText}
+        setAmountText={chain.setAmountText}
+        fieldError={chain.fieldError}
+        error={chain.error}
+        pending={chain.pending}
+        onSubmit={(e) => void chain.create(network, e)}
+        onBack={changeCoin}
+      />
+    );
+  }
+
   async function onShow() {
-    if (!asset || !network || !(await showAddress())) return;
+    if (!asset || !network) return;
+    const shown = await showAddress();
+    // TRON / BEP-20: the secret token now, the amount on the next screen
+    if (shown === "amount") {
+      void chain.begin(network);
+      return;
+    }
+    if (!shown) return;
     // Opened on this pair's URL (a reload): it is already in the history.
     if (params.get("asset") === asset && params.get("network") === network) return;
     window.history.pushState(null, "", depositHref({ ...base, asset, network }));

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { estimateText, fundedPercent } from "@/lib/browse/format";
 import { estimatePeriod } from "@/lib/invest/invest";
+import { roundCardText } from "@/lib/invest/round";
 import type { ProductDetail } from "@/types/browse";
 import { Icon } from "@/components/ui";
 import { TimeLeft } from "@/components/products/TimeLeft";
@@ -23,6 +24,12 @@ export function InvestAside({ product }: { product: ProductDetail }) {
         </div>
       </div>
       <dl className="mt-4 divide-y divide-sand-200 border-y border-sand-200 text-sm">
+        {product.funding && (
+          <div className="flex items-baseline justify-between gap-4 py-2.5">
+            <dt className="text-ink-500">Funding round</dt>
+            <dd className="tabular font-semibold text-navy-700">{roundCardText(product.funding)}</dd>
+          </div>
+        )}
         {estimate && (
           <div className="flex items-baseline justify-between gap-4 py-2.5">
             <dt className="text-ink-500">Est. return {estimatePeriod(product.plans)}</dt>

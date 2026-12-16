@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { AppPage, AppPageTitle } from "@/components/app-shell/AppShell";
 import { SignedIn } from "@/components/app-shell/SignedIn";
-import { Icon, PullToRefresh } from "@/components/ui";
+import { PullToRefresh } from "@/components/ui";
 import { BalanceRows, BalanceRowsSkeleton } from "@/components/wallet/BalanceRows";
 import { RecentActivity, RecentActivitySkeleton } from "@/components/wallet/RecentActivity";
 
@@ -19,14 +18,6 @@ export default function WalletPage() {
             <Suspense fallback={<BalanceRowsSkeleton />}>
               <SignedIn path="/app/wallet">{() => <BalanceRows />}</SignedIn>
             </Suspense>
-            {/* A setting, used rarely: a quiet link here, and a row in Account. */}
-            <Link
-              href="/app/wallet/addresses"
-              className="inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-navy-700 underline-offset-4 hover:underline"
-            >
-              Manage withdrawal addresses
-              <Icon name="chevronRight" className="size-4" />
-            </Link>
           </div>
           <Suspense fallback={<RecentActivitySkeleton />}>
             <SignedIn path="/app/wallet">{() => <RecentActivity />}</SignedIn>

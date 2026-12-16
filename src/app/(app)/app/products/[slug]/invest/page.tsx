@@ -15,6 +15,7 @@ import { TaskLayout } from "@/components/app-shell/PageLayout";
 import { InvestAside } from "@/components/invest/InvestAside";
 import { SignedIn } from "@/components/app-shell/SignedIn";
 import { InvestFlow } from "@/components/invest/InvestFlow";
+import { RoundInvestFlow } from "@/components/invest/RoundInvestFlow";
 import { ButtonLink, EmptyState, ErrorState } from "@/components/ui";
 import { InvestSkeleton } from "@/components/skeletons/ScreenSkeletons";
 
@@ -130,7 +131,7 @@ async function InvestData({ slug, kycStatus }: { slug: string; kycStatus: KycSta
     <>
       {header}
       <TaskLayout className="mt-6" aside={<InvestAside product={p} />}>
-        <InvestFlow product={p} summary={summary.data} />
+        {p.funding ? <RoundInvestFlow product={p} round={p.funding} summary={summary.data} /> : <InvestFlow product={p} summary={summary.data} />}
       </TaskLayout>
     </>
   );

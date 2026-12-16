@@ -7,17 +7,18 @@ import { useSignOut } from "@/hooks/auth/useSignOut";
 import { useBellPanel } from "@/hooks/notifications/useNotificationScreens";
 import { usePopover } from "@/hooks/ui/useUi";
 import { IDENTITY_PATH } from "@/lib/kyc/steps";
-import { NOTIFICATIONS_PATH, SECURITY_PATH, notificationHref, timeOfDay } from "@/lib/notifications/notifications";
+import { HELP_PATH } from "@/lib/navigation/app";
+import { NOTIFICATIONS_PATH, SECURITY_PATH, whenText } from "@/lib/notifications/notifications";
 import { initialsOf } from "@/lib/browse/format";
 import type { KycStatus } from "@/types/auth";
-import type { AppNotification } from "@/types/notifications";
 import { Icon, Skeleton, type IconName } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
+import { NotificationRow } from "@/components/notifications/NotificationRow";
 
 /**
  * Menus that drop from the top bar instead of leaving the screen: the account
- * menu on the avatar and the notifications panel on the bell. On phones the
- * panel spans the width under the bar; from sm it hangs from its button.
+ * menu on the avatar and, on desktop, the notifications panel on the bell. A
+ * panel hangs from its button; on phones the account menu spans the width under the bar.
  */
 const panelClass =
   "fixed inset-x-2 top-[4.5rem] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-sand-200 bg-white shadow-lift sm:absolute sm:inset-x-auto sm:top-[calc(100%+0.5rem)] sm:right-0";
@@ -64,7 +65,7 @@ export function AccountMenu({ username, publicId, kycStatus }: { username: strin
         aria-controls={menuId}
         aria-label="Account menu"
         className={cn(
-          "label-mono flex size-11 items-center justify-center rounded-full bg-green-400 text-sm text-navy-950 transition-shadow hover:ring-4 hover:ring-green-400/30",
+          "label-mono flex size-11 items-center justify-center rounded-full bg-green-700 text-sm text-white transition-shadow hover:ring-4 hover:ring-green-700/30",
           (open || active) && "ring-2 ring-navy-900 ring-offset-2",
         )}
       >
@@ -96,8 +97,8 @@ export function AccountMenu({ username, publicId, kycStatus }: { username: strin
             <MenuLink href="/app/account/notifications" icon="bell" onClick={close}>
               Notification settings
             </MenuLink>
-            <MenuLink href="/faq" icon="quote" onClick={close}>
-              Help
+            <MenuLink href={HELP_PATH} icon="quote" onClick={close}>
+              Help and guides
             </MenuLink>
           </ul>
           <div className="mt-2 border-t border-sand-200 pt-2">
@@ -125,38 +126,6 @@ export function AccountMenu({ username, publicId, kycStatus }: { username: strin
 
 /* ---------------------------------------------------------- notifications */
 
-function PanelRow({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
-  const unread = n.readAt === null;
-  const opens = notificationHref(n) !== null;
-  const inner = (
-    <>
-      <span aria-hidden="true" className={cn("mt-1.5 size-2 shrink-0 rounded-full", unread ? "bg-green-500" : "bg-transparent")} />
-      <span className="min-w-0 flex-1">
-        <span className={cn("block text-sm", unread ? "font-semibold text-ink-900" : "text-ink-700")}>
-          {unread && <span className="sr-only">Unread: </span>}
-          {n.title}
-        </span>
-        {n.body && <span className="mt-0.5 line-clamp-2 block text-[13px] text-ink-500">{n.body}</span>}
-        <span className="tabular mt-1 block text-xs text-ink-400" suppressHydrationWarning>
-          {timeOfDay(n.createdAt)}
-        </span>
-      </span>
-    </>
-  );
-  const box = "flex w-full items-start gap-3 px-4 py-3 text-left";
-  return (
-    <li>
-      {opens || unread ? (
-        <button type="button" onClick={onOpen} className={cn(box, "transition-colors hover:bg-navy-50/60")}>
-          {inner}
-        </button>
-      ) : (
-        <div className={box}>{inner}</div>
-      )}
-    </li>
-  );
-}
-
 /** The bell while its count loads: no menu yet, and no hooks (it renders outside the Suspense boundary). */
 export function BellPlaceholder() {
   return (
@@ -166,16 +135,38 @@ export function BellPlaceholder() {
   );
 }
 
-/** The bell and its panel: the newest notifications over the current screen, with a link to all of them. */
+/** The unread count on the bell. The bell's label says it in words. */
+function BellBadge({ unread }: { unread: number | null }) {
+  if (!unread) return null;
+  return (
+    <span className="tabular absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-700 px-1 text-[10px] font-semibold text-white ring-2 ring-white">
+      {unread > 9 ? "9+" : unread}
+    </span>
+  );
+}
+
+const bellClass = "relative size-11 items-center justify-center rounded-full text-ink-900 transition-colors hover:bg-sand-100";
+
+/**
+ * The bell. On phones and tablets it opens the Notifications screen, like an
+ * app; on desktop its panel drops over the current screen with the newest
+ * ones and a link to all of them. It isn't shown on the Notifications screen
+ * itself, where it would only lead back to the same place.
+ */
 export function NotificationMenu({ unread }: { unread: number | null }) {
   const pathname = usePathname();
-  const { open, toggle, close, root, button, items, error, loading, marking, markAllRead, openNotification, unreadHere } = useBellPanel(pathname);
+  const { open, toggle, close, root, button, items, error, loading, marking, markAllRead, openNotification, unreadHere, now } = useBellPanel(pathname);
   const panelId = useId();
   const titleId = useId();
   const label = unread ? `Notifications, ${unread} unread` : "Notifications";
+  if (pathname === NOTIFICATIONS_PATH) return null;
 
   return (
     <div ref={root} className="relative">
+      <Link href={NOTIFICATIONS_PATH} aria-label={label} className={cn(bellClass, "flex lg:hidden")}>
+        <Icon name="bell" className="size-6" />
+        <BellBadge unread={unread} />
+      </Link>
       <button
         ref={button}
         type="button"
@@ -184,22 +175,15 @@ export function NotificationMenu({ unread }: { unread: number | null }) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={label}
-        className={cn(
-          "relative flex size-11 items-center justify-center rounded-full text-ink-900 transition-colors hover:bg-sand-100",
-          open && "bg-sand-100",
-        )}
+        className={cn(bellClass, "hidden lg:flex", open && "bg-sand-100")}
       >
         <Icon name="bell" className="size-6" />
-        {unread ? (
-          <span className="tabular absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-400 px-1 text-[10px] font-semibold text-navy-950 ring-2 ring-white">
-            {unread > 9 ? "9+" : unread}
-          </span>
-        ) : null}
+        <BellBadge unread={unread} />
       </button>
 
       {open && (
         <div id={panelId} role="dialog" aria-labelledby={titleId} className={cn(panelClass, "sm:w-96")}>
-          <div className="flex items-center justify-between gap-3 border-b border-sand-200 px-4 py-3">
+          <div className="flex min-h-14 items-center justify-between gap-3 border-b border-sand-200 pr-2 pl-4">
             <h2 id={titleId} className="text-[15px] font-semibold text-ink-900">
               Notifications
             </h2>
@@ -208,7 +192,7 @@ export function NotificationMenu({ unread }: { unread: number | null }) {
                 type="button"
                 onClick={() => void markAllRead()}
                 disabled={marking}
-                className="text-[13px] font-medium text-navy-700 underline-offset-4 hover:underline disabled:opacity-70"
+                className="inline-flex h-11 items-center rounded-full px-3 text-[13px] font-semibold text-navy-700 hover:bg-navy-50 disabled:opacity-70"
               >
                 {marking ? "Marking…" : "Mark all as read"}
               </button>
@@ -217,7 +201,7 @@ export function NotificationMenu({ unread }: { unread: number | null }) {
 
           {error ? (
             <p className="px-4 py-6 text-sm text-ink-500">{error}</p>
-          ) : loading || !items ? (
+          ) : loading || !items || now === null ? (
             <div className="space-y-3 px-4 py-4" aria-label="Loading notifications">
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} className="h-12 w-full" />
@@ -228,7 +212,7 @@ export function NotificationMenu({ unread }: { unread: number | null }) {
           ) : (
             <ul className="divide-y divide-sand-200">
               {items.map((n) => (
-                <PanelRow key={n.id} n={n} onOpen={() => openNotification(n)} />
+                <NotificationRow key={n.id} n={n} when={whenText(n.createdAt, new Date(now))} onOpen={() => openNotification(n)} clampBody />
               ))}
             </ul>
           )}
@@ -236,7 +220,7 @@ export function NotificationMenu({ unread }: { unread: number | null }) {
           <Link
             href={NOTIFICATIONS_PATH}
             onClick={close}
-            className="block border-t border-sand-200 px-4 py-3 text-center text-sm font-medium text-navy-700 transition-colors hover:bg-navy-50/60"
+            className="flex min-h-12 items-center justify-center border-t border-sand-200 px-4 text-sm font-semibold text-navy-700 transition-colors hover:bg-navy-50/60"
           >
             See all notifications
           </Link>

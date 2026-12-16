@@ -1,9 +1,9 @@
 import { cache } from "react";
 import type { ApiResult } from "@/actions/universal-api";
 import { read } from "@/lib/api/browse-data";
-import { investment, investmentEvents, investmentPage, portfolioSummary } from "@/lib/api/schemas/investment";
+import { investment, investmentEvents, investmentPage, investmentSteps, portfolioSummary } from "@/lib/api/schemas/investment";
 import type { Page } from "@/types/browse";
-import type { Investment, InvestmentEvent, InvestmentFilter, PortfolioSummary } from "@/types/investment";
+import type { Investment, InvestmentEvent, InvestmentFilter, InvestmentStep, PortfolioSummary } from "@/types/investment";
 
 /**
  * Step 6 reads (docs/backend-docs/07-portfolio.md). Server-only: the Portfolio
@@ -32,6 +32,11 @@ export const getInvestments = cache(
 
 /** 49. GET /investments/{id} */
 export const getInvestment = cache((id: string): Promise<ApiResult<Investment>> => read(`/investments/${enc(id)}`, investment));
+
+/** A round investment's steps, invested to payout (GET /investments/{id}/progress). */
+export const getInvestmentProgress = cache(
+  (id: string): Promise<ApiResult<InvestmentStep[]>> => read(`/investments/${enc(id)}/progress`, investmentSteps),
+);
 
 /** 50. GET /investments/{id}/events */
 export const getInvestmentEvents = cache(

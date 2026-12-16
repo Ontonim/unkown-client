@@ -75,7 +75,7 @@ export function CtaBand({
           <ul className="label-mono mt-10 flex flex-wrap gap-x-6 gap-y-3 text-navy-200">
             {v.ticks.map((item) => (
               <li key={item} className="flex items-center gap-2">
-                <Icon name="check" className="size-3.5 text-green-400" strokeWidth={2.2} />
+                <Icon name="check" className="size-3.5 text-white" strokeWidth={2.2} />
                 {item}
               </li>
             ))}
@@ -87,13 +87,13 @@ export function CtaBand({
             <li key={p.href} className="border-b border-white/15">
               <Link href={p.href} className="group flex items-start justify-between gap-6 py-7">
                 <span>
-                  <span className="label-mono text-green-400">{p.label}</span>
+                  <span className="label-mono text-navy-200">{p.label}</span>
                   <span className="mt-2 block text-xl font-medium tracking-[-0.015em] text-white sm:text-2xl">
                     {p.title}
                   </span>
                   <span className="mt-2 block text-sm leading-relaxed text-navy-200">{p.body}</span>
                 </span>
-                <span className="mt-6 flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors duration-300 group-hover:border-green-400 group-hover:bg-green-400 group-hover:text-navy-950">
+                <span className="mt-6 flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors duration-300 group-hover:border-green-700 group-hover:bg-green-700 group-hover:text-white">
                   <Icon name="arrowRight" className="size-4" />
                 </span>
               </Link>

@@ -3,16 +3,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLatestNotifications, useLoadNotifications, useMarkRead } from "@/hooks/notifications/useNotifications";
-import { usePopover } from "@/hooks/ui/useUi";
+import { useChoice, usePopover } from "@/hooks/ui/useUi";
 import { useNow } from "@/hooks/shared/useNow";
-import { groupByDay, notificationHref } from "@/lib/notifications/notifications";
+import { groupByDay, matchesNotificationFilter, notificationHref, type NotificationFilter } from "@/lib/notifications/notifications";
 import type { Page } from "@/types/browse";
 import type { AppNotification } from "@/types/notifications";
 
 /**
  * The Notifications screen (flow F11): the list grouped by day with Show more,
  * "Mark all as read", and opening one, which marks it read and goes to the
- * screen that explains it. The bell's count follows (router.refresh).
+ * screen that explains it. The bell's count follows (router.refresh). A filter
+ * (All, Money, Investments, Account) narrows what is already loaded.
  */
 export function useNotificationList(initial: Page<AppNotification>, serverNow: string) {
   const router = useRouter();
@@ -23,7 +24,11 @@ export function useNotificationList(initial: Page<AppNotification>, serverNow: s
   const [error, setError] = useState<string | null>(null);
   // "Today" and "Yesterday" by the viewer's clock once it is known; the server's until then.
   const now = useNow(60_000);
-  const groups = groupByDay(items, new Date(now ?? Date.parse(serverNow)));
+  const { value: filter, choose: setFilter } = useChoice<NotificationFilter>("all");
+  const groups = groupByDay(
+    items.filter((n) => matchesNotificationFilter(n, filter)),
+    new Date(now ?? Date.parse(serverNow)),
+  );
   const unread = items.filter((n) => n.readAt === null).length;
 
   const markLocal = (ids: string[] | "all") => {
@@ -58,7 +63,7 @@ export function useNotificationList(initial: Page<AppNotification>, serverNow: s
     if (href) router.push(href);
   }
 
-  return { items, groups, unread, cursor, error, pending, marking, more, markAllRead, open };
+  return { items, groups, unread, cursor, error, pending, marking, more, markAllRead, open, filter, setFilter };
 }
 
 /**
@@ -107,5 +112,7 @@ export function useBellPanel(pathname: string | null) {
   }
 
   const unreadHere = items ? items.filter((n) => n.readAt === null).length : 0;
-  return { ...popover, toggle, items, error, loading: pending && items === null, marking, markAllRead, openNotification, unreadHere };
+  // "Yesterday, 3:17 pm" and "12 min ago" by the viewer's clock (the panel only renders in the browser).
+  const now = useNow(60_000);
+  return { ...popover, toggle, items, error, loading: pending && items === null, marking, markAllRead, openNotification, unreadHere, now };
 }

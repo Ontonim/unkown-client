@@ -9,35 +9,33 @@ import type { Investment } from "@/types/investment";
 import { LinkPendingChevron } from "@/components/ui";
 import { planLabels } from "@/components/products/planLabels";
 import { cn } from "@/lib/utils/cn";
+import { APP_TIME_ZONE, zoneDate, zoneStartOfDay } from "@/lib/utils/time";
 
 const DAY = 86_400_000;
 const DAYS_SHOWN = 7;
 
 type Day = { start: number; cents: number; items: Investment[] };
 
-const startOfDay = (t: number) => {
-  const d = new Date(t);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-};
+const startOfDay = zoneStartOfDay;
+const tz = { timeZone: APP_TIME_ZONE } as const;
 
 function dayLabel(dayStart: number, today: number): string {
   if (dayStart === today) return "Today";
   if (dayStart === today + DAY) return "Tmrw";
-  return new Date(dayStart).toLocaleDateString(undefined, { weekday: "short" });
+  return new Date(dayStart).toLocaleDateString(undefined, { weekday: "short", ...tz });
 }
 
 function dayHeading(dayStart: number, today: number): string {
-  const date = new Date(dayStart).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const date = new Date(dayStart).toLocaleDateString(undefined, { day: "numeric", month: "short", ...tz });
   if (dayStart === today) return `Today, ${date}`;
   if (dayStart === today + DAY) return `Tomorrow, ${date}`;
-  return new Date(dayStart).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
+  return new Date(dayStart).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short", ...tz });
 }
 
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const timeOf = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...tz });
 
 /**
- * The next seven days, in the investor's own time zone. Days with money
+ * The next seven days, in Bangladesh time. Days with money
  * coming back are buttons: tap one to see what comes back that day and
  * when, each opening its investment. Days with nothing are plain, so nothing
  * looks tappable that isn't. Amounts are what was invested, not a promise.
@@ -80,7 +78,7 @@ export function PayoutCalendar({ investments }: { investments: Investment[] }) {
         <ol className="mt-3 grid grid-cols-7 gap-1.5">
           {days.map((d) => {
             const label = dayLabel(d.start, today);
-            const date = new Date(d.start).getDate();
+            const date = zoneDate(d.start);
             if (d.items.length === 0) {
               return (
                 <li key={d.start} className="flex min-w-0 flex-col items-center rounded-xl py-2 text-center text-ink-400">

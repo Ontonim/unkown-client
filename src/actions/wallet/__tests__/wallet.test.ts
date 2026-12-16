@@ -117,7 +117,7 @@ describe("wallet actions", () => {
       });
       apiMock.failsWith({ code: "address_cooling_off" });
       await expect(requestWithdrawal({ amountCents: 100, addressId: "wa_1", quoteId: "q_1" }, KEY)).resolves.toMatchObject({
-        error: { message: expect.stringMatching(/24 hours/) },
+        error: { message: expect.stringMatching(/isn't ready/) },
       });
     });
 

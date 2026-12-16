@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { payoutFeePercent } from "@/data/site";
+import { investorSteps, payoutFeePercent } from "@/data/site";
 import { JourneyTabs, type Journey } from "@/components/how-it-works/JourneyTabs";
 import { CtaBand } from "@/components/shared/CtaBand";
 import { PageHero } from "@/components/shared/PageHero";
@@ -17,32 +17,7 @@ const journeys: Journey[] = [
     key: "investors",
     label: "For investors",
     icon: "chart",
-    steps: [
-      {
-        title: "Verify your identity",
-        time: "~10 min",
-        body: "Create an account and complete KYC. We confirm who you are before you can open a data room.",
-        detail: ["National ID or passport", "A selfie for liveness check", "Short suitability questions"],
-      },
-      {
-        title: "Choose a business",
-        time: "Your pace",
-        body: "Every business abroad has a data room with audited financials, legal documents and our diligence report.",
-        detail: ["Analyst report and risk rating", "Financials and bank statements", "Q&A with the founders"],
-      },
-      {
-        title: "We invest it for you",
-        time: "At close",
-        body: "Add money to escrow. When the round closes, we invest it in the business with other investors' money, under one agreement.",
-        detail: ["USDT or USDC into escrow", "Full refund if the round fails", "Your share confirmed in writing"],
-      },
-      {
-        title: "Track and get paid",
-        time: "Term length",
-        body: `We collect what the business pays and follow its reports. From any profit we keep ${payoutFeePercent}% and pay you the rest.`,
-        detail: ["Quarterly company reports", "Payout statement for every return", "Tax summary each year"],
-      },
-    ],
+    steps: investorSteps,
   },
 ];
 

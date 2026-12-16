@@ -6,7 +6,7 @@ import { useSignIn, useVerifyLoginCode } from "@/hooks/auth/useSignIn";
 import type { LoginChallenge } from "@/types/account";
 
 /**
- * The sign-in form: username, password, "keep me signed in", show password,
+ * The sign-in form: username or mobile number, password, "keep me signed in", show password,
  * and after a good sign-in, a short "You're signed in" then the page they
  * wanted. Only same-site paths are followed, never a full URL from the query.
  * With two-step sign-in on, the password is followed by the SMS code (flow F12).
@@ -28,7 +28,7 @@ export function useLoginForm(redirect = "/app") {
     e.preventDefault();
     setError(null);
 
-    if (!username.trim() || !password) return setError("Enter your username and password.");
+    if (!username.trim() || !password) return setError("Enter your username or mobile number, and your password.");
 
     const res = await signIn({ username, password, remember });
     if (!res.ok) return setError(res.error.message);

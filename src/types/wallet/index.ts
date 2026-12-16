@@ -24,7 +24,7 @@ export type WalletSummary = {
 
 /*
  * Crypto money movement, as written in docs/backend-docs/05-wallet.md.
- * Money comes in and goes out as USDT or USDC only, credited at 1 coin = $1.00.
+ * Money comes in and goes out as USDT only, credited at 1 coin = $1.00.
  * Balances stay in USD cents. The backend settles deposits and withdrawals from
  * its payment provider's webhooks; the app only reads the results below.
  */
@@ -49,6 +49,60 @@ export type DepositOption = {
 };
 
 /** GET /wallet/deposit-address: the investor's own address for one coin and network. */
+/**
+ * A USDT deposit on TRON or BEP-20 (37a to 37d): one of our addresses and the
+ * amount the investor typed, held for them for 10 minutes. They send it, paste
+ * the transaction ID (TXID) and press Submit; the API checks it on the chain.
+ */
+export type DepositRequest = {
+  id: string;
+  asset: CryptoAsset;
+  network: CryptoNetwork;
+  address: string;
+  /** What the investor asked for. */
+  amountCents: number;
+  /** What to send, to the cent (the same as amountCents). */
+  exactCents: number;
+  /** The same as coins, for copying: "100.00". */
+  exactAmount: string;
+  status: "open" | "paid" | "expired" | "cancelled";
+  expiresAt: string;
+  createdAt: string;
+  paidAt: string | null;
+  transactionId: string | null;
+  txHash: string | null;
+  explorerUrl: string | null;
+  /** Why the last TXID didn't match (`amount_mismatch`, `wrong_address` and so on), and what to tell the investor. */
+  failCode: string | null;
+  failNote: string | null;
+  /** 8 to 12 letters and numbers, like "482U1j3A62": the investor gives it to the admin if anything goes wrong. Null on old deposits. */
+  refCode: string | null;
+};
+
+/**
+ * 37a. The secret token the API gives when a network is picked. Only this
+ * browser and the API know it; Submit sends it back with the TXID.
+ */
+export type DepositToken = {
+  token: string;
+  network: CryptoNetwork;
+  asset: CryptoAsset;
+  expiresAt: string;
+  minDepositCents: number;
+};
+
+/**
+ * 37c. What the chain said about a TXID: added, still checking, why not, or
+ * "review": it matched, but another deposit of the same amount was open on
+ * the same address at the same time, so the admin checks it by hand.
+ */
+export type DepositSubmitResult = {
+  result: "paid" | "checking" | "failed" | "review";
+  code: string | null;
+  message: string | null;
+  request: DepositRequest;
+};
+
 export type DepositAddress = {
   asset: CryptoAsset;
   network: CryptoNetwork;
@@ -129,7 +183,7 @@ export type WithdrawalQuote = {
   expiresAt: string;
 };
 
-/** New addresses cool off for 24 hours before they can receive a withdrawal. */
+/** A new address is ready once confirmed, unless the rules set a cooling-off. */
 export type WithdrawalAddressStatus = "cooling_off" | "ready";
 
 /** GET /withdrawal-addresses: a wallet the investor saved to withdraw to. */

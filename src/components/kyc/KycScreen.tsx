@@ -9,6 +9,8 @@ import { ErrorState } from "@/components/ui";
 
 /** Loads the KYC state (GET /kyc) for a signed-in investor, or shows why it couldn't. */
 export function KycScreen({ path, children }: { path: string; children: (state: KycState) => ReactNode }) {
+  // Start GET /kyc now, alongside the sign-in check, instead of after it; `cache` shares the one request.
+  void getKyc();
   return (
     <SignedIn path={path}>
       {() => <KycLoader>{children}</KycLoader>}

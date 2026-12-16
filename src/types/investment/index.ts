@@ -29,10 +29,25 @@ export type Investment = {
   } | null;
   renewedFromId: string | null;
   renewedToId: string | null;
+  /**
+   * A funding round investment: its slot (High risk) and its percent. A High
+   * risk slot's percent is `null` until the slot ends; it was fixed when the
+   * investment was made.
+   */
+  round: {
+    slotHours: number | null;
+    returnPercent: number | null;
+    resultAt: string;
+    /** Why the round made a profit or a loss, in the company's words. Shown once paid out. */
+    reason: string | null;
+  } | null;
 };
 
+/** GET /investments/{id}/progress: a round investment's steps, from investing to payout. No amounts. */
+export type InvestmentStep = { key: string; label: string; at: string | null; state: "done" | "now" | "next" };
+
 /** Estimate basis: real results from the last 90 days, or the company's forecast when there are fewer than 30 days of data. */
-export type EstimateBasis = "history_90d" | "company_forecast";
+export type EstimateBasis = "history_90d" | "company_forecast" | "range";
 
 /** GET /products/{slug}/estimate (docs/backend-docs/06-invest.md, endpoint 28). Every amount is after fees. */
 export type InvestEstimate = {
@@ -54,6 +69,15 @@ export type NewInvestment = {
   lockDays: number;
   amountCents: number;
   autoRenew: boolean;
+  acceptedRisk: true;
+};
+
+/** The body of POST /investments for a funding round: no lock, a slot for High risk, never auto-renewed. */
+export type NewRoundInvestment = {
+  productSlug: string;
+  plan: Plan;
+  slotHours: number | null;
+  amountCents: number;
   acceptedRisk: true;
 };
 

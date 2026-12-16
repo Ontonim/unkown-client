@@ -1,9 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { captureFrame, cameraProblem, isTooSmall, type CameraProblem } from "@/lib/kyc/camera";
+import { captureFrame, cameraProblem, cameraRequests, isTooSmall, type CameraProblem } from "@/lib/kyc/camera";
 
 export type CameraStatus = "off" | "starting" | "live" | "error";
+
+/** Opens the camera, asking for less each time it refuses. A "no" from the investor is final: asking again won't help. */
+async function openCamera(facing: "environment" | "user"): Promise<MediaStream> {
+  let refused: unknown;
+  for (const request of cameraRequests(facing)) {
+    try {
+      return await navigator.mediaDevices.getUserMedia(request);
+    } catch (error) {
+      refused = error;
+      if (cameraProblem(error) === "denied") break;
+    }
+  }
+  throw refused;
+}
 
 /**
  * The device camera, live in a <video>: open it, take the current frame as a
@@ -17,8 +31,11 @@ export function useCamera(facing: "environment" | "user") {
   const [problem, setProblem] = useState<CameraProblem | null>(null);
   // True once the video shows frames: the shutter waits for it.
   const [ready, setReady] = useState(false);
+  // Counts openings, so a camera that answers after the screen closed is turned off instead of left on.
+  const attempt = useRef(0);
 
   const release = useCallback(() => {
+    attempt.current += 1;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -39,15 +56,27 @@ export function useCamera(facing: "environment" | "user") {
       return;
     }
     setStatus("starting");
+    // Let go of the last stream first: many phones can't open a second one while it runs.
+    release();
+    const mine = attempt.current;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-      });
-      release();
+      const stream = await openCamera(facing);
+      if (mine !== attempt.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
+      // Unplugged, or taken over by another app (a phone call): say so instead of showing a frozen picture.
+      stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+        if (streamRef.current !== stream) return;
+        release();
+        setReady(false);
+        setProblem("in_use");
+        setStatus("error");
+      });
       setStatus("live");
     } catch (error) {
+      if (mine !== attempt.current) return;
       setProblem(cameraProblem(error));
       setStatus("error");
     }
@@ -63,8 +92,8 @@ export function useCamera(facing: "environment" | "user") {
     });
   }, [status]);
 
-  // Leaving the screen turns the camera off.
-  useEffect(() => release, [release]);
+  // Leaving the screen turns the camera off. Next.js can keep the screen and show it again later, so its state resets too.
+  useEffect(() => stop, [stop]);
 
   /** The frame on screen now, as a JPEG, and whether it is too small to read. */
   const capture = useCallback(async (name: string) => {

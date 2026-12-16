@@ -5,6 +5,7 @@ import { nextAfter, pathFor } from "@/lib/kyc/steps";
 import type { KycState } from "@/types/kyc";
 import { ButtonLink, FormError, Icon, StickyActionBar, SubmitButton } from "@/components/ui";
 import { CameraCapture, type Shot } from "./CameraCapture";
+import { PhotoTips } from "./PhotoTips";
 
 const SHOTS: Shot[] = [{ id: "selfie", label: "Photo of your face", tip: "Fit your face inside the oval and look at the camera" }];
 
@@ -17,7 +18,7 @@ export function SelfieForm({ state }: { state: KycState }) {
       {formError && <FormError>{formError}</FormError>}
 
       {state.selfie && !selfie && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-sand-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-3xl border border-green-200 bg-green-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 text-sm text-ink-700">
             <Icon name="check" className="mt-0.5 size-4 shrink-0 text-success-700" />
             Your photo is saved. Take a new one only to replace it.
@@ -29,10 +30,13 @@ export function SelfieForm({ state }: { state: KycState }) {
       )}
 
       <div>
-        <ul className="space-y-1 text-[13px] text-ink-500 sm:text-xs">
-          <li>Face the light, with nothing bright behind you.</li>
-          <li>No hat, sunglasses or mask. Glasses are fine if there&apos;s no glare.</li>
-        </ul>
+        <PhotoTips
+          tips={[
+            ["sparkle", "Face the light, nothing bright behind you"],
+            ["user", "No hat, sunglasses or mask"],
+            ["eye", "Look straight at the camera. Glasses are fine without glare"],
+          ]}
+        />
         <div className="mt-4">
           <CameraCapture
             label="Photo of your face"

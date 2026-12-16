@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useInvestmentPhase } from "@/hooks/portfolio/usePortfolioScreens";
 import { useCountdown } from "@/hooks/shared/useCountdown";
-import { investmentHref, profitText, termText } from "@/lib/portfolio/portfolio";
+import { countdownLabel, investmentHref, profitText, termText } from "@/lib/portfolio/portfolio";
 import { formatCents } from "@/lib/utils/format";
 import { formatStamp } from "@/lib/wallet/format";
 import type { Investment } from "@/types/investment";
@@ -35,7 +35,7 @@ export function InvestmentRow({ investment: inv }: { investment: Investment }) {
   if (phase === "counting") {
     sub = (
       <span className="text-ink-500">
-        {low ? "Unlocks in" : "Returns in"} <Countdown to={inv.maturesAt} announce={false} className={cn("font-medium", soon ? "text-caution-700" : "text-ink-900")} />
+        {countdownLabel(inv)} <Countdown to={inv.maturesAt} announce={false} className={cn("font-medium", soon ? "text-caution-700" : "text-ink-900")} />
       </span>
     );
   } else if (phase === "paid_out" && inv.result) {

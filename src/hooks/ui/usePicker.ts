@@ -56,13 +56,18 @@ export function usePickerPanel() {
  * the search box filters as you type, Up and Down move through the matches,
  * Enter chooses, Esc clears the search and then closes.
  */
-export function useCountryPicker(value: string, onChange: (code: string) => void) {
+export function useCountryPicker(
+  value: string,
+  onChange: (code: string) => void,
+  /** How the search box finds countries; by name unless told otherwise (calling codes, say). */
+  search: (query: string) => typeof countries = searchCountries,
+) {
   const picker = usePickerPanel();
   const [query, setQueryState] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const results = searchCountries(query);
+  const results = search(query);
   const { open } = picker;
 
   // Opening puts the cursor in the search box, without jumping the page.

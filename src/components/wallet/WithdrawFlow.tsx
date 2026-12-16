@@ -8,15 +8,15 @@ import { coinOn, networkName, shortAddress } from "@/lib/wallet/crypto";
 import { formatWhen } from "@/lib/wallet/format";
 import { addressUse, newAddressHref } from "@/lib/wallet/withdraw";
 import type { DepositOption, WalletSummary, WithdrawalAddress } from "@/types/wallet";
-import { ButtonLink, ChoiceCard, errorProps, Field, FormError, Icon, inputClass, StickyActionBar, SubmitButton } from "@/components/ui";
+import { ButtonLink, ChoiceCard, errorProps, Field, FormError, Icon, inputClass, Sheet, StickyActionBar, SubmitButton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { SmsCodeStep } from "./SmsCodeStep";
 import { transactionHref } from "./TransactionRow";
 
 /**
- * Withdraw (flow F9): where to and how much, then a review with every fee
- * named, then the SMS code. Money goes only to an address the investor saved
- * and confirmed at least 24 hours ago.
+ * Withdraw (flow F9): where to and how much, then "Check and confirm" in a
+ * sheet with every fee and the full address, then the SMS code. Money goes only to an address the investor saved
+ * and confirmed with a code.
  */
 export function WithdrawFlow({ summary, addresses, options }: { summary: WalletSummary; addresses: WithdrawalAddress[]; options: DepositOption[] }) {
   const money = (cents: number) => formatCents(cents, summary.currency);
@@ -81,55 +81,75 @@ export function WithdrawFlow({ summary, addresses, options }: { summary: WalletS
   }
 
   /* -------------------------------------------------------------- review */
-  if (stage.name === "review") {
-    const { quote } = stage;
-    const line = (label: string, value: string, strong = false) => (
-      <div className="flex items-start justify-between gap-4 py-3">
-        <dt className={cn("text-sm", strong ? "font-semibold text-ink-900" : "text-ink-500")}>{label}</dt>
-        <dd className={cn("tabular text-right text-sm", strong ? "text-base font-semibold text-ink-900" : "font-medium text-ink-900")}>{value}</dd>
-      </div>
-    );
-    return (
-      <div className="space-y-5">
-        <button type="button" onClick={backToAmount} className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-ink-500 hover:text-ink-900">
-          <Icon name="arrowRight" className="size-4 rotate-180" />
-          Change amount
-        </button>
-        <h2 className="text-xl font-semibold text-ink-900">Check your withdrawal</h2>
-        {error && <FormError>{error}</FormError>}
-
-        <dl className="divide-y divide-sand-200 border-y border-sand-200">
-          {line("To", `${address?.label ?? ""} · ${coinOn(quote.asset, quote.network)}`)}
-          {line("Amount", money(quote.amountCents))}
-          {quote.profitPartCents > 0 && line("Profit part", money(quote.profitPartCents))}
-          {quote.feeCents > 0
-            ? line(`Fee, ${withdrawalFeePercent}% of profit`, `−${money(quote.feeCents)}`)
-            : line("Fee", `${money(0)}. You only pay on profit`)}
-          {quote.networkFeeCents > 0 ? line("Network fee", `−${money(quote.networkFeeCents)}`) : line("Network fee", money(0))}
-          {line("You'll receive", `${(quote.receiveCents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })} ${quote.asset}`, true)}
-        </dl>
-        <p className="text-sm text-ink-500">
-          Usually arrives by {formatWhen(quote.arrivesBy)}. Sent to {address ? shortAddress(address.address) : "your address"} on {networkName(quote.network)}.
-        </p>
-
-        <StickyActionBar>
-          <button
-            type="button"
-            onClick={() => void withdraw(quote)}
-            disabled={requesting || quoting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-80"
-          >
-            {requesting || quoting ? "Please wait…" : `Withdraw ${money(quote.amountCents)}`}
-          </button>
-        </StickyActionBar>
-      </div>
-    );
-  }
+  // A sheet over the amount form, so what was typed stays in view behind it. Closing it goes back to the amount.
+  const quote = stage.name === "review" ? stage.quote : null;
+  const line = (label: string, value: string, strong = false) => (
+    <div className="flex items-start justify-between gap-4 py-3">
+      <dt className={cn("text-sm", strong ? "font-semibold text-ink-900" : "text-ink-500")}>{label}</dt>
+      <dd className={cn("tabular text-right text-sm", strong ? "text-base font-semibold text-ink-900" : "font-medium text-ink-900")}>{value}</dd>
+    </div>
+  );
+  const busy = requesting || quoting;
+  const reviewSheet = (
+    <Sheet
+      open={quote !== null}
+      onClose={backToAmount}
+      title="Check and confirm"
+      footer={
+        quote && (
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => void withdraw(quote)}
+              disabled={busy}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-80"
+            >
+              {busy ? "Please wait…" : `Withdraw ${money(quote.amountCents)}`}
+            </button>
+            <button
+              type="button"
+              onClick={backToAmount}
+              className="inline-flex h-12 w-full items-center justify-center rounded-full border border-ink-900/20 px-6 text-[15px] font-semibold text-ink-900 hover:border-ink-900"
+            >
+              Change amount
+            </button>
+          </div>
+        )
+      }
+    >
+      {quote && (
+        <div className="space-y-4">
+          <p className="flex items-start gap-2 rounded-xl bg-caution-50 px-3.5 py-3 text-sm text-ink-900">
+            <Icon name="alert" className="mt-0.5 size-4 shrink-0 text-caution-700" />
+            Money sent to a wrong address can&apos;t be returned. Check the address before you confirm.
+          </p>
+          {error && <FormError>{error}</FormError>}
+          <dl className="divide-y divide-sand-200 border-y border-sand-200">
+            {line("Amount", money(quote.amountCents))}
+            {quote.profitPartCents > 0 && line("Profit part", money(quote.profitPartCents))}
+            {quote.feeCents > 0
+              ? line(`Fee, ${withdrawalFeePercent}% of profit`, `−${money(quote.feeCents)}`)
+              : line("Fee", `${money(0)}. You only pay on profit`)}
+            {quote.networkFeeCents > 0 ? line("Network fee", `−${money(quote.networkFeeCents)}`) : line("Network fee", money(0))}
+            {line("You'll receive", `${(quote.receiveCents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })} ${quote.asset}`, true)}
+            {line("Network", networkName(quote.network))}
+            <div className="py-3">
+              <dt className="text-sm text-ink-500">Your address{address ? `, ${address.label}` : ""}</dt>
+              <dd className="mt-1 font-mono text-[13px] leading-relaxed break-all text-ink-900">{address?.address ?? "Your saved address"}</dd>
+            </div>
+          </dl>
+          <p className="text-sm text-ink-500">
+            Usually arrives by {formatWhen(quote.arrivesBy)}. Next, we&apos;ll text you a code to confirm it&apos;s you.
+          </p>
+        </div>
+      )}
+    </Sheet>
+  );
 
   /* -------------------------------------------------------------- amount */
   return (
     <form onSubmit={review} noValidate className="space-y-6">
-      {error && <FormError>{error}</FormError>}
+      {error && !quote && <FormError>{error}</FormError>}
 
       <fieldset aria-describedby={fields.addressId ? "withdraw-address-error" : undefined}>
         <legend className="text-[13px] font-medium text-ink-900">Send to</legend>
@@ -225,6 +245,7 @@ export function WithdrawFlow({ summary, addresses, options }: { summary: WalletS
           Review withdrawal
         </SubmitButton>
       </StickyActionBar>
+      {reviewSheet}
     </form>
   );
 }

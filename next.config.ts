@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // Dev only. The separate debug channel crashes React's stream reader in
+    // 16.4 ("Cannot read properties of null (reading 'enqueueModel')") when a
+    // request id's debug data is read twice. Off, debug info rides in the RSC
+    // stream as before (the dashboard has run this way without the error).
+    // Try turning it back on after upgrading Next.js.
+    reactDebugChannel: false,
     // ID photos go through a server action. The browser shrinks each photo first
     // (about 1 MB), so 10 MB leaves room for a front, a back and an odd large file.
     serverActions: {
