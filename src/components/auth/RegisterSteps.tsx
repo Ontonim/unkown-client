@@ -26,7 +26,7 @@ export function RegisterSteps({ current }: { current: 0 | 1 }) {
               className={cn(
                 "mt-0.5 flex size-6 items-center justify-center rounded-full text-[11px] tabular",
                 state === "done" && "bg-green-700 text-white",
-                state === "current" && "border border-green-400 text-green-400",
+                state === "current" && "border border-white text-white",
                 state === "next" && "border border-white/25 text-navy-200",
               )}
             >

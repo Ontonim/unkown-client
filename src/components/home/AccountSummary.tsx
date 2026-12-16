@@ -29,11 +29,11 @@ export async function AccountSummary({ userKey, nextPayout }: { userKey: string;
           className="group inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/10 pr-2.5 pl-3 text-xs font-semibold text-white transition-colors hover:bg-white/15"
         >
           Portfolio
-          <Icon name="chevronRight" className="size-3.5 text-green-400 transition-transform group-hover:translate-x-0.5" />
+          <Icon name="chevronRight" className="size-3.5 text-white transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
-      <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-        <CountUpMoney cents={w.totalCents} currency={w.currency} />
+      <p className="tabular mt-1 text-[44px] leading-tight font-semibold tracking-[-0.035em] text-white sm:text-6xl">
+        <CountUpMoney cents={w.totalCents} currency={w.currency} fractionClassName="text-navy-300" />
       </p>
       {p && (
         <p className="mt-3 inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-sm">
@@ -58,7 +58,7 @@ export async function AccountSummary({ userKey, nextPayout }: { userKey: string;
 
 export function AccountSummarySkeleton() {
   return (
-    <div className="rounded-3xl bg-navy-900 p-6 sm:p-8">
+    <div className="rounded-3xl bg-navy-950 p-6 sm:p-8">
       <Skeleton className="h-3 w-24 bg-white/10!" />
       <Skeleton className="mt-3 h-8 w-52 bg-white/10!" />
       <div className="mt-6 border-t border-white/10 pt-6">

@@ -3,10 +3,7 @@ import { getInvestment } from "@/lib/api/portfolio-data";
 import { getTransactions } from "@/lib/api/wallet-data";
 import type { WalletTransaction } from "@/types/wallet";
 import { ErrorState, Skeleton } from "@/components/ui";
-import { TransactionRow, transactionHref } from "./TransactionRow";
-
-const PHONE_ROWS = 5;
-const DESKTOP_ROWS = 8;
+import { ActivityList } from "./ActivityList";
 
 /** The product each investment and payout belongs to, so two "Investment −$100" rows can be told apart. */
 async function productNames(txs: WalletTransaction[]): Promise<Map<string, string>> {
@@ -17,8 +14,7 @@ async function productNames(txs: WalletTransaction[]): Promise<Map<string, strin
 
 /**
  * The Wallet's latest movements, with a link to the full history: anything
- * still on its way first, then the newest. Five rows on phones, eight on
- * desktop where the column beside it is tall.
+ * still on its way first, then the newest, with filters over them.
  */
 export async function RecentActivity() {
   // Twenty, so a pending transfer older than the newest few still shows at the top.
@@ -26,8 +22,8 @@ export async function RecentActivity() {
   const all = res.ok ? res.data.data : [];
   // Fees follow their transfer in time order; only the transfers themselves are pinned.
   const pinned = (t: WalletTransaction) => t.status === "pending" && !t.type.endsWith("_fee");
-  const rows = [...all.filter(pinned), ...all.filter((t) => !pinned(t))].slice(0, DESKTOP_ROWS);
-  const names = await productNames(rows);
+  const rows = [...all.filter(pinned), ...all.filter((t) => !pinned(t))];
+  const names = Object.fromEntries(await productNames(rows));
 
   return (
     <section aria-labelledby="recent-title">
@@ -48,17 +44,7 @@ export async function RecentActivity() {
           Nothing yet. Deposits, investments, payouts and withdrawals will show here.
         </p>
       ) : (
-        <ul className="mt-1 divide-y divide-sand-200 border-y border-sand-200">
-          {rows.map((tx, i) => (
-            <TransactionRow
-              key={tx.id}
-              tx={tx}
-              href={transactionHref(tx.id)}
-              productName={tx.investmentId ? names.get(tx.investmentId) : undefined}
-              className={i >= PHONE_ROWS ? "hidden lg:block" : undefined}
-            />
-          ))}
-        </ul>
+        <ActivityList rows={rows} names={names} />
       )}
     </section>
   );

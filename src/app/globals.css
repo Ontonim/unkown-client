@@ -86,6 +86,15 @@
        (scrollbar-gutter would do this, but the CSS build drops it.) */
     overflow-y: scroll;
     -webkit-text-size-adjust: 100%;
+    /* App feel: no grey flash on tap; the press state below shows the touch instead. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* App feel: a pill button sinks a little while it is pressed, like a native control. */
+  @media (prefers-reduced-motion: no-preference) {
+    :is(button, a)[class*="rounded-full"]:active:not(:disabled, [aria-disabled="true"]) {
+      scale: 0.97;
+    }
   }
 
   body {
@@ -483,6 +492,39 @@
     260ms ease-out 90ms both vt-fade-in,
     480ms var(--ease-luxe) both vt-slide;
 }
+
+/* Any other link: a native-style push. Forward, the new screen comes in from the right;
+   back (data-nav="back"), from the left. Shorter than a tab change, so drilling in feels quick. */
+::view-transition-old(.page) {
+  animation:
+    140ms ease-in both vt-fade-out,
+    320ms var(--ease-luxe) both vt-slide reverse;
+}
+::view-transition-new(.page) {
+  animation:
+    220ms ease-out 70ms both vt-fade-in,
+    420ms var(--ease-luxe) both vt-slide;
+}
+::view-transition-old(.page) { --vt-x: -28px; }
+::view-transition-new(.page) { --vt-x: 36px; }
+:root[data-nav="back"]::view-transition-old(.page) { --vt-x: 28px; }
+:root[data-nav="back"]::view-transition-new(.page) { --vt-x: -36px; }
+
+/* The browser's back and forward buttons: the same push, on the whole screen (see useNavDirection). */
+:root[data-nav-pop]::view-transition-old(root) {
+  animation:
+    140ms ease-in both vt-fade-out,
+    320ms var(--ease-luxe) both vt-slide reverse;
+}
+:root[data-nav-pop]::view-transition-new(root) {
+  animation:
+    220ms ease-out 70ms both vt-fade-in,
+    420ms var(--ease-luxe) both vt-slide;
+}
+:root[data-nav-pop="back"]::view-transition-old(root) { --vt-x: 28px; }
+:root[data-nav-pop="back"]::view-transition-new(root) { --vt-x: -36px; }
+:root[data-nav-pop="forward"]::view-transition-old(root) { --vt-x: -28px; }
+:root[data-nav-pop="forward"]::view-transition-new(root) { --vt-x: 36px; }
 
 ::view-transition-old(.tab-forward) { --vt-x: -48px; }
 ::view-transition-new(.tab-forward) { --vt-x: 48px; }

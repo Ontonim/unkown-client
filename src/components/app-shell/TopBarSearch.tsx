@@ -225,7 +225,7 @@ function SuggestionRow({
       <span
         className={cn(
           "flex size-9 shrink-0 items-center justify-center rounded-xl text-[11px] font-semibold",
-          s.kind === "product" ? "bg-navy-900 text-green-400" : s.kind === "company" ? "bg-green-100 text-green-800" : "bg-sand-100 text-ink-700",
+          s.kind === "product" ? "bg-navy-900 text-white" : s.kind === "company" ? "bg-green-100 text-green-800" : "bg-sand-100 text-ink-700",
         )}
       >
         {s.initials || <Icon name={kindIcon[s.kind]} className="size-4" />}

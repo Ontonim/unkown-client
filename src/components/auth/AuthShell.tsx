@@ -32,7 +32,7 @@ export function AuthShell({
         {/* The form owns the page <h1>; this panel is hidden on mobile. */}
         <p className="display mt-6 text-4xl text-white xl:text-5xl">
           <RiseWords text={title} />{" "}
-          <span className="text-green-400">
+          <span className="text-navy-200">
             <RiseWords text={accent} start={wordCount(title)} />
           </span>
         </p>

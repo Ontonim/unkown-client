@@ -58,7 +58,7 @@ function Plans() {
                 className={
                   high
                     ? "flex size-10 shrink-0 items-center justify-center rounded-xl bg-caution-50 text-caution-700"
-                    : "flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-green-400"
+                    : "flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white"
                 }
               >
                 <Icon name={p.icon} className="size-5" />

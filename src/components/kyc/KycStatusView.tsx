@@ -116,11 +116,11 @@ export function KycStatusView({ state }: { state: KycState }) {
       <BrandPanel className="rounded-[28px] shadow-[0_18px_40px_-20px_rgb(11_31_58/0.6)]">
         <section className="p-5 sm:p-7">
           <div className="flex items-start justify-between gap-4">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-white/10 text-green-400 ring-1 ring-white/10">
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-white/10 text-white ring-1 ring-white/10">
               <Icon name="fingerprint" className="size-6" />
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-navy-100">
-              <Icon name="clock" className="size-3.5 text-green-400" />
+              <Icon name="clock" className="size-3.5 text-navy-200" />
               About 3 min
             </span>
           </div>

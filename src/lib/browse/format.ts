@@ -141,6 +141,29 @@ export const PRODUCT_TAB_IDS = ["overview", "sales", "profit", "risks", "documen
 export type ProductTabId = (typeof PRODUCT_TAB_IDS)[number];
 export const isProductTab = (v: unknown): v is ProductTabId => PRODUCT_TAB_IDS.some((id) => id === v);
 
+/**
+ * The tabs this product has. Risks sit inside About, so they are read with the
+ * description. A funding round pays its range, not a share of sales, so it has
+ * no Sales or "How profit is made".
+ */
+export function productTabs(product: { funding: unknown }): Array<{ id: ProductTabId; label: string }> {
+  return [
+    { id: "overview", label: "About" },
+    ...(product.funding
+      ? []
+      : [
+          { id: "sales" as const, label: "Sales" },
+          { id: "profit" as const, label: "How profit is made" },
+        ]),
+    { id: "documents", label: "Documents" },
+    { id: "updates", label: "Updates" },
+    { id: "questions", label: "Q and A" },
+  ];
+}
+
+/** A link's `?tab=` that this product doesn't have (an old Risks link, Sales on a round) opens About. */
+export const startTab = (tabs: Array<{ id: ProductTabId }>, wanted: ProductTabId) => (tabs.some((t) => t.id === wanted) ? wanted : "overview");
+
 const RANGE_WORDS: Record<UnitValueRange, string> = {
   "1D": "over the last day",
   "7D": "over the last 7 days",

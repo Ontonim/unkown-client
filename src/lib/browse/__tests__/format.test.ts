@@ -2,6 +2,8 @@ import {
   candleTime,
   unitValueSummary,
   isProductTab,
+  productTabs,
+  startTab,
   categoryLabel,
   closedReason,
   countriesText,
@@ -161,5 +163,19 @@ describe("opensIn", () => {
     expect(opensIn("2026-12-10T03:07:12Z", at)).toBe("Opens in 3h 07m 12s");
     expect(opensIn("2026-12-10T00:05:09Z", at)).toBe("Opens in 05m 09s");
     expect(opensIn("2026-12-09T00:00:00Z", at)).toBe("Opening now");
+  });
+});
+
+describe("productTabs", () => {
+  it("gives a funding round no Sales or profit tab, and puts Risks inside About", () => {
+    expect(productTabs({ funding: { plan: "low_risk" } }).map((t) => t.id)).toEqual(["overview", "documents", "updates", "questions"]);
+    expect(productTabs({ funding: null }).map((t) => t.id)).toEqual(["overview", "sales", "profit", "documents", "updates", "questions"]);
+  });
+
+  it("opens About for a tab the product doesn't have", () => {
+    const round = productTabs({ funding: { plan: "low_risk" } });
+    expect(startTab(round, "updates")).toBe("updates");
+    expect(startTab(round, "sales")).toBe("overview");
+    expect(startTab(round, "risks")).toBe("overview");
   });
 });

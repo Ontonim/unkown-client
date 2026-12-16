@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 import * as actions from "@/actions/invest/invest";
 import { RISK_BOX_ID, UNSURE_MESSAGE } from "@/hooks/invest/useInvestScreens";
-import { useRoundInvestFlow, useRoundPhases } from "@/hooks/invest/useRoundInvest";
+import { parseRoundDraft, useRoundInvestFlow, useRoundPhases } from "@/hooks/invest/useRoundInvest";
 import { makeInvestment, makeRoundInfo, makeRoundProduct, makeSlotRound, makeWalletSummary } from "@/test/factories";
 import { act, renderHook } from "@/test/render-hook";
 
@@ -78,6 +78,18 @@ describe("useRoundInvestFlow: the form", () => {
     await act(async () => result.current.review(submitEvent()));
     expect(router.push).toHaveBeenCalledWith(expect.stringContaining("/app/wallet/deposit"));
     expect(result.current.stage.name).toBe("form");
+  });
+
+  it("keeps the amount and slot for when the investor comes back from Deposit", async () => {
+    window.sessionStorage.clear();
+    const first = renderHook(() => useRoundInvestFlow(highProduct, high, makeWalletSummary({ availableCents: 0 })));
+    act(() => first.result.current.pickSlot(8));
+    act(() => first.result.current.setAmountText("100"));
+    await act(async () => first.result.current.review(submitEvent()));
+    first.unmount();
+    const again = renderHook(() => useRoundInvestFlow(highProduct, high, makeWalletSummary({ availableCents: 0 })));
+    expect(again.result.current.amountText).toBe("100");
+    expect(again.result.current.slot).toBe(8);
   });
 });
 
@@ -175,5 +187,15 @@ describe("useRoundPhases", () => {
     const { result } = renderHook(() => useRoundPhases(low, lowProduct.campaign));
     expect(result.current?.map((p) => p.state)).toEqual(["now", "next", "next", "next"]);
     jest.useRealTimers();
+  });
+});
+
+describe("parseRoundDraft", () => {
+  it("reads a saved draft and drops anything else", () => {
+    expect(parseRoundDraft('{"slot":8,"amountText":"100"}')).toEqual({ slot: 8, amountText: "100" });
+    expect(parseRoundDraft('{"slot":null,"amountText":"25.50"}')).toEqual({ slot: null, amountText: "25.50" });
+    expect(parseRoundDraft('{"amountText":"<b>"}')).toBeNull();
+    expect(parseRoundDraft("not json")).toBeNull();
+    expect(parseRoundDraft(null)).toBeNull();
   });
 });

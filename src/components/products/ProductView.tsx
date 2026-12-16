@@ -22,15 +22,21 @@ import { Gallery } from "./Gallery";
 import { NotifyButton } from "./NotifyButton";
 import { OpensIn } from "./OpensIn";
 
-function Metric({ label, value }: { label: string; value: string | null }) {
+function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="py-1">
       <dt className="text-xs text-ink-500">{label}</dt>
-      <dd className={value ? "tabular mt-0.5 text-lg font-semibold text-ink-900" : "mt-0.5 text-sm text-ink-400"}>
-        {value ?? "Not reported"}
-      </dd>
+      <dd className="tabular mt-0.5 text-lg font-semibold text-ink-900">{value}</dd>
     </div>
   );
+}
+
+/** The line under Invest: the smallest amount, and what can go wrong with this plan. */
+function riskLine(product: ProductDetail): string {
+  const round = product.funding;
+  if (round?.plan === "low_risk") return "Backed by our reserve fund";
+  if (round?.plan === "high_risk") return "You can lose everything you put in";
+  return "Capital at risk";
 }
 
 /** The main action, or why there is none: closed, full, or identity check first. */
@@ -57,7 +63,7 @@ function InvestAction({ product, kycStatus, dark = false }: { product: ProductDe
         <ButtonLink href={kycStatus === "pending" ? IDENTITY_PATH : identityPathFor(product.slug)} size="lg" variant={dark ? "accent" : "primary"}>
           {kycStatus === "pending" ? "Identity check in progress" : "Verify your identity to invest"}
         </ButtonLink>
-        <p className={note}>Capital at risk</p>
+        <p className={note}>{riskLine(product)}</p>
       </>
     );
   }
@@ -67,7 +73,7 @@ function InvestAction({ product, kycStatus, dark = false }: { product: ProductDe
         Invest now
       </ButtonLink>
       <p className={note}>
-        From {formatCents(product.limits.minInvestmentCents, product.campaign.currency)} · Capital at risk
+        From {formatCents(product.limits.minInvestmentCents, product.campaign.currency)} · {riskLine(product)}
       </p>
     </>
   );
@@ -94,6 +100,15 @@ export function ProductView({
   const m = product.metrics;
   const money = (c: number | null) => (c === null ? null : formatCents(c, m.currency));
   const count = (n: number | null) => (n === null ? null : n.toLocaleString(currency.locale));
+  // Only what the company reported: a grid of "Not reported" says nothing and adds doubt.
+  const metrics = [
+    { label: "Sold in 30 days", value: count(m.unitsSold30d) },
+    { label: "Revenue in 30 days", value: money(m.revenue30dCents) },
+    { label: "Stock in market", value: m.stockInMarket === null ? null : `${count(m.stockInMarket)} pcs` },
+    { label: "Profit margin", value: m.marginPercent === null ? null : `${m.marginPercent}%` },
+  ].filter((x): x is { label: string; value: string } => x.value !== null);
+  // With a gallery the same picture would show twice.
+  const gallery = product.images.length > 0;
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
@@ -104,7 +119,7 @@ export function ProductView({
         </div>
 
         <header className="mt-2 flex items-start gap-4">
-          <ProductImage src={product.imageUrl} name={product.name} className="size-20 shrink-0 rounded-2xl sm:size-24" />
+          {!gallery && <ProductImage src={product.imageUrl} name={product.name} className="size-20 shrink-0 rounded-2xl sm:size-24" />}
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-900">{product.name}</h1>
             <Link
@@ -121,12 +136,13 @@ export function ProductView({
         </header>
         <Gallery images={product.images} name={product.name} />
 
-        <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-sand-200 py-4 sm:grid-cols-4">
-          <Metric label="Sold in 30 days" value={count(m.unitsSold30d)} />
-          <Metric label="Revenue in 30 days" value={money(m.revenue30dCents)} />
-          <Metric label="Stock in market" value={m.stockInMarket === null ? null : `${count(m.stockInMarket)} pcs`} />
-          <Metric label="Profit margin" value={m.marginPercent === null ? null : `${m.marginPercent}%`} />
-        </dl>
+        {metrics.length > 0 && (
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-sand-200 py-4 sm:grid-cols-4">
+            {metrics.map((x) => (
+              <Metric key={x.label} label={x.label} value={x.value} />
+            ))}
+          </dl>
+        )}
 
         {/* Unit value belongs to the classic model; a round has none. */}
         {!product.funding && (

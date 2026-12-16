@@ -2,7 +2,7 @@ import { changeText } from "@/lib/invest/invest";
 import { formatCents } from "@/lib/utils/format";
 import { signedCents } from "@/lib/wallet/format";
 import type { PortfolioSummary } from "@/types/investment";
-import { BrandPanel, PanelEyebrow, onDarkTone } from "@/components/app-shell/BrandPanel";
+import { BrandPanel, glassTile, PanelEyebrow, onDarkTone } from "@/components/app-shell/BrandPanel";
 import { CountUpMoney, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -21,8 +21,8 @@ export function PortfolioSummaryCard({ summary }: { summary: PortfolioSummary })
         <h2 id="portfolio-value">
           <PanelEyebrow>Current value</PanelEyebrow>
         </h2>
-        <p className="tabular mt-2 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-          <CountUpMoney cents={summary.currentValueCents} currency={summary.currency} />
+        <p className="tabular mt-1 text-[44px] leading-tight font-semibold tracking-[-0.035em] text-white sm:text-6xl">
+          <CountUpMoney cents={summary.currentValueCents} currency={summary.currency} fractionClassName="text-navy-300" />
         </p>
         {summary.investedNowCents > 0 && (
           <p className="mt-3 inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-sm">
@@ -32,12 +32,12 @@ export function PortfolioSummaryCard({ summary }: { summary: PortfolioSummary })
             <span className="text-navy-100">so far, not paid out yet</span>
           </p>
         )}
-        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
-          <div className="min-w-0">
+        <dl className="mt-6 grid grid-cols-2 gap-2">
+          <div className={cn("min-w-0 p-3.5", glassTile)}>
             <dt className="text-xs text-navy-200">Invested now</dt>
             <dd className="tabular mt-0.5 text-lg font-semibold text-white">{money(summary.investedNowCents)}</dd>
           </div>
-          <div className="min-w-0">
+          <div className={cn("min-w-0 p-3.5", glassTile)}>
             <dt className="text-xs text-navy-200">All-time profit, after fees</dt>
             <dd className={cn("tabular mt-0.5 text-lg font-semibold", profit === 0 ? "text-white" : onDarkTone(profit))}>
               {signedCents(profit, summary.currency)}
@@ -52,7 +52,7 @@ export function PortfolioSummaryCard({ summary }: { summary: PortfolioSummary })
 
 export function PortfolioSummarySkeleton() {
   return (
-    <div className="rounded-3xl bg-navy-900 p-6 sm:p-8">
+    <div className="rounded-3xl bg-navy-950 p-6 sm:p-8">
       <Skeleton className="h-3 w-24 bg-white/10!" />
       <Skeleton className="mt-3 h-10 w-48 bg-white/10!" />
       <Skeleton className="mt-3 h-6 w-56 rounded-full bg-white/10!" />

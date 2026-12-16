@@ -52,7 +52,7 @@ export function AccountOverview({ user }: { user: User }) {
             {user.phone && <p className="tabular mt-0.5 text-sm text-navy-100">{user.phone}</p>}
           </div>
           {user.kycStatus === "approved" && (
-            <span className="hidden items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-green-400 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white sm:inline-flex">
               <Icon name="check" className="size-3.5" />
               Verified
             </span>
@@ -72,7 +72,7 @@ export function AccountOverview({ user }: { user: User }) {
             aside={user.twoFactorEnabled ? badge("2-step on", "bg-success-50 text-success-700") : badge("2-step off", "bg-sand-100 text-ink-700")}
           />
           <SettingRow href="/app/account/statements" icon="document" label="Statements" />
-          <SettingRow href="/app/account/notifications" icon="bell" label="Notifications" />
+          <SettingRow href="/app/account/notifications" icon="bell" label="Email notifications" />
           <SettingRow href={HELP_PATH} icon="quote" label="Help and guides" />
         </ul>
       </nav>

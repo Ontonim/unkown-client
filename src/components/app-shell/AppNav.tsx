@@ -88,14 +88,14 @@ function TabLink({ item, active, direction }: { item: AppNavItem; active: boolea
         "transition-[color,background-color,transform] duration-300 ease-luxe active:scale-95",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-900/40",
         active
-          ? // The capsule behind it is the bar's one strong mark; the icon takes the brand green.
+          ? // The capsule behind it is the bar's one strong mark; icon and label are white on it.
             "font-semibold text-white"
           : "font-medium text-ink-500 hover:bg-white/60 hover:text-navy-900",
       )}
     >
       <Icon
         name={item.icon}
-        className={cn("size-[21px] transition-transform duration-300 ease-luxe", active ? "-translate-y-px text-green-400" : "group-hover:-translate-y-px")}
+        className={cn("size-[21px] transition-transform duration-300 ease-luxe", active ? "-translate-y-px text-white" : "group-hover:-translate-y-px")}
         strokeWidth={active ? 2.1 : 1.7}
       />
       {item.label}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRoundPhases } from "@/hooks/invest/useRoundInvest";
-import { rangeText, roundDate, roundExample, roundTotals, slotRangeText, slotText, type RoundPhase } from "@/lib/invest/round";
+import { roundDate, roundTotals, slotRangeText, slotText, type RoundPhase } from "@/lib/invest/round";
 import { formatCents } from "@/lib/utils/format";
 import type { ProductDetail, RoundInfo } from "@/types/browse";
 import { Icon } from "@/components/ui";
@@ -43,7 +43,7 @@ export function RoundCard({ product, round }: { product: ProductDetail; round: R
   const totals = roundTotals(round, product.campaign.targetCapCents);
   const high = round.plan === "high_risk";
   return (
-    <section aria-labelledby="round-title" className="mt-8 rounded-2xl border border-sand-200 bg-white p-5">
+    <section aria-labelledby="round-title" className="mt-8 rounded-3xl border border-sand-200 bg-white p-5">
       <h2 id="round-title" className="text-lg font-semibold text-ink-900">
         How this funding round works
       </h2>
@@ -67,9 +67,7 @@ export function RoundCard({ product, round }: { product: ProductDetail; round: R
 
       {high ? (
         <div className="mt-4 space-y-2 text-sm text-ink-700">
-          <p>
-            Pick a slot: <span className="font-semibold text-ink-900">{round.slotHours.map(slotText).join(", ")}</span>. The slot starts the moment you invest.
-          </p>
+          <p>Pick how long when you invest. The slot starts the moment you invest.</p>
           {round.slots.length > 0 && (
             <ul className="tabular grid grid-cols-2 gap-2 sm:grid-cols-3">
               {round.slots.map((s) => (
@@ -89,16 +87,8 @@ export function RoundCard({ product, round }: { product: ProductDetail; round: R
         </div>
       ) : (
         <div className="mt-4 space-y-2 text-sm text-ink-700">
-          {round.returnRange && (
-            <p>
-              <span className="font-semibold text-ink-900">{rangeText(round.returnRange)} return</span> on what you put in. For example,{" "}
-              <span className="tabular font-semibold text-ink-900">{roundExample(round.returnRange, money)}</span>
-              {round.payoutAt && <> on {roundDate(round.payoutAt)}</>}.
-            </p>
-          )}
-          <p>The exact percent is inside this range. It is set by the company and shown on the payout day.</p>
-          <p>If the round raises less than its target, the work still goes ahead.</p>
-          <p>If the company doesn&apos;t pay back in time, our reserve fund pays you on the day.</p>
+          <p>The company sets the exact percent inside the range and shows it on the payout day.</p>
+          <p>If the round raises less than its target, the work still goes ahead. If the company pays late, our reserve fund pays you on the day.</p>
         </div>
       )}
 

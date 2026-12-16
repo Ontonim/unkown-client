@@ -56,7 +56,7 @@ export function ChoiceCard({
         aria-hidden="true"
         className={cn(
           "mt-0.5 flex size-6 shrink-0 items-center justify-center self-center rounded-full border-2 transition-colors",
-          checked ? "border-navy-900 bg-navy-900 text-green-400" : "border-sand-300 bg-white",
+          checked ? "border-navy-900 bg-navy-900 text-white" : "border-sand-300 bg-white",
         )}
       >
         {checked && <Icon name="check" className="size-3.5" strokeWidth={3} />}

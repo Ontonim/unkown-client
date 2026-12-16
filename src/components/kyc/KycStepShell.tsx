@@ -38,7 +38,7 @@ export function KycStepShell({ step, children }: { step: KycStep; children: Reac
         <StepProgress current={n} />
 
         <div className="mt-7 flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-green-400 shadow-[0_8px_18px_-8px_rgb(11_31_58/0.6)]">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-white shadow-[0_8px_18px_-8px_rgb(11_31_58/0.6)]">
             <Icon name={look.icon} className="size-[22px]" strokeWidth={1.8} />
           </span>
           <div className="min-w-0">

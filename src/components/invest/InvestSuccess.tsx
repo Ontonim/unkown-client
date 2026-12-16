@@ -68,7 +68,7 @@ export function InvestSuccess({ initial }: { initial: Investment }) {
           <p className="mt-1 text-sm text-navy-100">at {formatWhen(investment.maturesAt)}</p>
           {!round && (
             <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white">
-              <Icon name="refresh" className="size-3.5 text-green-400" />
+              <Icon name="refresh" className="size-3.5 text-navy-200" />
               Auto-renew is {investment.autoRenew ? "on" : "off"}
             </p>
           )}
